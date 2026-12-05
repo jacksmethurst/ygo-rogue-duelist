@@ -1,4 +1,5 @@
 {
+ "Profile": "个人资料",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「雷魔神-桑迦」＋「风魔神-修迦」＋「水魔神-斯迦」",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "(N/A)",

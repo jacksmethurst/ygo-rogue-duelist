@@ -1,4 +1,5 @@
 {
+ "Profile": "Profil",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "\"Sanga du Tonnerre\" + \"Kazejin\" + \"Suijin\"",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "(N/A)",

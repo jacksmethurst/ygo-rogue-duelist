@@ -1,4 +1,5 @@
 {
+ "Profile": "프로필",
  "\"Sanga of the Thunder\" + \"Kazejin\" + \"Suijin\"": "「번개 마신－썬가」 ＋ 「풍 마신－휴가」 ＋ 「수 마신－스가」",
  "${esc(loadingTip())}": "${esc(loadingTip())}",
  "(N/A)": "(N/A)",

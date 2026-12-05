@@ -3,11 +3,19 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlsplit
+import json
 import os
+import re
+import sys
 
 TOOLS = Path(__file__).resolve().parent
 WEB = TOOLS.parent / 'android/web'
 STYLE_VERSION_PATH = '/__dev/styles'
+MUSIC_URL = '/assets/music/'
+PRIVATE_TRACK_ID = re.compile(r'(?:forbidden-memories|duelists-of-the-roses)-[a-z0-9-]+')
+USER_DATA = Path.home() / 'Library/Application Support' if sys.platform == 'darwin' else Path(
+ os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+PRIVATE_MUSIC = USER_DATA / 'Rogue Duelist' / 'private-soundtracks'
 SimpleHTTPRequestHandler.extensions_map.update({'.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.json':'application/json'})
 
 
@@ -21,6 +29,21 @@ def style_version():
  return sha256(repr(entries).encode()).hexdigest()
 
 
+def private_soundtrack():
+ try:
+  tracks = json.loads((PRIVATE_MUSIC / 'tracks.json').read_text(encoding='utf8'))
+ except FileNotFoundError:
+  return []
+ except (OSError, ValueError) as error:
+  print(f'Could not read private soundtracks: {error}', file=sys.stderr)
+  return []
+ if not isinstance(tracks, list):
+  print('Private soundtrack track list must be an array.', file=sys.stderr)
+  return []
+ return [track for track in tracks if isinstance(track, dict) and isinstance(track.get('id'), str)
+         and PRIVATE_TRACK_ID.fullmatch(track['id']) and (PRIVATE_MUSIC / f"{track['id']}.m4a").is_file()]
+
+
 class DevHandler(SimpleHTTPRequestHandler):
  def send_head(self):
   path = urlsplit(self.path).path
@@ -28,6 +51,22 @@ class DevHandler(SimpleHTTPRequestHandler):
    return self.dev_response(style_version().encode(), 'text/plain')
   if path == '/__dev/styles.js':
    return self.dev_response((TOOLS / 'dev-styles.js').read_bytes(), 'text/javascript')
+  if path == '/content.json':
+   tracks = private_soundtrack()
+   if tracks and (WEB / 'content.json').is_file():
+    content = json.loads((WEB / 'content.json').read_text(encoding='utf8'))
+    shipped = content.get('soundtrack', [])
+    shipped_ids = {track['id'] for track in shipped}
+    content['soundtrack'] = [*shipped, *(track for track in tracks if track['id'] not in shipped_ids)]
+    return self.dev_response(json.dumps(content, ensure_ascii=False).encode(), 'application/json')
+  if path.startswith(MUSIC_URL) and path.endswith('.m4a'):
+   track_id = path[len(MUSIC_URL):-len('.m4a')]
+   if PRIVATE_TRACK_ID.fullmatch(track_id) and not (WEB / path[1:]).is_file():
+    try:
+     audio = (PRIVATE_MUSIC / f'{track_id}.m4a').read_bytes()
+    except FileNotFoundError:
+     return super().send_head()
+    return self.dev_response(audio, 'audio/mp4')
   if path in ('/', '/index.html'):
    page = (WEB / 'index.html').read_bytes()
    script = f'<script defer src="/__dev/styles.js" data-version="{style_version()}"></script>'.encode()

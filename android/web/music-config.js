@@ -26,3 +26,26 @@ export function duelTheme(name){
 
 playlists["summon-cute"]=["ygo-tf3-35"];
 playlists["summon-epic"]=["ygo-tf3-22"];
+
+export const SOUNDTRACKS = [
+ ['default', 'Default'],
+ ['forbidden-memories', 'Forbidden Memories'],
+ ['duelists-of-the-roses', 'The Duelists of the Roses'],
+];
+
+const SCENE_FALLBACKS = {boss:'duel', champion:'duel', 'duel-bets':'duel', 'duel-bets-frenzy':'duel'};
+
+export function availableSoundtrack(id, tracks) {
+ return id === 'default' || (SOUNDTRACKS.some(([key]) => key === id) &&
+  tracks.some(track => track.pack === id && track.scenes?.length));
+}
+
+export function soundtrackPlaylist(id, scene, tracks) {
+ if (!id || id === 'default') return null;
+ const pack = tracks.filter(track => track.pack === id);
+ const forScene = key => key ? pack.filter(track => track.scenes?.includes(key)).map(track => track.id) : [];
+ const matching = forScene(scene);
+ if (matching.length) return matching;
+ const fallback = forScene(SCENE_FALLBACKS[scene]);
+ return fallback.length ? fallback : null;
+}

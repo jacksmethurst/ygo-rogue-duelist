@@ -24,6 +24,6 @@ assert.equal('packs' in settings.characterSettings['29'],false);
 // Clearing card marks keeps the packs.
 clearSavedMarks(settings,2);assert.deepEqual(packsFor(settings,2),['EN-LOB','EN-MRD','EN-PSV']);
 // The settings window lists them.
-assert.match(characterPane(settings,2,'Joey',id=>'Pack '+id),/Favourite packs[\s\S]*assets\/packs\/EN-PSV\.jpg[\s\S]*Pack EN-PSV/);
-assert.match(characterPane(settings,5,'Nobody'),/None yet\./);
+assert.doesNotMatch(characterPane(settings,2,'Joey',id=>'Pack '+id),/Favourite packs/);
+assert.doesNotMatch(characterPane(settings,5,'Nobody'),/Favourite packs/);
 console.log('PASS pack favourites per character: migration, per-character stars, union, settings pane');

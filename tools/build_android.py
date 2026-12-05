@@ -81,7 +81,10 @@ def sync():
  # Gallery > Audio (user, 2026-11-25) lists the shipped files only: the soundtrack's selected tracks and the
  # Legendary summon lines (renderGallery in android/web/mobile.js).
  soundtrack=json.loads((ROOT/'assets/music/soundtrack.json').read_text(encoding='utf8'))['tracks']
- meta['soundtrack']=[dict(id=k,title=v.get('title',k),game=v.get('game','')) for k,v in soundtrack.items() if (ROOT/'assets/music'/f'{k}.m4a').exists()]
+ meta['soundtrack']=[
+  dict(id=k,title=v.get('title',k),game=v.get('game',''),**{field:v[field] for field in ('pack','scenes') if field in v})
+  for k,v in soundtrack.items() if (ROOT/'assets/music'/f'{k}.m4a').exists()
+ ]
  meta['summonVoices']=sorted(int(p.stem[7:]) for p in (ROOT/'assets/sfx').glob('summon-*.mp3') if p.stem[7:].isdigit())
  meta['cpuDecks']={str(i):[content.opponent_record(t*3,i) for t in range(3)]+[content.opponent_record(0,i,loop=1)] for i in content.GAME_DECKS}
  from campaign_catalog import watch_catalog
@@ -184,7 +187,7 @@ def sync():
  from package_assets import unused_textures
  dropped=unused_textures(WEB)
  packaged=[relative for _,relative in web_files(WEB) if relative.as_posix() not in dropped]
- audio=[p.as_posix() for p in packaged if p.suffix.lower() in ('.wav','.mp3','.ogg','.m4a')]
+ audio=[p.as_posix() for p in packaged if p.suffix.lower() in ('.wav','.mp3','.ogg','.m4a') and (p.parts[0]!='assets' or (ROOT/p).is_file())]
  images=[p.as_posix() for p in packaged if p.suffix.lower() in ('.jpg','.png','.webp','.gif','.svg') and p.parts[:2]!=('assets','cards')]
  (WEB/'startup-assets.json').write_text(json.dumps(dict(audio=audio,images=images)),encoding='utf8')
  digest=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()

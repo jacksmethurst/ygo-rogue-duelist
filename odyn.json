@@ -1,0 +1,6 @@
+{
+  "scripts": {
+    "setup": "python3 -B tools/build_android.py --sync-only",
+    "run": "python3 -B tools/serve_android.py"
+  }
+}

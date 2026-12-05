@@ -36,23 +36,13 @@ def tag_partner(run):
  other=TAG_PARTNER
  if other is None or other is run or run.get('history_mode')!='tag':return None
  return dict(other,artifacts=run.get('artifacts',[]),round=run.get('round',0),loop=run.get('loop',0),history_mode='tag')
-# Card marks (user, 2026-11-16; changed 2026-11-17): for weighting only, a card marked Yes that is not in the Deck counts
-# as MARK_YES_COPIES copies of it; a Yes card already in the Deck counts as its usual copies, and No changes nothing
-# (it only greys the card out and sorts it last). run['card_marks'] = {id: 1 or -1}.
-# Only owned cards count (user, 2026-11-18): a Yes mark adds weight only for a card the collection holds at least 1 copy of
-MARK_YES_COPIES=2
 def deck_cards(run):
- """Counter of card ids in the run's current Deck (Main and Extra) as the weighting sees it: its selected pool indices,
- plus the run's Yes marks on owned cards outside the Deck."""
+ """Count the cards selected in the run's Main and Extra Decks."""
  import campaign as g
- pool=run.get('pool',[]);out=Counter();owned=set(pool)
+ pool=run.get('pool',[]);out=Counter()
  for index in run.get('selected',[]):
   cid=pool[index] if isinstance(index,int) and 0<=index<len(pool) else None
   if cid in g.BY_ID:out[cid]+=1
- for key,mark in (run.get('card_marks') or {}).items():
-  try:cid=int(key)
-  except (TypeError,ValueError):continue
-  if mark==1 and cid in owned and cid in g.BY_ID and not out[cid]:out[cid]=MARK_YES_COPIES
  return out
 # Share of the card pool that earns the full multiplier. Narrow themes need fewer cards to count as a plan.
 # Lowered 30% on 2026-11-13 so each matching card adds more (an all-X deck reaches the full boost sooner).

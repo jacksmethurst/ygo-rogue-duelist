@@ -24,9 +24,9 @@ AMAZONESS=[x['id'] for x in g.CARDS if x['name'].startswith('Amazoness') and x['
 fam=lambda pool:a.offer_weights(['amazoness_standard'],run(pool))['amazoness_standard'][0]
 assert fam([VORSE]*30)==a.FAMILY_BASE and fam(AMAZONESS[:1]+[VORSE]*29)==a.FAMILY_BASE+a.FAMILY_PER_CARD
 assert fam(AMAZONESS*10)==a.FAMILY_CAP,'capped'
-# A Yes mark on an owned card outside the Deck counts as MARK_YES_COPIES; marks on cards you do not own count nothing.
+# Old saved card marks no longer change shop weighting.
 marked=dict(run([VORSE]*30),pool=[VORSE]*30+AMAZONESS[:1],card_marks={str(AMAZONESS[0]):1})
-assert a.offer_weights(['amazoness_standard'],marked)['amazoness_standard'][0]==a.FAMILY_BASE+a.FAMILY_PER_CARD*ra.MARK_YES_COPIES
+assert a.offer_weights(['amazoness_standard'],marked)['amazoness_standard'][0]==a.FAMILY_BASE
 unowned=dict(run([VORSE]*30),card_marks={str(AMAZONESS[0]):1})
 assert a.offer_weights(['amazoness_standard'],unowned)['amazoness_standard'][0]==a.FAMILY_BASE
 # No more Attribute hold-back: owning one Attribute relic leaves the others at 1.

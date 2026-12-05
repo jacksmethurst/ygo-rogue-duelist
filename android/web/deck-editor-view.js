@@ -7,7 +7,6 @@ import {searches,matchesSearch,openSearch,clearSearch,DECK_STATUS_OPTIONS,desele
 import {DEFAULT_DECK_SORT,DEFAULT_DECK_STATUS,rememberDeckSort} from './deck-sort-preference.js';
 import {stacksOn,groupStacks,stackButton} from './deck-stacks.js';
 import {pagedGrid} from './deck-paging.js';
-import {cardMarkVersion,noMarksLast,yesMarksFirst} from './card-marks.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const DECK_TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
 const TYPE_BITS={Monster:1,Spell:2,Trap:4,Extra:64};
@@ -21,7 +20,7 @@ export function resetDeckFilters(ed,searchKey,all=true){ed.deckFilter='All';clea
 export function deckOrder(ed,{pool,selected,lookup,run,info,searchKey}){
  // Checked first, so a tap on a 9,000-card collection doesn't filter and sort it all again.
  // Card marks (card-marks.js) reorder the cards but keep the page count (deck-paging.js), so they key only the order.
- const base=JSON.stringify([ed.deckFilter,ed.deckSort,ed.deckStatus,searches[searchKey]||null,pool.length,!!ed.deckSplit]),key=base+'|'+cardMarkVersion(run);
+ const base=JSON.stringify([ed.deckFilter,ed.deckSort,ed.deckStatus,searches[searchKey]||null,pool.length,!!ed.deckSplit]),key=base;
  ed.deckPageKey=base;
  // The split's Extra Deck pane (deckCardsArea) reads the pool through this.
  ed.deckIsExtra=i=>isExtraDeckCard(lookup(pool[i]));
@@ -50,10 +49,8 @@ export function deckOrder(ed,{pool,selected,lookup,run,info,searchKey}){
  // Same Level: highest ATK first (Septarium, 2026-11-16).
  else if(ed.deckSort==='Level'){const atk=i=>{const c=lookup(pool[i]);return c?.data.type&1?deckStats(c,run,i,info)[0]:-1},attacks=new Map(order.map(i=>[i,atk(i)]));order.sort((a,b)=>(lookup(pool[b])?.level||0)-(lookup(pool[a])?.level||0)||attacks.get(b)-attacks.get(a)||name(a).localeCompare(name(b))||a-b)}
  else if(ed.deckSort==='Newest')order.reverse();
- order=noMarksLast(order,run,i=>pool[i]);
  // Deck first keeps the chosen sort inside each group.
  if(ed.deckStatus==='First')order=[...order.filter(i=>inDeck.has(i)),...order.filter(i=>!inDeck.has(i))];
- else if(ed.deckStatus==='Marked')order=yesMarksFirst(order,run,i=>pool[i]);
  ed.deckOrderKey=key;ed.deckOrder=order;ed.deckOrderContents=contents;return order;
 }
 

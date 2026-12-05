@@ -25,8 +25,6 @@ import {saveDeckScroll,restoreDeckScroll} from './card-search.js';
 import {tapIntent,applyTaps,steadyTap} from './deck-stacks.js';
 import {zonesFor,deckFromZones,sectionView,toggleZone,nameCounts} from './collector-deck.js';
 import {clockText,isLow,pauseInfo,awayCharged,pauseBar,pauseBarMarkup,ownDeckMarkup} from './collector-clock.js';
-import {cardMark,nextMark,markTile,paintMarks} from './card-marks.js';
-import {searchMarks} from './card-search.js';
 import {listingFields,listingBody,RoomBrowser,LIST_REFRESH} from './room-list.js';
 // With the room hub open, polls only guard against a missed nudge.
 // Same sorts as Draft Duels; the saved Sort and Deck status are shared with solo and Tag (deck-sort-preference.js).
@@ -279,12 +277,11 @@ export class CollectorUI {
   this.section=!siding&&this.section==='side'?'side':'deck';this.deckFilter??='All';this.deckSort??=savedDeckSort(COLLECTOR_DECK_SORTS);this.deckStatus??=savedDeckStatus();if(this.isDraft&&this.deckStatus==='Marked')this.deckStatus='First';
   this.draft=deckFromZones(pool,this.zones);
   // Card marks (★/✕) come from the run the duelist was imported from (collector.py, user 2026-11-24).
-  const marks=this.isDraft?null:this.duelist.card_marks||{};
-  const view=sectionView(this.zones,this.section,siding),ids=view.visible.map(i=>pool[i]),run={pool:ids,artifacts:[],curses:[],challenge_level:0,new_cards_from:ids.length,...(marks?{card_marks:marks}:{})};
+  const view=sectionView(this.zones,this.section,siding),ids=view.visible.map(i=>pool[i]),run={pool:ids,artifacts:[],curses:[],challenge_level:0,new_cards_from:ids.length};
   this.editorView={...view,run,pool};
   const used=nameCounts(pool,this.zones,id=>lookup(id)?.name),limit=id=>this.nameLimit(lookup(id)?.name);
   const order=deckOrder(this,{pool:ids,selected:view.selected,lookup,run,info,searchKey:COLLECTOR_SEARCH}),inDeck=new Set(view.selected);
-  const tile=k=>deckCardButton({id:ids[k],index:k,card:lookup(ids[k]),run,info,image:this.image,selected:inDeck.has(k),attrs:'data-collector="toggle"',extra:collectorLimitIcon(limit(ids[k]))}),cardMarkup=marks?k=>markTile(tile(k),run,ids[k]):tile;
+  const tile=k=>deckCardButton({id:ids[k],index:k,card:lookup(ids[k]),run,info,image:this.image,selected:inDeck.has(k),attrs:'data-collector="toggle"',extra:collectorLimitIcon(limit(ids[k]))}),cardMarkup=tile;
   // A name at its limit counts as full, so a stack's next tap takes its copies out; siding keeps every card.
   const stack={run,attr:'data-index',extra:'data-collector="toggle"',limit:siding?null:id=>(used.get(lookup(id)?.name)||0)>=limit(id)};
   const d=this.draft,errors=this.validateDeck(d,pool,this.content.cards,siding?r.startDecks[this.seat]:null),target=siding?r.startDecks[this.seat].main.length:40;
@@ -302,18 +299,10 @@ export class CollectorUI {
   const overlay=this.mode==='siding'&&r.ready.every(Boolean)&&r.nextFirst==null?`<div class="collector-first-overlay"><section role="dialog" aria-modal="true" aria-label="Choose who starts"><h2>${r.chooser===this.seat?'Choose who starts':'Waiting for opponent'}</h2><p>${r.chooser===this.seat?'Siding is complete. You lost the previous duel, so you choose who starts.':'Siding is complete. Your opponent is choosing who starts.'}</p>${r.chooser===this.seat?button('I go first','first','data-first="'+this.seat+'"')+button('Opponent goes first','first','data-first="'+(1-this.seat)+'"'):''}</section></div>`:'';
   this.root.innerHTML=this.editorPage()+overlay;
   restoreDeckScroll(this.root.querySelector('.collector-deck-scroll'),keep);
-  if(!this.isDraft)searchMarks(COLLECTOR_SEARCH,()=>this.editorView?.run?.card_marks?this.editorView.run:null);
   const v=this.editorView;wireDeckToolbar(this.root,this,{searchKey:COLLECTOR_SEARCH,cards:()=>v.visible.map(i=>this.cardById(v.pool[i])).filter(Boolean),idPrefix:'collector',render:()=>this.render()});
   if(this.mode==='editor')deckReadyFeedback(this.root,this.draft.main.length,40,this);
   if(!this.onEditorResize&&typeof window!=='undefined'){let timer=0;this.onEditorResize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(this.alive&&['editor','siding'].includes(this.mode)&&this.editorView)this.checkCollectorSplit()},200)};window.addEventListener('resize',this.onEditorResize,{passive:true});}
   this.checkCollectorSplit();
- }
- // A tile's ★/✕ (card-marks.js; mobile.js routes the tap here). Shown at once, then kept in collector.json.
- cycleMark(el){
-  const v=this.editorView;if(this.isDraft||!this.duelist||!v?.run?.card_marks||!['editor','siding'].includes(this.mode))return;
-  const id=Number(el.dataset.cardMark),next=nextMark(cardMark(v.run,id)),marks={...v.run.card_marks};if(next)marks[id]=next;else delete marks[id];
-  v.run.card_marks=marks;this.duelist.card_marks=marks;paintMarks(this.root,v.run,id);playUISound('deck-select');
-  const duelist=this.duelist;return this.enqueue(async()=>{this.data=await this.backend('collector-mark',{id:duelist.id,card:id,mark:next});const fresh=this.data.duelists.find(d=>d.id===duelist.id);if(fresh&&this.duelist?.id===duelist.id){fresh.card_marks=this.duelist.card_marks||fresh.card_marks;this.duelist=fresh;}});
  }
  checkCollectorSplit(){if(updateDeckSplit(this,this.root.querySelector('.collector-deck-scroll')))this.renderDeckEditor();}
  // A tap keeps what it meant when it was drawn (deck-stacks.js tapIntent), like solo and Tag.

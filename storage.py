@@ -60,6 +60,9 @@ def profile():
  # Characters a mod adds unlocked from the start (mod_hooks.py), like the Dueling Engine above.
  import mod_hooks
  mod_hooks.profile_loaded(p)
+ # Duelists whose unlock rule needs nothing (target 0, e.g. Jaden Yuki) are playable from the start.
+ import content
+ p['unlocked']=sorted(set(p['unlocked'])|{i for i in content.PLAYABLE_IDS if content.PROGRESSION['unlocks'].get(str(i),{}).get('target')==0})
  if 'achievement_notices' in p:p['achievement_notices']=[n for n in p['achievement_notices'] if not str(n.get('id','')).startswith(('card:','pack:'))]
  return p
 def record_run_start(run):

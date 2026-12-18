@@ -45,7 +45,7 @@ FUSION_STAPLES = ['Polymerization', 'Fusion Sage', 'King of the Swamp', 'Fusion 
 DUELISTS = [
     dict(key='JADEN-YUKI', name='Jaden Yuki', race='Warrior', attribute='LIGHT', theme='Warrior / Fusion',
          cards=['Elemental HERO Flame Wingman', 'Winged Kuriboh', 'Polymerization'], relic='fusion_lab',
-         unlock=('won_as:23', 'Win a run with Solomon Muto'), fusion=True, fill=['Warrior'],
+         unlock=None, fusion=True, fill=['Warrior'],
          own=r'^Elemental HERO|^Neo-Spacian|Winged Kuriboh|^Skyscraper|^Hero |^A Hero Emerges|Miracle Fusion|'
              r'Bubble (Blaster|Shuffle|Illusion)|Spark Blaster|Wroughtweiler|Dark Catapulter|Card Trooper|'
              r'^Neo Space|Common Soul|Contact Out|Feather Shot|Burst Return|Clay Charge|Elemental Recharge|'
@@ -284,8 +284,11 @@ def build():
     progress_path = ROOT / 'data/character-progression.json'
     progress = json.loads(progress_path.read_text(encoding='utf8'))
     for offset, d in enumerate(DUELISTS):
-        metric, description = d['unlock']
-        progress['unlocks'][str(FIRST_ID + offset)] = dict(metric=metric, target=1, description=description)
+        # No unlock rule means the duelist is playable from the start (user, 2026-12-18: Jaden), the same
+        # "runs, target 0" rule mods use for their always-available duelists (mod_hooks.py).
+        metric, description = d['unlock'] or ('runs', 'Available from the beginning')
+        target = 1 if d['unlock'] else 0
+        progress['unlocks'][str(FIRST_ID + offset)] = dict(metric=metric, target=target, description=description)
     progress_path.write_text(json.dumps(progress, indent=1), encoding='utf8')
     return roster
 

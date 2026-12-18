@@ -210,9 +210,9 @@
    "description": "Beat Challenge Level 5 with any character"
   },
   "250": {
-   "metric": "won_as:23",
-   "target": 1,
-   "description": "Win a run with Solomon Muto"
+   "metric": "runs",
+   "target": 0,
+   "description": "Available from the beginning"
   },
   "251": {
    "metric": "won_as:24",

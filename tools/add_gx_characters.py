@@ -25,6 +25,7 @@ BOSS_LEVEL = 7
 FILLER_EXCLUSIONS = ("Queen's Knight", "King's Knight", "Jack's Knight")
 HIGH_RARITIES = ('Super Rare', 'Ultra Rare', 'Secret Rare', 'Ultimate Rare')
 SUPPORT_PACK_COUNT = 2
+VARIANTS_INDENT = 2
 GX_PACK_PREFIX = 'EN-'
 GX_ERA_START = '2005-05'
 TYPE_FUSION, TYPE_RITUAL, TYPE_MONSTER = 0x40, 0x80, 0x1
@@ -97,7 +98,7 @@ DUELISTS = [
              r'Trojan Blast|Stronghold the Moving Fortress',
          drop=r'^$', extra=[]),
     dict(key='CAMULA', name='Camula', race='Zombie', attribute='DARK', theme='Zombie / DARK',
-         cards=['Vampire Genesis', 'Vampire Lord', 'Vampire Lady'], relic='grave_lantern',
+         cards=['Vampire Genesis', 'Vampire Lord', 'Vampire Lady'], relic='vampires_bite',
          unlock=('won_as:254', 'Win a run with Zane Truesdale'), fusion=False, fill=['Zombie'],
          own=r'^Vampire|Zombie Werewolf|Illusion Gate|Genesis Crisis|Red Ghost Moon|Pyramid Turtle|Spirit Reaper|'
              r'Book of Life|Call of the Mummy|Ryu Kokki|Regenerating Mummy|Soul-Absorbing Bone Tower|'
@@ -138,6 +139,46 @@ DUELISTS = [
 ]
 
 
+# Second loadout per duelist (user-approved list, 2026-12-18): name, new starting relic, signature cards,
+# the card whose art becomes the backdrop, and named cards the starter pack must also hold.
+ALTERNATES = {
+    'JADEN-YUKI': dict(name='Neo-Spacian', relic='cosmic_contact', background_card='Elemental HERO Neos',
+                       cards=['Elemental HERO Neos', 'Neo-Spacian Aqua Dolphin', 'Neo Space'], additions=[]),
+    'SYRUS-TRUESDALE': dict(name='Stealth Union', relic='roid_garage', background_card='Super Vehicroid - Stealth Union',
+                            cards=['Super Vehicroid - Stealth Union', 'Truckroid', 'Expressroid'], additions=[]),
+    'CHAZZ-PRINCETON': dict(name='Catapult Cannon', relic='assembly_line', background_card='VWXYZ-Dragon Catapult Cannon',
+                            cards=['XYZ-Dragon Cannon', 'X-Head Cannon', 'Y-Dragon Head', 'Z-Metal Tank'], additions=[]),
+    'ALEXIS-RHODES': dict(name='Prima Ballerina', relic='centre_stage', background_card='Cyber Gymnast',
+                          cards=['Cyber Prima', 'Cyber Tutu', 'Cyber Gymnast'],
+                          additions=['Marauding Captain', 'Command Knight']),
+    'ZANE-TRUESDALE': dict(name='Underworld', relic='dark_circuit', background_card='Cyberdark Dragon',
+                           cards=['Cyberdark Dragon', 'Cyberdark Horn', 'Cyberdark Edge', 'Cyberdark Keel'], additions=[]),
+    'BASTION-MISAWA': dict(name='Magnet Force', relic='formula_board', background_card='Valkyrion the Magna Warrior',
+                           cards=['Valkyrion the Magna Warrior', 'Alpha The Magnet Warrior', 'Beta The Magnet Warrior',
+                                  'Gamma the Magnet Warrior'],
+                           additions=['Magnet Circle LV2', 'Magnetic Mosquito', 'Giant Rat']),
+    'DR-CROWLER': dict(name='Gadget Workshop', relic='faculty_tools', background_card='Green Gadget',
+                       cards=['Green Gadget', 'Red Gadget', 'Yellow Gadget'], additions=['Gadget Soldier']),
+    'CAMULA': dict(name='Undead Court', relic='midnight_toll', background_card='Il Blud',
+                   cards=['Zombie Master', 'Il Blud', 'Book of Life'], additions=[]),
+    'KAGEMARU': dict(name='Shadow Rider', relic='stolen_youth', background_card='Dark Necrofear',
+                     cards=['Dark Necrofear', 'Dark Ruler Ha Des', 'Phantasmal Martyrs'],
+                     additions=['Mad Dog of Darkness', 'Lesser Fiend', 'Goblin King']),
+    # "Destiny HERO - Plasma" is not in the pool, so this loadout leads with Dreadmaster; Dragoon is in the pack.
+    'ASTER-PHOENIX': dict(name="Destiny's End", relic='final_verdict', background_card='Destiny HERO - Dreadmaster',
+                          cards=['Destiny HERO - Dreadmaster', 'Destiny HERO - Dasher', 'Destiny HERO - Double Dude'],
+                          additions=['Destiny End Dragoon']),
+    'SARTORIUS': dict(name='Light of Destruction', relic='blinding_light', background_card='Judgment Dragon',
+                      cards=['Judgment Dragon', 'Lumina, Lightsworn Summoner', 'Solar Recharge'],
+                      additions=['Lyla, Lightsworn Sorceress', 'Garoth, Lightsworn Warrior', 'Wulf, Lightsworn Beast',
+                                 'Celestia, Lightsworn Angel', 'Ryko, Lightsworn Hunter', 'Jain, Lightsworn Paladin',
+                                 'Ehren, Lightsworn Monk', 'Aurkus, Lightsworn Druid', 'Gragonith, Lightsworn Dragon',
+                                 'Realm of Light']),
+    'JESSE-ANDERSON': dict(name='Rainbow Dark', relic='shadow_prism', background_card='Rainbow Dark Dragon',
+                           cards=['Rainbow Dark Dragon', 'Crystal Beast Amethyst Cat', 'Crystal Promise'], additions=[]),
+}
+
+
 def build():
     import campaign as g
     from complete_character_pack_references import complete
@@ -166,15 +207,17 @@ def build():
                 return labels
         return None
 
-    signature_names = {name for d in DUELISTS for name in d['cards']}
-    roster, rows = [], []
+    signature_names = {name for d in DUELISTS for name in d['cards'] + ALTERNATES[d['key']]['cards']}
+    roster, rows, variants = [], [], {}
     for offset, d in enumerate(DUELISTS):
-        missing = [n for n in d['cards'] + d['extra'] if n not in by_name]
+        alternate = ALTERNATES[d['key']]
+        alternate_names = alternate['cards'] + alternate['additions']
+        missing = [n for n in d['cards'] + d['extra'] + alternate_names + [alternate['background_card']] if n not in by_name]
         assert not missing, (d['name'], 'cards not in the pool', missing)
         own = [c for c in era if re.search(d['own'], c['name']) and not re.search(d['drop'], c['name'])]
         if d.get('coin'):
             own += [c for c in era if c not in own and re.search(r'[Tt]oss a coin', c['desc'])]
-        named = d['cards'] + d['extra'] + STAPLES + (FUSION_STAPLES if d['fusion'] else [])
+        named = d['cards'] + d['extra'] + alternate_names + STAPLES + (FUSION_STAPLES if d['fusion'] else [])
         chosen = {c['id']: c for c in own}
         chosen.update({by_name[n]['id']: by_name[n] for n in named if n in by_name})
         # Round the pack out with the strongest low-Level monsters of the duelist's own Types.
@@ -191,6 +234,15 @@ def build():
         coverage = sorted(gx_boosters, key=lambda p: -len(set(p['common'] + p['rare']) & {c['id'] for c in own}))
         support = [p['id'] for p in coverage[:SUPPORT_PACK_COUNT]]
         pack_id = 'DRAFT-' + d['key']
+        # The second loadout's two extra boosters: the best-fitting GX packs the main loadout does not already open.
+        alternate_ids = {by_name[n]['id'] for n in alternate_names}
+        spare = sorted((p for p in gx_boosters if p['id'] not in support),
+                       key=lambda p: -len(set(p['common'] + p['rare']) & (alternate_ids | {c['id'] for c in own})))
+        variants[str(FIRST_ID + offset)] = dict(
+            name=alternate['name'], starting_relic=alternate['relic'],
+            supporting_packs=[p['id'] for p in spare[:SUPPORT_PACK_COUNT]], cards=alternate['cards'],
+            pack_additions=alternate['additions'], background_card=alternate['background_card'],
+            background=f'character-backgrounds/variant-{FIRST_ID + offset}.jpg')
         rows.append(dict(id=pack_id, name=d['name'], region='CUSTOM', code=d['key'], draft_only=True,
                          reward_pack=support[0], size=PACK_SIZE, image='', common=common, rare=rare))
         roster.append(dict(id=FIRST_ID + offset, name=d['name'], pack=pack_id,
@@ -223,6 +275,11 @@ def build():
         labelled_tile(ROOT / 'assets' / character['sprite'], PORTRAIT_SIZE, character['name'])
         labelled_tile(ROOT / 'assets' / character['background'], BACKDROP_SIZE, character['name'])
         labelled_tile(ROOT / 'assets/packs' / f"{character['pack']}.jpg", PACK_ART_SIZE, character['name'], 'STARTER')
+
+    variants_path = ROOT / 'data/character-variants.json'
+    variant_data = json.loads(variants_path.read_text(encoding='utf8'))
+    variant_data['variants'].update(variants)
+    variants_path.write_text(json.dumps(variant_data, indent=VARIANTS_INDENT, ensure_ascii=False) + '\n', encoding='utf8')
 
     progress_path = ROOT / 'data/character-progression.json'
     progress = json.loads(progress_path.read_text(encoding='utf8'))

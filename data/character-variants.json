@@ -907,6 +907,227 @@
       "theme": "Start with a random Structure Deck and build your own deck from your card pool. After each victory, add every card from an additional random starter or structure deck to your card pool. Reroll each offer for 15 coins. Extra-card reward relics add more deck choices. The shop only sells you relics.",
       "background_card": "Machine Conversion Factory",
       "background": "character-backgrounds/variant-38.jpg"
+    },
+    "250": {
+      "name": "Neo-Spacian",
+      "starting_relic": "cosmic_contact",
+      "supporting_packs": [
+        "EN-POTD",
+        "EN-STON"
+      ],
+      "cards": [
+        "Elemental HERO Neos",
+        "Neo-Spacian Aqua Dolphin",
+        "Neo Space"
+      ],
+      "pack_additions": [],
+      "background_card": "Elemental HERO Neos",
+      "background": "character-backgrounds/variant-250.jpg"
+    },
+    "251": {
+      "name": "Stealth Union",
+      "starting_relic": "roid_garage",
+      "supporting_packs": [
+        "EN-GLAS",
+        "EN-EOJ"
+      ],
+      "cards": [
+        "Super Vehicroid - Stealth Union",
+        "Truckroid",
+        "Expressroid"
+      ],
+      "pack_additions": [],
+      "background_card": "Super Vehicroid - Stealth Union",
+      "background": "character-backgrounds/variant-251.jpg"
+    },
+    "252": {
+      "name": "Catapult Cannon",
+      "starting_relic": "assembly_line",
+      "supporting_packs": [
+        "EN-TLM",
+        "EN-CRV"
+      ],
+      "cards": [
+        "XYZ-Dragon Cannon",
+        "X-Head Cannon",
+        "Y-Dragon Head",
+        "Z-Metal Tank"
+      ],
+      "pack_additions": [],
+      "background_card": "VWXYZ-Dragon Catapult Cannon",
+      "background": "character-backgrounds/variant-252.jpg"
+    },
+    "253": {
+      "name": "Prima Ballerina",
+      "starting_relic": "centre_stage",
+      "supporting_packs": [
+        "EN-CDIP",
+        "EN-STON"
+      ],
+      "cards": [
+        "Cyber Prima",
+        "Cyber Tutu",
+        "Cyber Gymnast"
+      ],
+      "pack_additions": [
+        "Marauding Captain",
+        "Command Knight"
+      ],
+      "background_card": "Cyber Gymnast",
+      "background": "character-backgrounds/variant-253.jpg"
+    },
+    "254": {
+      "name": "Underworld",
+      "starting_relic": "dark_circuit",
+      "supporting_packs": [
+        "EN-CRV",
+        "EN-POTD"
+      ],
+      "cards": [
+        "Cyberdark Dragon",
+        "Cyberdark Horn",
+        "Cyberdark Edge",
+        "Cyberdark Keel"
+      ],
+      "pack_additions": [],
+      "background_card": "Cyberdark Dragon",
+      "background": "character-backgrounds/variant-254.jpg"
+    },
+    "255": {
+      "name": "Magnet Force",
+      "starting_relic": "formula_board",
+      "supporting_packs": [
+        "EN-SOI",
+        "EN-PTDN"
+      ],
+      "cards": [
+        "Valkyrion the Magna Warrior",
+        "Alpha The Magnet Warrior",
+        "Beta The Magnet Warrior",
+        "Gamma the Magnet Warrior"
+      ],
+      "pack_additions": [
+        "Magnet Circle LV2",
+        "Magnetic Mosquito",
+        "Giant Rat"
+      ],
+      "background_card": "Valkyrion the Magna Warrior",
+      "background": "character-backgrounds/variant-255.jpg"
+    },
+    "256": {
+      "name": "Gadget Workshop",
+      "starting_relic": "faculty_tools",
+      "supporting_packs": [
+        "EN-LODT",
+        "EN-EEN"
+      ],
+      "cards": [
+        "Green Gadget",
+        "Red Gadget",
+        "Yellow Gadget"
+      ],
+      "pack_additions": [
+        "Gadget Soldier"
+      ],
+      "background_card": "Green Gadget",
+      "background": "character-backgrounds/variant-256.jpg"
+    },
+    "257": {
+      "name": "Undead Court",
+      "starting_relic": "midnight_toll",
+      "supporting_packs": [
+        "EN-TLM",
+        "EN-CRV"
+      ],
+      "cards": [
+        "Zombie Master",
+        "Il Blud",
+        "Book of Life"
+      ],
+      "pack_additions": [],
+      "background_card": "Il Blud",
+      "background": "character-backgrounds/variant-257.jpg"
+    },
+    "258": {
+      "name": "Shadow Rider",
+      "starting_relic": "stolen_youth",
+      "supporting_packs": [
+        "EN-TLM",
+        "EN-CRV"
+      ],
+      "cards": [
+        "Dark Necrofear",
+        "Dark Ruler Ha Des",
+        "Phantasmal Martyrs"
+      ],
+      "pack_additions": [
+        "Mad Dog of Darkness",
+        "Lesser Fiend",
+        "Goblin King"
+      ],
+      "background_card": "Dark Necrofear",
+      "background": "character-backgrounds/variant-258.jpg"
+    },
+    "259": {
+      "name": "Destiny's End",
+      "starting_relic": "final_verdict",
+      "supporting_packs": [
+        "EN-TLM",
+        "EN-LODT"
+      ],
+      "cards": [
+        "Destiny HERO - Dreadmaster",
+        "Destiny HERO - Dasher",
+        "Destiny HERO - Double Dude"
+      ],
+      "pack_additions": [
+        "Destiny End Dragoon"
+      ],
+      "background_card": "Destiny HERO - Dreadmaster",
+      "background": "character-backgrounds/variant-259.jpg"
+    },
+    "260": {
+      "name": "Light of Destruction",
+      "starting_relic": "blinding_light",
+      "supporting_packs": [
+        "EN-CRV",
+        "EN-SOI"
+      ],
+      "cards": [
+        "Judgment Dragon",
+        "Lumina, Lightsworn Summoner",
+        "Solar Recharge"
+      ],
+      "pack_additions": [
+        "Lyla, Lightsworn Sorceress",
+        "Garoth, Lightsworn Warrior",
+        "Wulf, Lightsworn Beast",
+        "Celestia, Lightsworn Angel",
+        "Ryko, Lightsworn Hunter",
+        "Jain, Lightsworn Paladin",
+        "Ehren, Lightsworn Monk",
+        "Aurkus, Lightsworn Druid",
+        "Gragonith, Lightsworn Dragon",
+        "Realm of Light"
+      ],
+      "background_card": "Judgment Dragon",
+      "background": "character-backgrounds/variant-260.jpg"
+    },
+    "261": {
+      "name": "Rainbow Dark",
+      "starting_relic": "shadow_prism",
+      "supporting_packs": [
+        "EN-TAEV",
+        "EN-LODT"
+      ],
+      "cards": [
+        "Rainbow Dark Dragon",
+        "Crystal Beast Amethyst Cat",
+        "Crystal Promise"
+      ],
+      "pack_additions": [],
+      "background_card": "Rainbow Dark Dragon",
+      "background": "character-backgrounds/variant-261.jpg"
     }
   }
 }

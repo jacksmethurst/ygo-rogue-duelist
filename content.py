@@ -420,6 +420,7 @@ for _id in sorted(set(TIER_EXCLUSIVE_OPPONENTS)|set(UC_OPPONENTS)|set(GX_CHARACT
  else:
   _row=UC_OPPONENTS[_id];_avatar=CHARACTERS[_row['character']]
   CHARACTERS.append(dict(_avatar,name=_row['name'],opponent_only=True,ultimate_collector=True,avatar_character=_row['character']))
+install_character_variants(CHARACTERS,only=set(GX_CHARACTERS))
 
 normalize_pack_references(CHARACTERS)
 # Mods (mod_hooks.py, 2026-12-01): a trusted mod's Python may change characters, packs and relics here.

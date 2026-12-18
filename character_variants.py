@@ -5,18 +5,25 @@ DATA=json.loads((Path(__file__).parent/'data/character-variants.json').read_text
 VARIANTS=DATA['variants']
 # Main loadout names, shown instead of "Standard" (user, 2026-11-27).
 MAIN_NAMES=json.loads((Path(__file__).parent/'data/loadout-names.json').read_text(encoding='utf8'))['names']
-def install(characters):
- for index,name in MAIN_NAMES.items():characters[int(index)]['loadout_name']=name
+def install(characters,only=None):
+ """Give each duelist its loadout name and alternate. Duelists added to the list later (the GX
+ era ones, 2026-12-18) are passed in `only` once they exist, so the first pass leaves them out."""
+ wanted=lambda index:int(index) in only if only is not None else int(index)<len(characters)
+ for index,name in MAIN_NAMES.items():
+  if wanted(index):characters[int(index)]['loadout_name']=name
+ if only is None:_install_reworks(characters)
+ for index,row in VARIANTS.items():
+  if wanted(index):_install_alternate(characters[int(index)],row)
+def _install_reworks(characters):
  # Pegasus's Ritual loadout is now standard; his alternate is the Toon build.
  characters[7].update(starting_relic='ten_thousand_hands',cards=['Relinquished','Black Illusion Ritual','Dark-Eyes Illusionist'],starting_packs=[characters[7]['pack']]*2+['JP-DL1','EN-MFC'])
  characters[30]['starting_relic']='burn_proficiency'
- for index,row in VARIANTS.items():
-  c=characters[int(index)]
-  alternate=dict(row)
-  # Copycat's Randomizer loadout opens its own four Random Packs (random_cards.py).
-  if not c.get('random_packs') and not c.get('engine_deck') and not row.get('randomized'):alternate['starting_packs']=[c['pack']]*2+row.get('supporting_packs',[])
-  c['alternate']=alternate
-  c['alternate'].pop('pack_additions',None)
+def _install_alternate(c,row):
+ alternate=dict(row)
+ # Copycat's Randomizer loadout opens its own four Random Packs (random_cards.py).
+ if not c.get('random_packs') and not c.get('engine_deck') and not row.get('randomized'):alternate['starting_packs']=[c['pack']]*2+row.get('supporting_packs',[])
+ c['alternate']=alternate
+ c['alternate'].pop('pack_additions',None)
 def unlocked(profile,index):
  # Testing Code "alteregos" (debug): every alternate variant is unlocked.
  if profile.get('variants_unlocked'):return True

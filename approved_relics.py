@@ -91,7 +91,22 @@ REGULAR=[
 ('ritual_stage','Ritual Stage',95,'Ritual Monsters you control gain 500 ATK. Each time you Ritual Summon a monster: gain 300 LP.','Hero Medal'),
 ('crystal_shelf','Crystal Shelf',90,'Once per Duel, when a monster you control is destroyed and sent to the Graveyard: return it to your hand.','Rare Value'),
 ('fortunes_toss',"Fortune's Toss",70,'Once per Duel, during your first Standby Phase: Toss a coin. Heads: Gain 500 LP. Tails: Your opponent loses 500 LP.','Cup of Ace'),
-('graduation_exam','Graduation Exam',85,'If you win a Duel with 3,000 or more LP left, earn 30 additional coins.','Second Coin Toss')]
+('graduation_exam','Graduation Exam',85,'If you win a Duel with 3,000 or more LP left, earn 30 additional coins.','Second Coin Toss'),
+# GX alternate-loadout relics (user-approved list, 2026-12-18): one per GX duelist's second loadout, also sold in the shop.
+('cosmic_contact','Cosmic Contact',100,'"Neos" monsters you control gain 300 ATK. Add 1 "Elemental HERO Neos" from your Deck to your starting hand.','Neo Space'),
+('roid_garage','Roid Garage',95,'"roid" monsters you control gain 400 ATK. Once per turn, when a "roid" monster you control is destroyed by battle: draw 1 card.','Vehicroid Connection Zone'),
+('assembly_line','Assembly Line',95,'Union monsters and Machine Fusion Monsters you control gain 300 ATK. Add 1 "X-Head Cannon" from your Deck to your starting hand.','Frontline Base'),
+('centre_stage','Centre Stage',95,'Level 4 or lower Warrior monsters you control can attack directly. If they do while your opponent controls a monster, the battle damage is halved.','Cyber Tutu'),
+('dark_circuit','Dark Circuit',100,'"Cyberdark" monsters you control gain 500 ATK. Once per turn, a "Cyberdark" monster you control is not destroyed by battle.','Cyberdark Impact!'),
+('formula_board','Formula Board',90,'Rock monsters you control gain 400 ATK/DEF.','Magnetic Mosquito'),
+('faculty_tools','Faculty Tools',100,'"Gadget" monsters you control gain 500 ATK. The first time you Normal or Special Summon a Machine monster each turn: draw 1 card.','Ancient Gear Castle'),
+('midnight_toll','Midnight Toll',90,'Zombie monsters you control gain 300 ATK. Once per turn, when you Special Summon a Zombie monster from the Graveyard: gain 500 LP.','Vampire\'s Curse'),
+# Camula's main relic: Grave Lantern went to Rebecca Hawkins in the original project, and starting relics are one per loadout.
+('vampires_bite','Vampire\'s Bite',90,'Zombie monsters you control gain 200 ATK. Each time a Zombie monster you control destroys a monster by battle: gain 500 LP.','Vampire Lady'),
+('stolen_youth','Stolen Youth',90,'Each time a monster your opponent controls is destroyed: gain 300 LP.','Phantasmal Martyrs'),
+('final_verdict','Final Verdict',95,'"Destiny HERO" monsters you control gain 400 ATK. Level 8 or higher "Destiny HERO" monsters need 1 less Tribute.','Destiny Signal'),
+('blinding_light','Blinding Light',95,'"Lightsworn" monsters you control gain 300 ATK. Each time cards are sent from your Deck to the Graveyard: gain 200 LP.','Solar Recharge'),
+('shadow_prism','Shadow Prism',95,'"Crystal Beast" monsters you control gain 300 ATK. Once per Duel, when your second "Crystal Beast" is placed in your Spell & Trap Zone: draw 1 card.','Rainbow Gravity')]
 CURSED=[
 (1,'blood_crown','Blood Crown','Monsters you control gain 500 ATK. Once per turn, at the start of your End Phase, take 300 damage.','Axe of Despair'),
 (2,'hollow_chalice','Hollow Chalice','Once per turn, at the start of your Standby Phase, gain 600 LP. Increase all damage you receive by 50% (rounded down).','Dian Keto the Cure Master'),

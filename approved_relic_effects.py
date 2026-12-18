@@ -60,10 +60,20 @@ CLONE_TOKEN=190000059
 POLYMERIZATION=24094653
 SCRAP_YARD_ATK='function() return math.min(1000,200*Duel.GetMatchingGroupCount(function(c) return c:IsMonster() and c:IsRace(RACE_MACHINE) end,0,LOCATION_GRAVE,0,nil)) end'
 FALLEN_WARRIOR='function(c) return c:IsPreviousControler(0) and (c:GetPreviousRaceOnField()&RACE_WARRIOR)~=0 end'
-def fusion_lab_start():
- """Fusion Lab: one random "Polymerization" from the Deck joins the starting hand, like Harpie's Call."""
+X_HEAD_CANNON=62651957
+NEOS=89943723
+def starting_card(code):
+ """One random copy of the card joins the starting hand from the Deck, like Harpie's Call."""
  return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsCode({POLYMERIZATION}) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g==0 then return end --[[relic-hint]] Duel.SendtoHand(g:RandomSelect(0,1),0,REASON_RULE) Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end'''
+e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsCode({code}) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g==0 then return end --[[relic-hint]] Duel.SendtoHand(g:RandomSelect(0,1),0,REASON_RULE) Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end'''
+def fusion_lab_start():
+ """Fusion Lab: one random "Polymerization" from the Deck joins the starting hand."""
+ return starting_card(POLYMERIZATION)
+def once_per_turn(code,operation,condition):
+ """An event rule that fires at most once in each turn."""
+ return 'do local used=-1 '+turn_event(code,operation,condition)+' end'
+def turn_event(code,operation,condition):
+ return event(code,'used=Duel.GetTurnCount() '+operation,f'used~=Duel.GetTurnCount() and ({condition})')
 def battle_shield(target,once):
  """Your monsters matching the test are not destroyed by battle: once per turn between them, or every time."""
  return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_COUNT) e:SetTargetRange(LOCATION_MZONE,0)
@@ -325,6 +335,45 @@ e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) r
  elif key=='fortunes_toss':
   out.append('do local used=false '+phase('STANDBY','used=true --[[relic-hint]] if Duel.TossCoin(0,1)==COIN_HEADS then Duel.Recover(0,500,REASON_EFFECT) else Duel.SetLP(1,math.max(0,Duel.GetLP(1)-500)) end','not used')+' end')
  elif key=='graduation_exam':pass  # Coins only: approved_relics.rewards.
+ # GX alternate-loadout relics (2026-12-18).
+ elif key=='cosmic_contact':atk(300,'c:IsSetCard(0x9)');out.append(starting_card(NEOS))
+ elif key=='roid_garage':
+  atk(400,'c:IsSetCard(0x16)')
+  out.append(once_per_turn('EVENT_BATTLE_DESTROYED','--[[relic-hint]] Duel.Draw(0,1,REASON_EFFECT)','eg:IsExists(function(c) return c:IsPreviousControler(0) and c:IsSetCard(0x16) end,1,nil)'))
+ elif key=='assembly_line':atk(300,'c:IsType(TYPE_UNION) or (c:IsType(TYPE_FUSION) and c:IsRace(RACE_MACHINE))');out.append(starting_card(X_HEAD_CANNON))
+ elif key=='centre_stage':
+  dancer='c:IsRace(RACE_WARRIOR) and c:IsLevelBelow(4)'
+  out.append(stat('EFFECT_DIRECT_ATTACK',1,dancer))
+  # Halved only when the relic made the direct attack possible: the opponent still had a monster to hide behind.
+  out.append(event('EVENT_PRE_BATTLE_DAMAGE','--[[relic-hint]] Duel.ChangeBattleDamage(1,math.floor(Duel.GetBattleDamage(1)/2))',
+   f'ep==1 and Duel.GetAttackTarget()==nil and Duel.GetFieldGroupCount(1,LOCATION_MZONE,0)>0 and Duel.GetBattleDamage(1)>0 and (function() local c=Duel.GetAttacker() return c~=nil and c:IsControler(0) and {dancer} end)()'))
+ elif key=='dark_circuit':atk(500,'c:IsSetCard(0x4093)');out.append(battle_shield('c:IsSetCard(0x4093)',True))
+ elif key=='formula_board':both(400,'c:IsRace(RACE_ROCK)')
+ elif key=='faculty_tools':
+  atk(500,'c:IsSetCard(0x51)')
+  machine='eg:IsExists(function(c) return c:IsControler(0) and c:IsRace(RACE_MACHINE) end,1,nil)'
+  draw='--[[relic-hint]] Duel.Draw(0,1,REASON_EFFECT)'
+  out.append('do local used=-1 '+turn_event('EVENT_SUMMON_SUCCESS',draw,machine)+' '+turn_event('EVENT_SPSUMMON_SUCCESS',draw,machine)+' end')
+ elif key=='midnight_toll':
+  atk(300,'c:IsRace(RACE_ZOMBIE)')
+  out.append(once_per_turn('EVENT_SPSUMMON_SUCCESS','--[[relic-hint]] Duel.Recover(0,500,REASON_EFFECT)','eg:IsExists(function(c) return c:IsControler(0) and c:IsRace(RACE_ZOMBIE) and c:IsSummonLocation(LOCATION_GRAVE) end,1,nil)'))
+ elif key=='vampires_bite':
+  atk(200,'c:IsRace(RACE_ZOMBIE)')
+  out.append(event('EVENT_BATTLE_DESTROYING','--[[relic-hint]] Duel.Recover(0,500,REASON_EFFECT)','eg:IsExists(function(c) return c:IsControler(0) and c:IsRace(RACE_ZOMBIE) end,1,nil)'))
+ elif key=='stolen_youth':
+  fallen='function(c) return c:IsPreviousControler(1) and c:IsPreviousLocation(LOCATION_MZONE) end'
+  out.append(event('EVENT_DESTROYED',f'--[[relic-hint]] Duel.Recover(0,300*eg:FilterCount({fallen},nil),REASON_EFFECT)',f'eg:IsExists({fallen},1,nil)'))
+ elif key=='final_verdict':
+  atk(400,'c:IsSetCard(0xc008)')
+  for code in ('EFFECT_DECREASE_TRIBUTE','EFFECT_DECREASE_TRIBUTE_SET'):
+   out.append(f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode({code}) e:SetTargetRange(LOCATION_HAND,0) e:SetTarget(function(e,c) return c:IsSetCard(0xc008) and c:IsLevelAbove(8) end) e:SetValue(function(e,c) return 1 end) Duel.RegisterEffect(e,0) end')
+ elif key=='blinding_light':
+  atk(300,'c:IsSetCard(0x38)')
+  out.append(event('EVENT_TO_GRAVE','--[[relic-hint]] Duel.Recover(0,200,REASON_EFFECT)','eg:IsExists(function(c) return c:IsControler(0) and c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_DECK) end,1,nil)'))
+ elif key=='shadow_prism':
+  atk(300,'c:IsSetCard(0x1034)')
+  crystal='function(c) return c:IsControler(0) and c:IsLocation(LOCATION_SZONE) and not c:IsPreviousLocation(LOCATION_SZONE) and c:IsSetCard(0x1034) and (c:GetOriginalType()&TYPE_MONSTER)~=0 end'
+  out.append('do local placed=0 local used=false '+event('EVENT_MOVE',f'placed=placed+eg:FilterCount({crystal},nil) if placed>=2 then used=true --[[relic-hint]] Duel.Draw(0,1,REASON_EFFECT) end',f'not used and eg:IsExists({crystal},1,nil)')+' end')
  # 2026-11-14 Discord relics. Player arguments: literal 0 for the Duel functions passives.multiplayer_script wraps or rewrites;
  # tp (the owner) for card methods, for SpecialSummon / GetLocationCountFromEx, which it leaves alone, and through D (the
  # unwrapped Duel) for lookups the wrapper would flip back to the other player.

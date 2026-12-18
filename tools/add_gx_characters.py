@@ -194,7 +194,7 @@ def build():
         rows.append(dict(id=pack_id, name=d['name'], region='CUSTOM', code=d['key'], draft_only=True,
                          reward_pack=support[0], size=PACK_SIZE, image='', common=common, rare=rare))
         roster.append(dict(id=FIRST_ID + offset, name=d['name'], pack=pack_id,
-                           sprite='gx-' + d['key'].lower() + '.png', race=d['race'], attribute=d['attribute'],
+                           sprite='duelist-gx-' + d['key'].lower() + '.png', race=d['race'], attribute=d['attribute'],
                            theme=d['theme'], cards=d['cards'], type=2, bonus=BONUS, color=COLOR,
                            starting_relic=d['relic'], starting_packs=[pack_id, pack_id] + support,
                            background=f'character-backgrounds/{FIRST_ID + offset}.jpg'))

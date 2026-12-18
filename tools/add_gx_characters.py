@@ -31,7 +31,7 @@ GX_ERA_START = '2005-05'
 TYPE_FUSION, TYPE_RITUAL, TYPE_MONSTER = 0x40, 0x80, 0x1
 BONUS = 'Shared rewards: summons, damage, powerful monsters and more.'
 COLOR = '#e5c58a'
-PORTRAIT_SIZE, BACKDROP_SIZE, PACK_ART_SIZE = (1080, 1080), (617, 474), (720, 1440)
+PORTRAIT_SIZE, PACK_ART_SIZE = (1080, 1080), (720, 1440)
 
 STAPLES = ['Pot of Greed', 'Book of Moon', 'Graceful Charity', 'Swords of Revealing Light', 'Sangan',
            'Mirror Force', 'Monster Reborn', 'Mystical Space Typhoon', 'Call of the Haunted',
@@ -269,11 +269,11 @@ def build():
         _notes='GX era duelists (2026-12-18). IDs are permanent save slots and must never be reused or reordered.',
         characters=roster), indent=2) + '\n', encoding='utf8')
 
-    # Plain name tiles stand in for portraits, backdrops and pack art until the user supplies pictures.
+    # Plain name tiles stand in for portraits and pack art until real pictures exist; backdrops are card crops
+    # made by tools/generate_art_crops.py.
     from add_gx_era import labelled_tile
     for character in roster:
         labelled_tile(ROOT / 'assets' / character['sprite'], PORTRAIT_SIZE, character['name'])
-        labelled_tile(ROOT / 'assets' / character['background'], BACKDROP_SIZE, character['name'])
         labelled_tile(ROOT / 'assets/packs' / f"{character['pack']}.jpg", PACK_ART_SIZE, character['name'], 'STARTER')
 
     variants_path = ROOT / 'data/character-variants.json'

@@ -272,6 +272,114 @@
       "signature": "Dark Ruler Ha Des",
       "tint": "#587a69",
       "backgroundOpacity": 0.3
+    },
+    {
+      "id": "DRAFT-JADEN-YUKI",
+      "name": "Jaden Yuki",
+      "sprite": "duelist-gx-jaden-yuki.png",
+      "card": 35809262,
+      "signature": "Elemental HERO Flame Wingman",
+      "tint": "#d9645a",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-SYRUS-TRUESDALE",
+      "name": "Syrus Truesdale",
+      "sprite": "duelist-gx-syrus-truesdale.png",
+      "card": 36256625,
+      "signature": "Super Vehicroid Jumbo Drill",
+      "tint": "#6fa8dc",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-CHAZZ-PRINCETON",
+      "name": "Chazz Princeton",
+      "sprite": "duelist-gx-chazz-princeton.png",
+      "card": 73879377,
+      "signature": "Armed Dragon LV7",
+      "tint": "#5c5f6e",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-ALEXIS-RHODES",
+      "name": "Alexis Rhodes",
+      "sprite": "duelist-gx-alexis-rhodes.png",
+      "card": 10248389,
+      "signature": "Cyber Blader",
+      "tint": "#e2a3c7",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-ZANE-TRUESDALE",
+      "name": "Zane Truesdale",
+      "sprite": "duelist-gx-zane-truesdale.png",
+      "card": 1546123,
+      "signature": "Cyber End Dragon",
+      "tint": "#7e8fa8",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-BASTION-MISAWA",
+      "name": "Bastion Misawa",
+      "sprite": "duelist-gx-bastion-misawa.png",
+      "card": 85066822,
+      "signature": "Water Dragon",
+      "tint": "#c7b46a",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-DR-CROWLER",
+      "name": "Dr. Crowler",
+      "sprite": "duelist-gx-dr-crowler.png",
+      "card": 83104731,
+      "signature": "Ancient Gear Golem",
+      "tint": "#c98fd6",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-CAMULA",
+      "name": "Camula",
+      "sprite": "duelist-gx-camula.png",
+      "card": 22056710,
+      "signature": "Vampire Genesis",
+      "tint": "#a35a73",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-KAGEMARU",
+      "name": "Kagemaru",
+      "sprite": "duelist-gx-kagemaru.png",
+      "card": 69890967,
+      "signature": "Raviel, Lord of Phantasms",
+      "tint": "#8f7a5a",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-ASTER-PHOENIX",
+      "name": "Aster Phoenix",
+      "sprite": "duelist-gx-aster-phoenix.png",
+      "card": 17132130,
+      "signature": "Destiny HERO - Dogma",
+      "tint": "#9fb6d8",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-SARTORIUS",
+      "name": "Sartorius",
+      "sprite": "duelist-gx-sartorius.png",
+      "card": 23846921,
+      "signature": "Arcana Force XXI - The World",
+      "tint": "#b49ad8",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-JESSE-ANDERSON",
+      "name": "Jesse Anderson",
+      "sprite": "duelist-gx-jesse-anderson.png",
+      "card": 79856792,
+      "signature": "Rainbow Dragon",
+      "tint": "#6cc3a8",
+      "backgroundOpacity": 0.74
     }
   ]
 }

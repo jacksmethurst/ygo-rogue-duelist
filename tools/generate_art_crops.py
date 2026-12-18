@@ -68,6 +68,12 @@ def generate():
         with Image.open(ROOT/'assets/cards'/f'{cid}.jpg') as im:
             w,h=im.size
             save_if_changed(im.crop((round(w*.12),round(h*.192),round(w*.88),round(h*.70))).convert('RGB'),ROOT/'assets/character-backgrounds'/f'{slot}.jpg',quality=94)
+    # GX era duelists (2026-12-18): the backdrop is a crop of the duelist's first signature card, like the slots above.
+    for row in json.loads((ROOT/'data/gx-characters.json').read_text(encoding='utf8'))['characters']:
+        cid=campaign.BY_NAME[row['cards'][0]]['id']
+        with Image.open(ROOT/'assets/cards'/f'{cid}.jpg') as im:
+            w,h=im.size
+            save_if_changed(im.crop((round(w*.12),round(h*.192),round(w*.88),round(h*.70))).convert('RGB'),ROOT/'assets'/row['background'],quality=94)
     # Variant portraits reuse signature-card illustration crops, matching standard portraits.
     from character_variants import VARIANTS
     for index,row in VARIANTS.items():

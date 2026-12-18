@@ -44,6 +44,18 @@ STRONGHOLD=13955608 # Stronghold the Moving Fortress
 HARPIE_LADY=76812113 # Harpie Lady (Harpie's Call, Harpie Lady Sisters' Nest)
 HARPIES_PET_DRAGON=52040216 # Harpie's Pet Dragon (Harpie Lady Sisters' Nest)
 
+POLYMERIZATION=24094653
+SCRAP_YARD_ATK='function() return math.min(1000,200*Duel.GetMatchingGroupCount(function(c) return c:IsMonster() and c:IsRace(RACE_MACHINE) end,0,LOCATION_GRAVE,0,nil)) end'
+FALLEN_WARRIOR='function(c) return c:IsPreviousControler(0) and (c:GetPreviousRaceOnField()&RACE_WARRIOR)~=0 end'
+def fusion_lab_start():
+ """Fusion Lab: one random "Polymerization" from the Deck joins the starting hand, like Harpie's Call."""
+ return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
+e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsCode({POLYMERIZATION}) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g==0 then return end --[[relic-hint]] Duel.SendtoHand(g:RandomSelect(0,1),0,REASON_RULE) Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end'''
+def battle_shield(target,once):
+ """Your monsters matching the test are not destroyed by battle: once per turn between them, or every time."""
+ return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_COUNT) e:SetTargetRange(LOCATION_MZONE,0)
+e:SetTarget(function(e,c) return c:IsFaceup() and ({target}) end) {'e:SetCountLimit(1)' if once else ''} e:SetValue(function(e,re,r) return (r&REASON_BATTLE)~=0 end) Duel.RegisterEffect(e,0) end'''
+
 def effect(kind):
  if not kind.startswith('approved_'):return None
  key=kind[9:];out=[]
@@ -281,6 +293,20 @@ e:SetOperation(function(e) e:Reset() if Duel.IsExistingMatchingCard(Card.IsCode,
   # Copies of one name may come together: the effect names "Harpie Lady", not different names.
   out.append(f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
 e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) return c:IsCode({HARPIE_LADY}) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil) if #g==0 then return end --[[relic-hint]] Duel.SendtoHand(g:RandomSelect(0,math.min(3,#g)),0,REASON_RULE) Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end''')
+ # GX era relics (2026-12-18).
+ elif key=='fusion_lab':atk(300,'c:IsType(TYPE_FUSION)');out.append(fusion_lab_start())
+ elif key=='scrap_yard_engine':atk(SCRAP_YARD_ATK,'c:IsRace(RACE_MACHINE)')
+ elif key=='comeback_spirit':out.append('do local used=false '+event('EVENT_BATTLE_DESTROYED','used=true --[[relic-hint]] Duel.Draw(0,1,REASON_EFFECT)',f'not used and eg:IsExists({FALLEN_WARRIOR},1,nil)')+' end')
+ elif key=='stubborn_trio':out.append(battle_shield('c:IsType(TYPE_NORMAL) and c:IsLevelBelow(2)',True))
+ elif key=='ritual_stage':
+  atk(500,'c:IsType(TYPE_RITUAL)')
+  out.append(event('EVENT_SPSUMMON_SUCCESS','--[[relic-hint]] Duel.Recover(0,300,REASON_EFFECT)','eg:IsExists(function(c) return c:IsControler(0) and c:IsSummonType(SUMMON_TYPE_RITUAL) end,1,nil)'))
+ elif key=='crystal_shelf':
+  saved='function(c) return c:IsMonster() and c:IsControler(0) and c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and c:IsReason(REASON_DESTROY) and c:IsAbleToHand() end'
+  out.append('do local used=false '+event('EVENT_TO_GRAVE',f'local c=eg:Filter({saved},nil):GetFirst() if c then used=true --[[relic-hint]] Duel.SendtoHand(c,nil,REASON_EFFECT) end',f'not used and eg:IsExists({saved},1,nil)')+' end')
+ elif key=='fortunes_toss':
+  out.append('do local used=false '+phase('STANDBY','used=true --[[relic-hint]] if Duel.TossCoin(0,1)==COIN_HEADS then Duel.Recover(0,500,REASON_EFFECT) else Duel.SetLP(1,math.max(0,Duel.GetLP(1)-500)) end','not used')+' end')
+ elif key=='graduation_exam':pass  # Coins only: approved_relics.rewards.
  # 2026-11-14 Discord relics. Player arguments: literal 0 for the Duel functions passives.multiplayer_script wraps or rewrites;
  # tp (the owner) for card methods, for SpecialSummon / GetLocationCountFromEx, which it leaves alone, and through D (the
  # unwrapped Duel) for lookups the wrapper would flip back to the other player.

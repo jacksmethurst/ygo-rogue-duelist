@@ -94,6 +94,11 @@ FUSED=[
  ('ocean_dominion','Ocean Dominion','At the start of each Duel, place 1 "Umi" or "A Legendary Ocean" from your Deck face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish and Sea Serpent monsters you control gain 600 ATK.','The Legendary Fisherman',('shell','ocean_relic')),
  ('labyrinth_bastion','Labyrinth Bastion','Defense Position monsters you control can attack, using their DEF for damage calculation. You can Normal Summon monsters in face-up Defense Position. Monsters you control gain 600 DEF. During your End Phase, gain LP equal to half the battle damage you inflicted to your opponent this turn.','Labyrinth Wall',('cursed_shield_bash','patient_guardian','anime_rule')),
  ('vampires_feast',"Vampire's Feast",'Each time a monster you control destroys an opponent\'s monster by battle, gain LP equal to half the destroyed monster\'s original ATK. Each time you gain LP by an effect other than "Vampire\'s Feast", gain 200 additional LP.','Vampire Genesis',('healing_echo','cursed_vampiric_contact','scarab')),
+ # GX era fusions (user-approved plan, 2026-12-18). Grand Laboratory keeps Fusion Chamber's cards weighted in the shop
+ # (FUSED_STOCK in archetype_relics.py); People's Champion builds on the already-fused Commoner's Crown.
+ ('grand_laboratory','Grand Laboratory','Fusion Monsters you control gain 300 ATK. Add 1 random "Polymerization" from your Deck to your starting hand. Once per Duel, during your Standby Phase, if you control no Fusion Monster: add 1 "Polymerization" from your Deck or Graveyard to your hand.','Future Fusion',('fusion_lab','fusion_chamber')),
+ ('overclocked_core','Overclocked Core','Machine and Warrior monsters you control gain 200 ATK for each Machine or Warrior monster in your Graveyard (max. 1,000). Once per Duel, when a Machine or Warrior monster you control is destroyed by battle: draw 1 card.','Power Bond',('scrap_yard_engine','comeback_spirit')),
+ ('peoples_champion',"People's Champion","Normal Monsters you control gain 1,000 ATK/DEF and cannot be destroyed by your opponent's card effects. Level 2 or lower Normal Monsters you control cannot be destroyed by battle.",'Ojama King',('stubborn_trio','commoners_crown')),
 ]
 RECIPES={key:pieces for key,_,_,_,pieces in FUSED}
 KEYS=frozenset(RECIPES)
@@ -116,6 +121,7 @@ NEW_KEYS=frozenset({'spell_counter_engine','level_up_chain','terrorking_magnus',
                     'living_traps','scorched_hourglass','guardians_armory','unstable_dna','genetic_override','chimera_sphinx','insect_swarm','final_message','eternal_garden',
                     'sun_gods_ascension','solar_covenant',
                     'grimoire_of_greed','machine_kings_coating','living_monolith','storm_conduit','eye_of_the_typhoon',
+                    'grand_laboratory','overclocked_core','peoples_champion',
                     'rallying_banner','overkill_streak','duelist_kingdom_rules','ocean_dominion','labyrinth_bastion','vampires_feast'})
 CLONE_TOKEN=86871615  # Machine Duplication's token (approved_relic_effects.py)
 UMI,LEGENDARY_OCEAN=22702055,295517
@@ -310,6 +316,8 @@ Duel.RegisterEffect(dice,0) end'''
 e:SetTargetRange(LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_MZONE,0) e:SetTarget(function(e,c) return c:IsMonster() end) e:SetValue(ATTRIBUTE_ALL) Duel.RegisterEffect(e,0) end'''
  if key in ('bottomless_purse','grand_bazaar','overkill_streak'):return '' # shop and coin rules only (campaign_expansion, approved_relics.price/rewards)
  fused=nov29(key)
+ if fused is not None:return fused
+ fused=gx(key)
  if fused is not None:return fused
  if key=='gaia_plate':return stat('EFFECT_UPDATE_DEFENSE',1500)+'''
 do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_COUNT) e:SetTargetRange(LOCATION_MZONE,0)
@@ -655,4 +663,25 @@ e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:Se
    'eg:IsExists(function(c) return c:IsPreviousControler(1) end,1,nil)'),'EVENT_BATTLE_DESTROYED')
   echo=label(event('EVENT_RECOVER','Duel.Recover(0,200,REASON_EFFECT)','ep==0 and ev>0 and re~=nil and re:GetLabel()~=937201'),'EVENT_RECOVER')
   return feast+'\n'+echo
+ return None
+
+
+def gx(key):
+ """The GX era fused relics (2026-12-18); None for every other key."""
+ from approved_relic_effects import stat,phase,event,fusion_lab_start,battle_shield,POLYMERIZATION
+ both=lambda v,t='true':stat('EFFECT_UPDATE_ATTACK',v,t)+'\n'+stat('EFFECT_UPDATE_DEFENSE',v,t)
+ if key=='grand_laboratory':
+  poly=f'function(c) return c:IsCode({POLYMERIZATION}) and c:IsAbleToHand() end'
+  refill=f'local c=Duel.GetMatchingGroup({poly},0,LOCATION_DECK|LOCATION_GRAVE,0,nil):GetFirst() if c then used=true --[[relic-hint]] Duel.SendtoHand(c,nil,REASON_EFFECT) Duel.ConfirmCards(1,c) end'
+  none='not used and not Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and c:IsType(TYPE_FUSION) end,0,LOCATION_MZONE,0,1,nil)'
+  return '\n'.join([stat('EFFECT_UPDATE_ATTACK',300,'c:IsType(TYPE_FUSION)'),fusion_lab_start(),'do local used=false '+phase('STANDBY',refill,none)+' end'])
+ if key=='overclocked_core':
+  kin='RACE_MACHINE|RACE_WARRIOR'
+  boost=f'function() return math.min(1000,200*Duel.GetMatchingGroupCount(function(c) return c:IsMonster() and c:IsRace({kin}) end,0,LOCATION_GRAVE,0,nil)) end'
+  fallen=f'function(c) return c:IsPreviousControler(0) and (c:GetPreviousRaceOnField()&({kin}))~=0 end'
+  return '\n'.join([stat('EFFECT_UPDATE_ATTACK',boost,f'c:IsRace({kin})'),
+   'do local used=false '+event('EVENT_BATTLE_DESTROYED','used=true --[[relic-hint]] Duel.Draw(0,1,REASON_EFFECT)',f'not used and eg:IsExists({fallen},1,nil)')+' end'])
+ if key=='peoples_champion':
+  return '\n'.join([both(1000,'c:IsType(TYPE_NORMAL)'),stat('EFFECT_INDESTRUCTABLE_EFFECT','function(e,re,rp) return rp==1 end','c:IsType(TYPE_NORMAL)'),
+   battle_shield('c:IsType(TYPE_NORMAL) and c:IsLevelBelow(2)',False)])
  return None

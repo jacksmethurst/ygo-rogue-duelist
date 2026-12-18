@@ -208,6 +208,66 @@
    "metric": "highest_challenge_level",
    "target": 5,
    "description": "Beat Challenge Level 5 with any character"
+  },
+  "151": {
+   "metric": "won_as:23",
+   "target": 1,
+   "description": "Win a run with Solomon Muto"
+  },
+  "152": {
+   "metric": "won_as:24",
+   "target": 1,
+   "description": "Win a run with Mokuba Kaiba"
+  },
+  "153": {
+   "metric": "won_as:19",
+   "target": 1,
+   "description": "Win a run with Duke Devlin"
+  },
+  "154": {
+   "metric": "won_as:22",
+   "target": 1,
+   "description": "Win a run with Tea Gardner"
+  },
+  "155": {
+   "metric": "won_as:20",
+   "target": 1,
+   "description": "Win a run with Noah Kaiba"
+  },
+  "156": {
+   "metric": "won_as:28",
+   "target": 1,
+   "description": "Win a run with Rebecca Hawkins"
+  },
+  "157": {
+   "metric": "won_as:152",
+   "target": 1,
+   "description": "Win a run with Syrus Truesdale"
+  },
+  "158": {
+   "metric": "won_as:155",
+   "target": 1,
+   "description": "Win a run with Zane Truesdale"
+  },
+  "159": {
+   "metric": "won_as:153",
+   "target": 1,
+   "description": "Win a run with Chazz Princeton"
+  },
+  "160": {
+   "metric": "won_as:154",
+   "target": 1,
+   "description": "Win a run with Alexis Rhodes"
+  },
+  "161": {
+   "metric": "won_as:156",
+   "target": 1,
+   "description": "Win a run with Bastion Misawa"
+  },
+  "162": {
+   "metric": "won_as:151",
+   "target": 1,
+   "description": "Win a run with Jaden Yuki"
   }
  }
 }

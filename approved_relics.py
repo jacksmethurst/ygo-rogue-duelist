@@ -82,7 +82,16 @@ REGULAR=[
 ('titans_charge',"Titan's Charge",100,"Once per turn, when a Level 7 or higher monster you control destroys an opponent's monster by battle: It can make a second attack in a row.",'Tyrant Dragon'),
 # The user's relic (Discord, 2026-12-01: "Harpie's call (90)"), 90 coins like every "(price)" in their relic posts. Cards
 # whose name is always treated as "Harpie Lady" (Harpie Lady 1/2/3, Cyber Harpie Lady) count; Harpie Lady Sisters does not.
-('harpies_call',"Harpie's Call",90,'Add up to 3 random "Harpie Lady" from your Deck to your starting hand.','Harpie Lady')]
+('harpies_call',"Harpie's Call",90,'Add up to 3 random "Harpie Lady" from your Deck to your starting hand.','Harpie Lady'),
+# GX era relics (user-approved plan, 2026-12-18): original names and effects built around the decks the GX packs add.
+('fusion_lab','Fusion Lab',100,'Fusion Monsters you control gain 300 ATK. Add 1 random "Polymerization" from your Deck to your starting hand.','Fusion Recovery'),
+('scrap_yard_engine','Scrap Yard Engine',95,'Machine monsters you control gain 200 ATK for each Machine monster in your Graveyard (max. 1,000).','Ancient Gear Golem'),
+('comeback_spirit','Comeback Spirit',80,'Once per Duel, when a Warrior monster you control is destroyed by battle: draw 1 card.','The Warrior Returning Alive'),
+('stubborn_trio','Stubborn Trio',75,'Once per turn, a Level 2 or lower Normal Monster you control is not destroyed by battle.','Ojama Trio'),
+('ritual_stage','Ritual Stage',95,'Ritual Monsters you control gain 500 ATK. Each time you Ritual Summon a monster: gain 300 LP.','Hero Medal'),
+('crystal_shelf','Crystal Shelf',90,'Once per Duel, when a monster you control is destroyed and sent to the Graveyard: return it to your hand.','Rare Value'),
+('fortunes_toss',"Fortune's Toss",70,'Once per Duel, during your first Standby Phase: Toss a coin. Heads: Gain 500 LP. Tails: Your opponent loses 500 LP.','Cup of Ace'),
+('graduation_exam','Graduation Exam',85,'If you win a Duel with 3,000 or more LP left, earn 30 additional coins.','Second Coin Toss')]
 CURSED=[
 (1,'blood_crown','Blood Crown','Monsters you control gain 500 ATK. Once per turn, at the start of your End Phase, take 300 damage.','Axe of Despair'),
 (2,'hollow_chalice','Hollow Chalice','Once per turn, at the start of your Standby Phase, gain 600 LP. Increase all damage you receive by 50% (rounded down).','Dian Keto the Cure Master'),
@@ -300,6 +309,7 @@ def eligible(run,key):
  if key=='cursed_premature_triumph' and has(run,'cursed_blind_fortune'):return False
  return True
 
+GRADUATION_LP,GRADUATION_COINS=3000,30
 def rewards(run,events,boss):
  out={}
  for key,name in [('loaded_purse','Loaded Purse'),('blind_fortune','Blind Fortune')]:
@@ -318,6 +328,8 @@ def rewards(run,events,boss):
   import random
   excess=next((int(e.get('amount',0)) for e in reversed(events) if e.get('kind')=='overkill'),0)
   if excess>=1000:out['XxOverkillstreak420xX']=sum(random.randint(20,100) for _ in range((excess//1000)*copies(run,'overkill_streak')))
+ # Graduation Exam (GX era, 2026-12-18): run['lp'] is the LP the Duel ended on, as Phoenix IOU reads it.
+ if has(run,'graduation_exam') and int(run.get('lp',0))>=GRADUATION_LP:out['Graduation Exam']=GRADUATION_COINS*copies(run,'graduation_exam')
  if has(run,'cursed_golden_grave'):
   n=next((e.get('grave_monsters',0) for e in reversed(events) if e.get('kind')=='duel_metrics'),0)
   out['Golden Grave']=min(90,6*n)*copies(run,'cursed_golden_grave')

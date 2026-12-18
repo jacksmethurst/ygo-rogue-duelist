@@ -1,0 +1,305 @@
+{
+  "_notes": "GX era duelists (2026-12-18). IDs are permanent save slots and must never be reused or reordered.",
+  "characters": [
+    {
+      "id": 151,
+      "name": "Jaden Yuki",
+      "pack": "DRAFT-JADEN-YUKI",
+      "sprite": "gx-jaden-yuki.png",
+      "race": "Warrior",
+      "attribute": "LIGHT",
+      "theme": "Warrior / Fusion",
+      "cards": [
+        "Elemental HERO Flame Wingman",
+        "Winged Kuriboh",
+        "Polymerization"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "fusion_lab",
+      "starting_packs": [
+        "DRAFT-JADEN-YUKI",
+        "DRAFT-JADEN-YUKI",
+        "EN-TAEV",
+        "EN-EOJ"
+      ],
+      "background": "character-backgrounds/151.jpg"
+    },
+    {
+      "id": 152,
+      "name": "Syrus Truesdale",
+      "pack": "DRAFT-SYRUS-TRUESDALE",
+      "sprite": "gx-syrus-truesdale.png",
+      "race": "Machine",
+      "attribute": "EARTH",
+      "theme": "Machine / Vehicroid",
+      "cards": [
+        "Super Vehicroid Jumbo Drill",
+        "Steamroid",
+        "Power Bond"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "machine_foundry",
+      "starting_packs": [
+        "DRAFT-SYRUS-TRUESDALE",
+        "DRAFT-SYRUS-TRUESDALE",
+        "EN-CRV",
+        "EN-POTD"
+      ],
+      "background": "character-backgrounds/152.jpg"
+    },
+    {
+      "id": 153,
+      "name": "Chazz Princeton",
+      "pack": "DRAFT-CHAZZ-PRINCETON",
+      "sprite": "gx-chazz-princeton.png",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "theme": "Dragon / Level-Up",
+      "cards": [
+        "Armed Dragon LV7",
+        "Ojama Yellow",
+        "Ojama King"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "stubborn_trio",
+      "starting_packs": [
+        "DRAFT-CHAZZ-PRINCETON",
+        "DRAFT-CHAZZ-PRINCETON",
+        "EN-EEN",
+        "EN-TAEV"
+      ],
+      "background": "character-backgrounds/153.jpg"
+    },
+    {
+      "id": 154,
+      "name": "Alexis Rhodes",
+      "pack": "DRAFT-ALEXIS-RHODES",
+      "sprite": "gx-alexis-rhodes.png",
+      "race": "Fairy",
+      "attribute": "LIGHT",
+      "theme": "Fairy / Ritual",
+      "cards": [
+        "Cyber Blader",
+        "Etoile Cyber",
+        "Cyber Prima"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "ritual_stage",
+      "starting_packs": [
+        "DRAFT-ALEXIS-RHODES",
+        "DRAFT-ALEXIS-RHODES",
+        "EN-EEN",
+        "EN-EOJ"
+      ],
+      "background": "character-backgrounds/154.jpg"
+    },
+    {
+      "id": 155,
+      "name": "Zane Truesdale",
+      "pack": "DRAFT-ZANE-TRUESDALE",
+      "sprite": "gx-zane-truesdale.png",
+      "race": "Machine",
+      "attribute": "LIGHT",
+      "theme": "Machine / Cyber",
+      "cards": [
+        "Cyber End Dragon",
+        "Cyber Dragon",
+        "Power Bond"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "scrap_yard_engine",
+      "starting_packs": [
+        "DRAFT-ZANE-TRUESDALE",
+        "DRAFT-ZANE-TRUESDALE",
+        "EN-CDIP",
+        "EN-SOI"
+      ],
+      "background": "character-backgrounds/155.jpg"
+    },
+    {
+      "id": 156,
+      "name": "Bastion Misawa",
+      "pack": "DRAFT-BASTION-MISAWA",
+      "sprite": "gx-bastion-misawa.png",
+      "race": "Dinosaur",
+      "attribute": "WATER",
+      "theme": "Science / WATER",
+      "cards": [
+        "Water Dragon",
+        "Hydrogeddon",
+        "Bonding - H2O"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "graduation_exam",
+      "starting_packs": [
+        "DRAFT-BASTION-MISAWA",
+        "DRAFT-BASTION-MISAWA",
+        "EN-CRV",
+        "EN-EEN"
+      ],
+      "background": "character-backgrounds/156.jpg"
+    },
+    {
+      "id": 157,
+      "name": "Dr. Crowler",
+      "pack": "DRAFT-DR-CROWLER",
+      "sprite": "gx-dr-crowler.png",
+      "race": "Machine",
+      "attribute": "EARTH",
+      "theme": "Machine / Ancient Gear",
+      "cards": [
+        "Ancient Gear Golem",
+        "Ancient Gear Soldier",
+        "Ancient Gear Castle"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "tribute",
+      "starting_packs": [
+        "DRAFT-DR-CROWLER",
+        "DRAFT-DR-CROWLER",
+        "EN-SOI",
+        "EN-TLM"
+      ],
+      "background": "character-backgrounds/157.jpg"
+    },
+    {
+      "id": 158,
+      "name": "Camula",
+      "pack": "DRAFT-CAMULA",
+      "sprite": "gx-camula.png",
+      "race": "Zombie",
+      "attribute": "DARK",
+      "theme": "Zombie / DARK",
+      "cards": [
+        "Vampire Genesis",
+        "Vampire Lord",
+        "Vampire Lady"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "grave_lantern",
+      "starting_packs": [
+        "DRAFT-CAMULA",
+        "DRAFT-CAMULA",
+        "EN-TAEV",
+        "EN-PTDN"
+      ],
+      "background": "character-backgrounds/158.jpg"
+    },
+    {
+      "id": 159,
+      "name": "Kagemaru",
+      "pack": "DRAFT-KAGEMARU",
+      "sprite": "gx-kagemaru.png",
+      "race": "Fiend",
+      "attribute": "DARK",
+      "theme": "Fiend / Sacred Beasts",
+      "cards": [
+        "Raviel, Lord of Phantasms",
+        "Uria, Lord of Searing Flames",
+        "Hamon, Lord of Striking Thunder"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "quiet_library",
+      "starting_packs": [
+        "DRAFT-KAGEMARU",
+        "DRAFT-KAGEMARU",
+        "EN-SOI",
+        "EN-PTDN"
+      ],
+      "background": "character-backgrounds/159.jpg"
+    },
+    {
+      "id": 160,
+      "name": "Aster Phoenix",
+      "pack": "DRAFT-ASTER-PHOENIX",
+      "sprite": "gx-aster-phoenix.png",
+      "race": "Warrior",
+      "attribute": "DARK",
+      "theme": "Warrior / Destiny",
+      "cards": [
+        "Destiny HERO - Dogma",
+        "Destiny HERO - Diamond Dude",
+        "Clock Tower Prison"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "comeback_spirit",
+      "starting_packs": [
+        "DRAFT-ASTER-PHOENIX",
+        "DRAFT-ASTER-PHOENIX",
+        "EN-EOJ",
+        "EN-POTD"
+      ],
+      "background": "character-backgrounds/160.jpg"
+    },
+    {
+      "id": 161,
+      "name": "Sartorius",
+      "pack": "DRAFT-SARTORIUS",
+      "sprite": "gx-sartorius.png",
+      "race": "Fairy",
+      "attribute": "LIGHT",
+      "theme": "Fairy / Fortune",
+      "cards": [
+        "Arcana Force XXI - The World",
+        "Arcana Force EX - The Dark Ruler",
+        "Cup of Ace"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "fortunes_toss",
+      "starting_packs": [
+        "DRAFT-SARTORIUS",
+        "DRAFT-SARTORIUS",
+        "EN-LODT",
+        "EN-GLAS"
+      ],
+      "background": "character-backgrounds/161.jpg"
+    },
+    {
+      "id": 162,
+      "name": "Jesse Anderson",
+      "pack": "DRAFT-JESSE-ANDERSON",
+      "sprite": "gx-jesse-anderson.png",
+      "race": "Beast",
+      "attribute": "LIGHT",
+      "theme": "Crystal / Rainbow",
+      "cards": [
+        "Rainbow Dragon",
+        "Crystal Beast Sapphire Pegasus",
+        "Crystal Beast Ruby Carbuncle"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "crystal_shelf",
+      "starting_packs": [
+        "DRAFT-JESSE-ANDERSON",
+        "DRAFT-JESSE-ANDERSON",
+        "EN-FOTB",
+        "EN-PTDN"
+      ],
+      "background": "character-backgrounds/162.jpg"
+    }
+  ]
+}

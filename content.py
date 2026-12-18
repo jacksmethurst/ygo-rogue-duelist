@@ -374,10 +374,15 @@ def eligible_opponents(round_index,loop=0):
 # Each defeated Collector is a separate, permanent NPC identity, not its avatar.
 UC_OPPONENTS={row['opponent_id']:row for row in json.loads((Path(__file__).parent/'data/fallen-collectors.json').read_text(encoding='utf8'))['opponents']}
 # One append-only identity space lets new characters follow existing UC identities.
-if set(TIER_EXCLUSIVE_OPPONENTS)&set(UC_OPPONENTS):raise ValueError('Duplicate opponent identity.')
-for _id in sorted(set(TIER_EXCLUSIVE_OPPONENTS)|set(UC_OPPONENTS)):
+# GX era duelists (2026-12-18) are playable, so they join PLAYABLE_IDS, but they were added after
+# the opponent identities and keep their own permanent slots in the same append-only list.
+GX_CHARACTERS={row['id']:row for row in json.loads((Path(__file__).parent/'data/gx-characters.json').read_text(encoding='utf8'))['characters']}
+if set(TIER_EXCLUSIVE_OPPONENTS)&set(UC_OPPONENTS) or set(GX_CHARACTERS)&(set(TIER_EXCLUSIVE_OPPONENTS)|set(UC_OPPONENTS)):raise ValueError('Duplicate opponent identity.')
+for _id in sorted(set(TIER_EXCLUSIVE_OPPONENTS)|set(UC_OPPONENTS)|set(GX_CHARACTERS)):
  if _id!=len(CHARACTERS):raise ValueError('Opponent identities must remain append-only.')
- if _id in TIER_EXCLUSIVE_OPPONENTS:
+ if _id in GX_CHARACTERS:
+  CHARACTERS.append({key:value for key,value in GX_CHARACTERS[_id].items() if key!='id'});PLAYABLE_IDS.append(_id)
+ elif _id in TIER_EXCLUSIVE_OPPONENTS:
   _row=TIER_EXCLUSIVE_OPPONENTS[_id]
   CHARACTERS.append(dict(name=_row['name'],sprite=_row['sprite'],background=_row['background'],pack=_row['reward_pack'],opponent_only=True,tier=_row['tier'],theme=_row['theme'],race='',attribute='',cards=[],type=2,bonus='',color='#e5c58a',starting_relic='none'))
  else:

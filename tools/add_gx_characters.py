@@ -136,6 +136,40 @@ DUELISTS = [
              r'Counter|Pair)|Rare Value|Ancient City - Rainbow Ruins|Gem Flash Energy|Triggered Summon|'
              r'Field Barrier|Terraforming|Magna-Slash Dragon|Grave Squirmer|Last Resort|^Rainbow (Path|Gravity|Life)',
          drop=r'^$', extra=[]),
+    # Six more GX duelists (user, 2026-12-18), slots 262-267. Each unlocks by winning with an earlier GX duelist.
+    dict(key='AMNAEL', name='Amnael', race='Spellcaster', attribute='DARK', theme='Spellcaster / Alchemy',
+         cards=['Homunculus the Alchemic Being', 'Card of Sanctity', 'Alchemy Cycle'], relic='philosophers_stone',
+         unlock=('won_as:256', 'Win a run with Dr. Crowler'), fusion=False, fill=['Spellcaster', 'Rock'],
+         own=r'Homunculus|Alchemy Cycle|Card of Sanctity|Tsukuyomi|Transmigration|Royal Magical Library|'
+             r'Dark Factory of Mass Production|^(Golem Sentry|Dummy Golem|Destroyer Golem|Lava Golem|Mine Golem|Goggle Golem)$',
+         drop=r'^$', extra=[]),
+    dict(key='YUBEL', name='Yubel', race='Fiend', attribute='DARK', theme='Fiend / Super Fusion',
+         cards=['Yubel', 'Yubel - Terror Incarnate', 'Super Polymerization'], relic='twisted_love',
+         unlock=('won_as:261', 'Win a run with Jesse Anderson'), fusion=True, fill=['Fiend'],
+         own=r'^Yubel|Super Polymerization|Spirit Caller|^Evil HERO|Dark Fusion|Ultimate Insect',
+         drop=r'^$', extra=[]),
+    dict(key='ATTICUS-RHODES', name='Atticus Rhodes', race='Dragon', attribute='DARK', theme='Dragon / Red-Eyes',
+         cards=['Red-Eyes Darkness Dragon', 'Red-Eyes Black Dragon', 'Inferno Fire Blast'], relic='darkness_mask',
+         unlock=('won_as:257', 'Win a run with Camula'), fusion=True, fill=['Dragon', 'Fiend'],
+         own=r'^Red-Eyes|Inferno Fire Blast|Meteor (Black )?Dragon|Metalmorph|Mask of Darkness|Dragon Ice|Ancient Rules|'
+             r'Call of Darkness|Allure of Darkness',
+         drop=r'^$', extra=[]),
+    dict(key='TYRANNO-HASSLEBERRY', name='Tyranno Hassleberry', race='Dinosaur', attribute='EARTH',
+         theme='Dinosaur / Evolution', cards=['Ultimate Tyranno', 'Black Tyranno', 'Ultra Evolution Pill'],
+         relic='wild_instinct', unlock=('won_as:258', 'Win a run with Kagemaru'), fusion=False, fill=['Dinosaur', 'Beast', 'Reptile'],
+         own=r'Tyranno|Gilasaurus|Evolution Pill|^Fossil|Jurassic|Sabersaurus|Babycerasaurus|Destroyersaurus|'
+             r'Super-Ancient Dinobeast|Hyper Hammerhead|Megasonic Eye',
+         drop=r'^$', extra=[]),
+    dict(key='AXEL-BRODIE', name='Axel Brodie', race='Pyro', attribute='FIRE', theme='Pyro / Volcanic',
+         cards=['Volcanic Doomfire', 'Volcanic Scattershot', 'Blaze Accelerator'], relic='blaze_cannon',
+         unlock=('won_as:259', 'Win a run with Aster Phoenix'), fusion=False, fill=['Pyro', 'Machine', 'Warrior'],
+         own=r'^Volcanic|Blaze Accelerator|Blazewing Butterfly|Thestalos|UFO Turtle|Ultimate Baseball Kid',
+         drop=r'^$', extra=[]),
+    dict(key='TANIA', name='Tania', race='Warrior', attribute='EARTH', theme='Warrior / Amazoness',
+         cards=['Amazoness Paladin', 'Amazoness Tiger', 'Amazoness Village'], relic='amazon_pride',
+         unlock=('won_as:260', 'Win a run with Sartorius'), fusion=False, fill=['Warrior', 'Beast'],
+         own=r'^Amazoness', drop=r'^$',
+         extra=['Reinforcement of the Army', 'The Warrior Returning Alive', 'Marauding Captain']),
 ]
 
 
@@ -176,6 +210,21 @@ ALTERNATES = {
                                  'Realm of Light']),
     'JESSE-ANDERSON': dict(name='Rainbow Dark', relic='shadow_prism', background_card='Rainbow Dark Dragon',
                            cards=['Rainbow Dark Dragon', 'Crystal Beast Amethyst Cat', 'Crystal Promise'], additions=[]),
+    'AMNAEL': dict(name='Golem Workshop', relic='golem_workshop', background_card='Lava Golem',
+                   cards=['Golem Sentry', 'Destroyer Golem', 'Lava Golem'], additions=['Dummy Golem']),
+    'YUBEL': dict(name='Supreme King', relic='supreme_king', background_card='Evil HERO Dark Gaia',
+                  cards=['Evil HERO Dark Gaia', 'Evil HERO Malicious Edge', 'Dark Fusion'],
+                  additions=['Evil HERO Inferno Wing', 'Evil HERO Infernal Gainer', 'Evil HERO Lightning Golem']),
+    'ATTICUS-RHODES': dict(name='Black Metal', relic='black_meteor', background_card='Red-Eyes Black Metal Dragon',
+                           cards=['Red-Eyes Black Metal Dragon', 'Metalmorph', 'Meteor Black Dragon'],
+                           additions=['Meteor Dragon']),
+    'TYRANNO-HASSLEBERRY': dict(name='Fossil Dig', relic='fossil_bed', background_card='Super-Ancient Dinobeast',
+                                cards=['Fossil Dyna Pachycephalo', 'Miracle Jurassic Egg', 'Jurassic World'],
+                                additions=['Babycerasaurus', 'Fossil Excavation', 'Super-Ancient Dinobeast']),
+    'AXEL-BRODIE': dict(name='Firestorm Monarch', relic='firestorm_crown', background_card='Thestalos the Firestorm Monarch',
+                        cards=['Thestalos the Firestorm Monarch', 'UFO Turtle', 'Ultimate Baseball Kid'], additions=[]),
+    'TANIA': dict(name='Amazoness Hunt', relic='chain_huntress', background_card='Amazoness Swords Woman',
+                  cards=['Amazoness Swords Woman', 'Amazoness Chain Master', 'Amazoness Archers'], additions=[]),
 }
 
 

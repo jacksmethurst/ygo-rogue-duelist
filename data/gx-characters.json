@@ -300,6 +300,156 @@
         "EN-PTDN"
       ],
       "background": "character-backgrounds/261.jpg"
+    },
+    {
+      "id": 262,
+      "name": "Amnael",
+      "pack": "DRAFT-AMNAEL",
+      "sprite": "duelist-gx-amnael.png",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "theme": "Spellcaster / Alchemy",
+      "cards": [
+        "Homunculus the Alchemic Being",
+        "Card of Sanctity",
+        "Alchemy Cycle"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "philosophers_stone",
+      "starting_packs": [
+        "DRAFT-AMNAEL",
+        "DRAFT-AMNAEL",
+        "EN-TLM",
+        "EN-PTDN"
+      ],
+      "background": "character-backgrounds/262.jpg"
+    },
+    {
+      "id": 263,
+      "name": "Yubel",
+      "pack": "DRAFT-YUBEL",
+      "sprite": "duelist-gx-yubel.png",
+      "race": "Fiend",
+      "attribute": "DARK",
+      "theme": "Fiend / Super Fusion",
+      "cards": [
+        "Yubel",
+        "Yubel - Terror Incarnate",
+        "Super Polymerization"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "twisted_love",
+      "starting_packs": [
+        "DRAFT-YUBEL",
+        "DRAFT-YUBEL",
+        "EN-GLAS",
+        "EN-PTDN"
+      ],
+      "background": "character-backgrounds/263.jpg"
+    },
+    {
+      "id": 264,
+      "name": "Atticus Rhodes",
+      "pack": "DRAFT-ATTICUS-RHODES",
+      "sprite": "duelist-gx-atticus-rhodes.png",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "theme": "Dragon / Red-Eyes",
+      "cards": [
+        "Red-Eyes Darkness Dragon",
+        "Red-Eyes Black Dragon",
+        "Inferno Fire Blast"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "darkness_mask",
+      "starting_packs": [
+        "DRAFT-ATTICUS-RHODES",
+        "DRAFT-ATTICUS-RHODES",
+        "EN-STON",
+        "EN-GLAS"
+      ],
+      "background": "character-backgrounds/264.jpg"
+    },
+    {
+      "id": 265,
+      "name": "Tyranno Hassleberry",
+      "pack": "DRAFT-TYRANNO-HASSLEBERRY",
+      "sprite": "duelist-gx-tyranno-hassleberry.png",
+      "race": "Dinosaur",
+      "attribute": "EARTH",
+      "theme": "Dinosaur / Evolution",
+      "cards": [
+        "Ultimate Tyranno",
+        "Black Tyranno",
+        "Ultra Evolution Pill"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "wild_instinct",
+      "starting_packs": [
+        "DRAFT-TYRANNO-HASSLEBERRY",
+        "DRAFT-TYRANNO-HASSLEBERRY",
+        "EN-POTD",
+        "EN-LODT"
+      ],
+      "background": "character-backgrounds/265.jpg"
+    },
+    {
+      "id": 266,
+      "name": "Axel Brodie",
+      "pack": "DRAFT-AXEL-BRODIE",
+      "sprite": "duelist-gx-axel-brodie.png",
+      "race": "Pyro",
+      "attribute": "FIRE",
+      "theme": "Pyro / Volcanic",
+      "cards": [
+        "Volcanic Doomfire",
+        "Volcanic Scattershot",
+        "Blaze Accelerator"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "blaze_cannon",
+      "starting_packs": [
+        "DRAFT-AXEL-BRODIE",
+        "DRAFT-AXEL-BRODIE",
+        "EN-FOTB",
+        "EN-TAEV"
+      ],
+      "background": "character-backgrounds/266.jpg"
+    },
+    {
+      "id": 267,
+      "name": "Tania",
+      "pack": "DRAFT-TANIA",
+      "sprite": "duelist-gx-tania.png",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "theme": "Warrior / Amazoness",
+      "cards": [
+        "Amazoness Paladin",
+        "Amazoness Tiger",
+        "Amazoness Village"
+      ],
+      "type": 2,
+      "bonus": "Shared rewards: summons, damage, powerful monsters and more.",
+      "color": "#e5c58a",
+      "starting_relic": "amazon_pride",
+      "starting_packs": [
+        "DRAFT-TANIA",
+        "DRAFT-TANIA",
+        "EN-TLM",
+        "EN-CRV"
+      ],
+      "background": "character-backgrounds/267.jpg"
     }
   ]
 }

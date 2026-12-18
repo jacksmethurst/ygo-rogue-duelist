@@ -106,7 +106,20 @@ REGULAR=[
 ('stolen_youth','Stolen Youth',90,'Each time a monster your opponent controls is destroyed: gain 300 LP.','Phantasmal Martyrs'),
 ('final_verdict','Final Verdict',95,'"Destiny HERO" monsters you control gain 400 ATK. Level 8 or higher "Destiny HERO" monsters need 1 less Tribute.','Destiny Signal'),
 ('blinding_light','Blinding Light',95,'"Lightsworn" monsters you control gain 300 ATK. Each time cards are sent from your Deck to the Graveyard: gain 200 LP.','Solar Recharge'),
-('shadow_prism','Shadow Prism',95,'"Crystal Beast" monsters you control gain 300 ATK. Once per Duel, when your second "Crystal Beast" is placed in your Spell & Trap Zone: draw 1 card.','Rainbow Gravity')]
+('shadow_prism','Shadow Prism',95,'"Crystal Beast" monsters you control gain 300 ATK. Once per Duel, when your second "Crystal Beast" is placed in your Spell & Trap Zone: draw 1 card.','Rainbow Gravity'),
+# Relics for the six later GX duelists (user, 2026-12-18): one starting relic and one alternate-loadout relic each.
+('philosophers_stone',"Philosopher's Stone",90,'Spellcaster monsters you control gain 300 ATK. Each time you activate a Spell Card: gain 200 LP.','Alchemy Cycle'),
+('golem_workshop','Golem Workshop',85,'Rock monsters you control gain 300 DEF. Once per turn, a Rock monster you control is not destroyed by battle.','Dummy Golem'),
+('twisted_love','Twisted Love',95,'Fiend monsters you control gain 200 ATK. Each time a Fiend monster you control is destroyed: inflict 400 damage to your opponent.','Spirit Caller'),
+('supreme_king','Supreme King',100,'"Evil HERO" monsters you control gain 400 ATK. Add 1 "Dark Fusion" from your Deck to your starting hand.','Evil HERO Infernal Gainer'),
+('darkness_mask','Mask of Darkness',95,'"Red-Eyes" monsters you control gain 400 ATK. Each time a "Red-Eyes" monster you control destroys a monster by battle: inflict 300 damage to your opponent.','Mask of Darkness'),
+('black_meteor','Black Meteor',90,'Dragon and Machine monsters you control gain 300 ATK. Add 1 "Metalmorph" from your Deck to your starting hand.','Meteor Dragon'),
+('wild_instinct','Wild Instinct',95,'Dinosaur monsters you control gain 300 ATK. Level 7 or higher Dinosaur monsters need 1 less Tribute.','Gilasaurus'),
+('fossil_bed','Fossil Bed',85,'Each time a Dinosaur monster you control is destroyed: gain 400 LP. Add 1 "Jurassic World" from your Deck to your starting hand.','Fossil Excavation'),
+('blaze_cannon','Blaze Cannon',90,'Pyro monsters you control gain 200 ATK. Each time a Pyro monster you control is sent from the field to the Graveyard: inflict 200 damage to your opponent.','Tri-Blaze Accelerator'),
+('firestorm_crown','Firestorm Crown',90,'FIRE monsters you control gain 300 ATK. Each time you Tribute Summon a monster: inflict 300 damage to your opponent.','Fire Princess'),
+('amazon_pride','Amazon Pride',95,'"Amazoness" monsters you control gain 300 ATK. Once per turn, an "Amazoness" monster you control is not destroyed by battle.','Amazoness Fighter'),
+('chain_huntress','Chain Huntress',90,'"Amazoness" monsters you control gain 200 ATK. Each time an "Amazoness" monster you control destroys a monster by battle: inflict 300 damage to your opponent.','Amazoness Archer')]
 CURSED=[
 (1,'blood_crown','Blood Crown','Monsters you control gain 500 ATK. Once per turn, at the start of your End Phase, take 300 damage.','Axe of Despair'),
 (2,'hollow_chalice','Hollow Chalice','Once per turn, at the start of your Standby Phase, gain 600 LP. Increase all damage you receive by 50% (rounded down).','Dian Keto the Cure Master'),

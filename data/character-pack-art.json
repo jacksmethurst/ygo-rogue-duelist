@@ -380,6 +380,60 @@
       "signature": "Rainbow Dragon",
       "tint": "#6cc3a8",
       "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-AMNAEL",
+      "name": "Amnael",
+      "sprite": "duelist-gx-amnael.png",
+      "card": 40410110,
+      "signature": "Homunculus the Alchemic Being",
+      "tint": "#9b8a6e",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-YUBEL",
+      "name": "Yubel",
+      "sprite": "duelist-gx-yubel.png",
+      "card": 78371393,
+      "signature": "Yubel",
+      "tint": "#9a6fb8",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-ATTICUS-RHODES",
+      "name": "Atticus Rhodes",
+      "sprite": "duelist-gx-atticus-rhodes.png",
+      "card": 96561011,
+      "signature": "Red-Eyes Darkness Dragon",
+      "tint": "#5e6fa3",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-TYRANNO-HASSLEBERRY",
+      "name": "Tyranno Hassleberry",
+      "sprite": "duelist-gx-tyranno-hassleberry.png",
+      "card": 15894048,
+      "signature": "Ultimate Tyranno",
+      "tint": "#c99a52",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-AXEL-BRODIE",
+      "name": "Axel Brodie",
+      "sprite": "duelist-gx-axel-brodie.png",
+      "card": 32543380,
+      "signature": "Volcanic Doomfire",
+      "tint": "#d9714a",
+      "backgroundOpacity": 0.74
+    },
+    {
+      "id": "DRAFT-TANIA",
+      "name": "Tania",
+      "sprite": "duelist-gx-tania.png",
+      "card": 47480070,
+      "signature": "Amazoness Paladin",
+      "tint": "#b9845c",
+      "backgroundOpacity": 0.74
     }
   ]
 }

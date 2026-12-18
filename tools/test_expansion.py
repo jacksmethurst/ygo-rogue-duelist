@@ -8,7 +8,7 @@ base=ROOT/'temp'/('tests-'+uuid.uuid4().hex);base.mkdir();storage.ROOT=base
 g.SAVE=base/'run.json';g.RUNTIME=base/'runtime';g.RUNTIME.mkdir()
 p=storage.profile();p['unlocked']=list(range(len(CHARACTERS)));storage.write(base/'profile.json',p)
 assert len(ARTIFACTS)>=36
-assert len(PLAYABLE_IDS)==48
+assert len(PLAYABLE_IDS)==54
 assert all(c.get('copycat') or c.get('random_packs') or c.get('engine_deck') or c['pack'] in PACK_BY_ID for c in CHARACTERS)
 for i in PLAYABLE_IDS:
  c=CHARACTERS[i]

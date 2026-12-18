@@ -1128,6 +1128,114 @@
       "pack_additions": [],
       "background_card": "Rainbow Dark Dragon",
       "background": "character-backgrounds/variant-261.jpg"
+    },
+    "262": {
+      "name": "Golem Workshop",
+      "starting_relic": "golem_workshop",
+      "supporting_packs": [
+        "EN-STON",
+        "EN-TAEV"
+      ],
+      "cards": [
+        "Golem Sentry",
+        "Destroyer Golem",
+        "Lava Golem"
+      ],
+      "pack_additions": [
+        "Dummy Golem"
+      ],
+      "background_card": "Lava Golem",
+      "background": "character-backgrounds/variant-262.jpg"
+    },
+    "263": {
+      "name": "Supreme King",
+      "starting_relic": "supreme_king",
+      "supporting_packs": [
+        "EN-TLM",
+        "EN-CRV"
+      ],
+      "cards": [
+        "Evil HERO Dark Gaia",
+        "Evil HERO Malicious Edge",
+        "Dark Fusion"
+      ],
+      "pack_additions": [
+        "Evil HERO Inferno Wing",
+        "Evil HERO Infernal Gainer",
+        "Evil HERO Lightning Golem"
+      ],
+      "background_card": "Evil HERO Dark Gaia",
+      "background": "character-backgrounds/variant-263.jpg"
+    },
+    "264": {
+      "name": "Black Metal",
+      "starting_relic": "black_meteor",
+      "supporting_packs": [
+        "EN-PTDN",
+        "EN-TLM"
+      ],
+      "cards": [
+        "Red-Eyes Black Metal Dragon",
+        "Metalmorph",
+        "Meteor Black Dragon"
+      ],
+      "pack_additions": [
+        "Meteor Dragon"
+      ],
+      "background_card": "Red-Eyes Black Metal Dragon",
+      "background": "character-backgrounds/variant-264.jpg"
+    },
+    "265": {
+      "name": "Fossil Dig",
+      "starting_relic": "fossil_bed",
+      "supporting_packs": [
+        "EN-CRV",
+        "EN-FOTB"
+      ],
+      "cards": [
+        "Fossil Dyna Pachycephalo",
+        "Miracle Jurassic Egg",
+        "Jurassic World"
+      ],
+      "pack_additions": [
+        "Babycerasaurus",
+        "Fossil Excavation",
+        "Super-Ancient Dinobeast"
+      ],
+      "background_card": "Super-Ancient Dinobeast",
+      "background": "character-backgrounds/variant-265.jpg"
+    },
+    "266": {
+      "name": "Firestorm Monarch",
+      "starting_relic": "firestorm_crown",
+      "supporting_packs": [
+        "EN-PTDN",
+        "EN-LODT"
+      ],
+      "cards": [
+        "Thestalos the Firestorm Monarch",
+        "UFO Turtle",
+        "Ultimate Baseball Kid"
+      ],
+      "pack_additions": [],
+      "background_card": "Thestalos the Firestorm Monarch",
+      "background": "character-backgrounds/variant-266.jpg"
+    },
+    "267": {
+      "name": "Amazoness Hunt",
+      "starting_relic": "chain_huntress",
+      "supporting_packs": [
+        "EN-EEN",
+        "EN-SOI"
+      ],
+      "cards": [
+        "Amazoness Swords Woman",
+        "Amazoness Chain Master",
+        "Amazoness Archers"
+      ],
+      "pack_additions": [],
+      "background_card": "Amazoness Swords Woman",
+      "background": "character-backgrounds/variant-267.jpg"
     }
   }
 }

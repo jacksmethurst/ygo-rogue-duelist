@@ -62,6 +62,12 @@ SCRAP_YARD_ATK='function() return math.min(1000,200*Duel.GetMatchingGroupCount(f
 FALLEN_WARRIOR='function(c) return c:IsPreviousControler(0) and (c:GetPreviousRaceOnField()&RACE_WARRIOR)~=0 end'
 X_HEAD_CANNON=62651957
 NEOS=89943723
+DARK_FUSION=94820406
+METALMORPH=68540058
+JURASSIC_WORLD=10080320
+def fallen_race(race):
+ """Lua test: one of your monsters of this Type that just left your Monster Zone."""
+ return f'function(c) return c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and (c:GetPreviousRaceOnField()&{race})~=0 end'
 def starting_card(code):
  """One random copy of the card joins the starting hand from the Deck, like Harpie's Call."""
  return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
@@ -374,6 +380,38 @@ e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) r
   atk(300,'c:IsSetCard(0x1034)')
   crystal='function(c) return c:IsControler(0) and c:IsLocation(LOCATION_SZONE) and not c:IsPreviousLocation(LOCATION_SZONE) and c:IsSetCard(0x1034) and (c:GetOriginalType()&TYPE_MONSTER)~=0 end'
   out.append('do local placed=0 local used=false '+event('EVENT_MOVE',f'placed=placed+eg:FilterCount({crystal},nil) if placed>=2 then used=true --[[relic-hint]] Duel.Draw(0,1,REASON_EFFECT) end',f'not used and eg:IsExists({crystal},1,nil)')+' end')
+ # Later GX duelist relics (2026-12-18).
+ elif key=='philosophers_stone':
+  atk(300,'c:IsRace(RACE_SPELLCASTER)')
+  out.append(event('EVENT_CHAINING','--[[relic-hint]] Duel.Recover(0,200,REASON_EFFECT)','rp==0 and re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:IsActiveType(TYPE_SPELL)'))
+ elif key=='golem_workshop':
+  out.append(stat('EFFECT_UPDATE_DEFENSE',300,'c:IsRace(RACE_ROCK)'));out.append(battle_shield('c:IsRace(RACE_ROCK)',True))
+ elif key=='twisted_love':
+  atk(200,'c:IsRace(RACE_FIEND)')
+  out.append(event('EVENT_DESTROYED',f'--[[relic-hint]] Duel.Damage(1,400*eg:FilterCount({fallen_race("RACE_FIEND")},nil),REASON_EFFECT)',f'eg:IsExists({fallen_race("RACE_FIEND")},1,nil)'))
+ elif key=='supreme_king':atk(400,'c:IsSetCard(0x6008)');out.append(starting_card(DARK_FUSION))
+ elif key=='darkness_mask':
+  atk(400,'c:IsSetCard(0x3b)')
+  out.append(event('EVENT_BATTLE_DESTROYING','--[[relic-hint]] Duel.Damage(1,300,REASON_EFFECT)','eg:IsExists(function(c) return c:IsControler(0) and c:IsSetCard(0x3b) end,1,nil)'))
+ elif key=='black_meteor':atk(300,'c:IsRace(RACE_DRAGON|RACE_MACHINE)');out.append(starting_card(METALMORPH))
+ elif key=='wild_instinct':
+  atk(300,'c:IsRace(RACE_DINOSAUR)')
+  for code in ('EFFECT_DECREASE_TRIBUTE','EFFECT_DECREASE_TRIBUTE_SET'):
+   out.append(f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode({code}) e:SetTargetRange(LOCATION_HAND,0) e:SetTarget(function(e,c) return c:IsRace(RACE_DINOSAUR) and c:IsLevelAbove(7) end) e:SetValue(function(e,c) return 1 end) Duel.RegisterEffect(e,0) end')
+ elif key=='fossil_bed':
+  out.append(event('EVENT_DESTROYED',f'--[[relic-hint]] Duel.Recover(0,400*eg:FilterCount({fallen_race("RACE_DINOSAUR")},nil),REASON_EFFECT)',f'eg:IsExists({fallen_race("RACE_DINOSAUR")},1,nil)'))
+  out.append(starting_card(JURASSIC_WORLD))
+ elif key=='blaze_cannon':
+  atk(200,'c:IsRace(RACE_PYRO)')
+  burned=fallen_race('RACE_PYRO')
+  out.append(event('EVENT_TO_GRAVE',f'--[[relic-hint]] Duel.Damage(1,200*eg:FilterCount({burned},nil),REASON_EFFECT)',f'eg:IsExists({burned},1,nil)'))
+ elif key=='firestorm_crown':
+  atk(300,'c:IsAttribute(ATTRIBUTE_FIRE)')
+  out.append(event('EVENT_SUMMON_SUCCESS','--[[relic-hint]] Duel.Damage(1,300,REASON_EFFECT)','eg:IsExists(function(c) return c:IsControler(0) and c:IsSummonType(SUMMON_TYPE_TRIBUTE) end,1,nil)'))
+ elif key=='amazon_pride':atk(300,'c:IsSetCard(0x4)');out.append(battle_shield('c:IsSetCard(0x4)',True))
+ elif key=='chain_huntress':
+  atk(200,'c:IsSetCard(0x4)')
+  out.append(event('EVENT_BATTLE_DESTROYING','--[[relic-hint]] Duel.Damage(1,300,REASON_EFFECT)','eg:IsExists(function(c) return c:IsControler(0) and c:IsSetCard(0x4) end,1,nil)'))
  # 2026-11-14 Discord relics. Player arguments: literal 0 for the Duel functions passives.multiplayer_script wraps or rewrites;
  # tp (the owner) for card methods, for SpecialSummon / GetLocationCountFromEx, which it leaves alone, and through D (the
  # unwrapped Duel) for lookups the wrapper would flip back to the other player.

@@ -10,6 +10,8 @@ const ICONS={
  spell:pixel('type-spell'),trap:pixel('type-trap'),staple_trap:pixel('action-vortex'),staple_spell:pixel('symbol-spell'),staple_monster:pixel('action-monster'),
  lv:genre('lv-monsters'),tribute:pixel('action-tribute'),spell_counter:genre('spell-counter'),token:genre('token'),search:genre('search-deck'),
  blueeyes:type('Dragon'),ninja:type('Warrior'),chaos:genre('remove-card-from-play'),ojama:type('Beast'),
+ // GX boosts (user 2026-12-18).
+ elementalhero:type('Warrior'),destinyhero:type('Warrior'),cyberdragon:type('Machine'),crystalbeast:type('Beast'),gladiatorbeast:type('BeastWarrior'),
  continuous:pixel('type-continuous-spell'),effect:pixel('type-effect'),equip:pixel('type-equip-spell'),field:pixel('type-field-spell'),hole:pixel('action-vortex'),monster_removal:genre('destroy-monster'),spelltrap_removal:genre('destroy-spell-trap'),jar:pixel('action-card-stack'),normal:pixel('type-normal'),normal_spell:pixel('type-normal-spell'),normal_trap:pixel('type-normal-trap'),quick_counter:pixel('type-quick-play-spell'),ritual:pixel('type-ritual')
 };
 const ATTRIBUTES=new Set(['DARK','DIVINE','EARTH','FIRE','LIGHT','WATER','WIND']);

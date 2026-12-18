@@ -46,6 +46,11 @@ SEARCH={'Sangan','Witch of the Black Forest','Giant Rat','Mystic Tomato','Shinin
 DESTRUCTION={'Raigeki','Dark Hole','Fissure','Smashing Ground','Tribute to the Doomed','Raigeki Break','Trap Hole','Bottomless Trap Hole','Mirror Force','Torrential Tribute','Ring of Destruction','Two-Pronged Attack','Nobleman of Crossout','Exiled Force','Newdoria','Old Vindictive Magician','Blast Sphere','Penguin Soldier','Blind Destruction','Dice Jar'}
 SUMMON={'Monster Reborn','Premature Burial','Call of the Haunted','The Shallow Grave','Scapegoat','Sangan','Witch of the Black Forest','Giant Rat','Mystic Tomato','Shining Angel','Soul Resurrection','Soul Rope','UFO Turtle','Pyramid Turtle','Flying Kamakiri #1','Mother Grizzly','Vampire Lady','Slate Warrior','Magical Merchant','Call of the Mummy','Stray Lambs'}
 WARRIOR_SUPPORT={'Reinforcement of the Army','Command Knight','The A. Forces','Marauding Captain','Freed the Matchless General','Goblin Attack Force','D.D. Assailant','Exiled Force','Buster Blader','Karate Man','Hayabusa Knight','Rocket Warrior','Kojikocy'}
+# GX archetype shelves (GX boosts, user 2026-12-18): generic support that joins the pool at normal weight, like OJAMA_SUPPORT.
+# The archetype's own cards come from CORE_WORDS below.
+GX_SUPPORT={'elementalhero':{'Polymerization','Fusion Recovery','Fusion Sage','Fusion Gate','Super Polymerization'},
+ 'cyberdragon':{'Polymerization','Overload Fusion','Cybernetic Fusion Support','Cybernetic Zone','Limiter Removal','Cyber Valley','Cyber Phoenix','Cyber Summon Blaster'},
+ 'destinyhero':set(),'crystalbeast':set(),'gladiatorbeast':set()}
 OJAMA_SUPPORT={'Heart of the Underdog','Human-Wave Tactics','The Law of the Normal','Triangle Power','Stumbling','Final Attack Orders','Non-Spellcasting Area','Cost Down','Giant Rat','Mother Grizzly','Flying Kamakiri #1','Shining Angel','Mystic Tomato','UFO Turtle','Pyramid Turtle'}
 DM_SUPPORT={'Dark Magic Curtain','Dark Magic Attack','Thousand Knives','Diffusion Wave-Motion','Magical Dimension','Apprentice Magician','Old Vindictive Magician','Skilled White Magician',"Magician's Valkyria",'Chaos Command Magician','Magical Marionette','Mage Power','Axe of Despair','Book of Secret Arts'}
 # Toon Briefcase, Toon Mask and Comic Hand: later Toon support added to Pegasus' pack (user, 2026-11-23).
@@ -123,6 +128,9 @@ LABELS.update({'direct':'Piercing and direct attacks','exodia':'Exodia','summon'
  'staple_trap':'Staple Traps','staple_spell':'Staple Spells','staple_monster':'Staple Monsters','spell':'Spells','trap':'Traps',
  'lv':'LV monsters','tribute':'Tribute Summons','spell_counter':'Spell Counters','token':'Tokens','search':'Deck searchers',
  'blueeyes':'Blue-Eyes cards','ninja':'Ninja cards','chaos':'Chaos cards','ojama':'Ojama cards'})
+# GX boosts (user 2026-12-18). The Cyber Dragon key is not 'cyber': that old word bucket now means Machine.
+LABELS.update({'elementalhero':'Elemental HERO cards','destinyhero':'Destiny HERO cards','cyberdragon':'Cyber Dragon cards',
+ 'crystalbeast':'Crystal Beast cards','gladiatorbeast':'Gladiator Beast cards'})
 # Retire arbitrary word buckets; old saves keep their pack and gain a useful theme.
 RETIRED_THEMES={'sword':'equip','shield':'stall','book':'Spellcaster',
  'magician':'Spellcaster','goblin':'gambling','cyber':'Machine',
@@ -255,6 +263,14 @@ STAPLE_MONSTERS={'Sangan','Witch of the Black Forest','Breaker the Magical Warri
  'Blast Sphere','UFO Turtle','Mother Grizzly','Flying Kamakiri #1',"Van'Dalgyon the Dark Dragon Lord",
  'Nobleman-Eater Bug','Banisher of the Light','Manju of the Ten Thousand Hands','Senju of the Thousand Hands',
  'Ninja Grandmaster Sasuke','Freed the Matchless General','Total Defense Shogun'}
+# GX-era cards that fit any deck (GX boosts, user 2026-12-18). Archetype-only cards (Fifth Hope, Space Gift,
+# Solar Recharge...) stay on their own archetype shelf instead.
+STAPLE_MONSTERS|={'Cyber Dragon','Dark Armed Dragon','Honest','Necro Gardna','Zombie Master','Dark Grepher'}
+STAPLE_SPELLS|={'Pot of Avarice','Card of Sanctity'}
+DRAW|={'Pot of Avarice','Allure of Darkness','Card of Sanctity','Common Charity','Accumulated Fortune','Card Trader'}
+MONSTER_REMOVAL|={'Radiant Mirror Force','Chthonian Blast'}
+SPELLTRAP_REMOVAL|={'Twister'}
+REMOVAL_BOTH|={'Icarus Attack','Dark Armed Dragon'}
 # Exodia (user, 2026-11-26): the pieces, Exodia Necross, Exxod and Contract with Exodia, plus the draw cards and the cards
 # that add Normal Monsters (the four limbs) from the GY to the hand.
 NORMAL_RECOVERY={'Dark Factory of Mass Production','Backup Soldier','Monster Reincarnation'}
@@ -284,11 +300,16 @@ FOCUS_WEIGHT=GUARDIAN_FOCUS_WEIGHT=6
 FOCUS_WEIGHTS={'harpie':12,'exodia':14,'jar':9,'darkscorpion':8,'ojama':12}
 CORE_WORDS={'harpie':('Harpie',),'darkscorpion':('Dark Scorpion',),'amazoness':('Amazoness',),
  'gravekeeper':('Gravekeeper','Necrovalley'),'darkmagician':('Dark Magician',),'archfiend':('Archfiend',),
- 'toon':('Toon',),'jar':('Jar','Pot'),'blueeyes':('Blue-Eyes',),'chaos':('Chaos','Black Luster'),'ojama':('Ojama',)}
+ 'toon':('Toon',),'jar':('Jar','Pot'),'blueeyes':('Blue-Eyes',),'chaos':('Chaos','Black Luster'),'ojama':('Ojama',),
+ # GX boosts (user 2026-12-18): Neos and the Neo-Spacians count as Elemental HERO; Cyberdark is Zane's other Cyber deck.
+ 'elementalhero':('Elemental HERO','Neos','Neo-Spacian'),'destinyhero':('Destiny HERO',),
+ 'cyberdragon':('Cyber Dragon','Cyber Twin Dragon','Cyber End Dragon','Cyber Laser Dragon','Cyber Barrier Dragon','Cyberdark'),
+ 'crystalbeast':('Crystal Beast','Rainbow Dragon','Rainbow Dark Dragon'),'gladiatorbeast':('Gladiator Beast',)}
 CORE_PATTERNS={key:re.compile(r'\b(?:'+'|'.join(re.escape(w) for w in words)+r')\b') for key,words in CORE_WORDS.items()}
 CORE_QUOTED={key:re.compile(r'"(?:'+'|'.join(re.escape(w) for w in words)+r')\b') for key,words in CORE_WORDS.items()}
 # Arsenal Summoner searches the Guardians (relic audit, user 2026-12-07); Guardian Arsenal already counted it.
-CORE_EXTRA={'darkscorpion':{'Don Zaloog'},'exodia':EXODIA_SET|{'Exxod, Master of The Guard'},'toon':{'Comic Hand'},'guardian':GUARDIAN_ARCHETYPE|{'Arsenal Summoner'}}
+CORE_EXTRA={'darkscorpion':{'Don Zaloog'},'exodia':EXODIA_SET|{'Exxod, Master of The Guard'},'toon':{'Comic Hand'},'guardian':GUARDIAN_ARCHETYPE|{'Arsenal Summoner'},
+ 'elementalhero':{'Hero Kid','Hero Medal'},'cyberdragon':{'Power Bond'}}
 # Official archetype set codes that add members whose English names lack the word (relic audit, user 2026-12-07): the "Chaos"
 # archetype (0xcf) also holds Kamionwizard, Morphing Jar #2, Yellow Luster Shield, Black Magic Ritual and Chaosrider Gustaph
 # by their OCG names.
@@ -297,6 +318,8 @@ def _in_core_set(card,key):
  return any((int(x)&0xfff)==(code&0xfff) and (int(x)&code)==code for code in CORE_SETS.get(key,()) for x in card.get('data',{}).get('setcodes',[]))
 # Gryphon Wing names "Harpie's Feather Duster" only to stop it.
 CORE_EXCLUDE={'harpie':{'Gryphon Wing'}}
+# These Evil HEROs only name Elemental HEROs as their materials (GX boosts, user 2026-12-18).
+CORE_EXCLUDE['elementalhero']={'Evil HERO Inferno Wing','Evil HERO Lightning Golem'}
 CORE_KEYS=frozenset(CORE_WORDS)|frozenset(CORE_EXTRA)
 _core_cache={}
 def is_core(card,key):
@@ -388,7 +411,7 @@ _R_TEXT={k:re.compile(v,re.I) for k,v in {
 }.items()}
 # Archetypes and staples are lists of real cards and names: no randomized card is in them.
 _R_NAMED=frozenset({'staple_trap','staple_spell','staple_monster','lv','ninja','blueeyes','chaos','ojama','amazoness','archfiend',
- 'gravekeeper','guardian','goblin','magician','darkmagician','darkscorpion','sword','book','shield','cyber'})
+ 'gravekeeper','guardian','goblin','magician','darkmagician','darkscorpion','sword','book','shield','cyber'})|frozenset(GX_SUPPORT)
 def random_matches(card,key):
  """matches() for a randomized card: its generated card type, Type, Attribute, Level and effect text only."""
  key=RETIRED_THEMES.get(key,key);t=card['data']['type'];d=card.get('desc') or '';low=d.lower();monster=bool(t&1)
@@ -463,6 +486,7 @@ def matches(card,key):
  if key=='blueeyes':return card['name'] in RACE_SUPPORT['Dragon']
  if key=='chaos':return card['name'] in CHAOS_SUPPORT
  if key=='ojama':return card['name'] in OJAMA_SUPPORT
+ if key in GX_SUPPORT:return card['name'] in GX_SUPPORT[key]
  if key=='quick_counter':return bool((t&2 and t&0x10000) or (t&4 and t&0x100000))
  if key=='continuous':return bool(t&6 and t&0x20000)
  if key=='ritual':return bool(t&0x80 and t&3)
@@ -593,6 +617,12 @@ CATEGORY_TIERS={
  'harpie':(('harpie_feather','harpies_of_a_feather','harpies_call'),('wing',),('gale','attribute_wind','tailwind')),
  'ninja':(('ninja_scroll','substitution_jutsu'),('blade',),()),
  'ojama':(('ojama_gang',),('normal','tenacity_of_the_weak','underdog_clause'),('small','normal_barrier')),
+ # GX boosts (user 2026-12-18): the GX duelists' relics lead their own archetype.
+ 'elementalhero':(('cosmic_contact','fusion_lab'),('fusion_time','fusion_chamber'),()),
+ 'destinyhero':(('final_verdict',),('comeback_spirit',),('dark','attribute_dark')),
+ 'cyberdragon':(('dark_circuit','scrap_yard_engine'),('machine_foundry','gear'),('fusion_time',)),
+ 'crystalbeast':(('shadow_prism',),('crystal_shelf',),()),
+ 'gladiatorbeast':(('feral_instinct','fang'),('kindred_bond','blade'),('territory',)),
  'lv':(('swordsman_oath','evolution_tablet','level_one','level_up_relic'),(),()),
  'toon':(('toon_world','toon_premiere'),('this_life_mine',),()),
  'spirit':(('good_spirits','spiritual_retribution'),('deep_pockets',),()),

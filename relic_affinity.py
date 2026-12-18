@@ -387,7 +387,8 @@ def related_ids(deck):
 # cards it covers (Types/Attributes among monsters; archetype themes use ARCHETYPE_CEILING); Types and Attributes follow
 # their share of the Deck, every other theme counts cards (narrow_progress). A category the Deck lacks counts DEAD_CARD.
 ARCHETYPE_CATEGORIES=frozenset({'amazoness','archfiend','darkmagician','darkscorpion','exodia','gravekeeper','guardian','harpie','toon',
- 'blueeyes','chaos','ninja','ojama','lv'})
+ 'blueeyes','chaos','ninja','ojama','lv',
+ 'elementalhero','destinyhero','cyberdragon','crystalbeast','gladiatorbeast'})
 CATEGORY_CEILINGS_FILE=Path(__file__).parent/'data/category-ceilings.json'
 try:_category_ceilings={k:float(v) for k,v in json.loads(CATEGORY_CEILINGS_FILE.read_text(encoding='utf8')).items()}
 except (OSError,ValueError):_category_ceilings=None

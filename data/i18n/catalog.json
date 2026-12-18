@@ -36682,5 +36682,35 @@
   "en": "Kind",
   "kind": "exact",
   "ctx": "Run relics window: sort option, by relic kind (relic, fused relic, shadow relic)"
+ },
+ {
+  "group": "python",
+  "en": "Elemental HERO cards",
+  "kind": "exact",
+  "ctx": "shop_rewards.py"
+ },
+ {
+  "group": "python",
+  "en": "Destiny HERO cards",
+  "kind": "exact",
+  "ctx": "shop_rewards.py"
+ },
+ {
+  "group": "python",
+  "en": "Cyber Dragon cards",
+  "kind": "exact",
+  "ctx": "shop_rewards.py"
+ },
+ {
+  "group": "python",
+  "en": "Crystal Beast cards",
+  "kind": "exact",
+  "ctx": "shop_rewards.py"
+ },
+ {
+  "group": "python",
+  "en": "Gladiator Beast cards",
+  "kind": "exact",
+  "ctx": "shop_rewards.py"
  }
 ]

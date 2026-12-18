@@ -582,6 +582,474 @@
         "source": "User-provided Gravekeeper's deck (2026-11-08)",
         "fixed": true
       }
+    ],
+    "250": [
+      {
+        "character": 250,
+        "name": "Jaden Yuki",
+        "tier": 1,
+        "deck": "gx-jaden-yuki-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 250,
+        "name": "Jaden Yuki",
+        "tier": 2,
+        "deck": "gx-jaden-yuki-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 250,
+        "name": "Jaden Yuki",
+        "tier": 3,
+        "deck": "gx-jaden-yuki-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "251": [
+      {
+        "character": 251,
+        "name": "Syrus Truesdale",
+        "tier": 1,
+        "deck": "gx-syrus-truesdale-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 251,
+        "name": "Syrus Truesdale",
+        "tier": 2,
+        "deck": "gx-syrus-truesdale-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 251,
+        "name": "Syrus Truesdale",
+        "tier": 3,
+        "deck": "gx-syrus-truesdale-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "252": [
+      {
+        "character": 252,
+        "name": "Chazz Princeton",
+        "tier": 1,
+        "deck": "gx-chazz-princeton-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 252,
+        "name": "Chazz Princeton",
+        "tier": 2,
+        "deck": "gx-chazz-princeton-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 252,
+        "name": "Chazz Princeton",
+        "tier": 3,
+        "deck": "gx-chazz-princeton-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "253": [
+      {
+        "character": 253,
+        "name": "Alexis Rhodes",
+        "tier": 1,
+        "deck": "gx-alexis-rhodes-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 253,
+        "name": "Alexis Rhodes",
+        "tier": 2,
+        "deck": "gx-alexis-rhodes-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 253,
+        "name": "Alexis Rhodes",
+        "tier": 3,
+        "deck": "gx-alexis-rhodes-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "254": [
+      {
+        "character": 254,
+        "name": "Zane Truesdale",
+        "tier": 1,
+        "deck": "gx-zane-truesdale-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 254,
+        "name": "Zane Truesdale",
+        "tier": 2,
+        "deck": "gx-zane-truesdale-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 254,
+        "name": "Zane Truesdale",
+        "tier": 3,
+        "deck": "gx-zane-truesdale-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "255": [
+      {
+        "character": 255,
+        "name": "Bastion Misawa",
+        "tier": 1,
+        "deck": "gx-bastion-misawa-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 255,
+        "name": "Bastion Misawa",
+        "tier": 2,
+        "deck": "gx-bastion-misawa-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 255,
+        "name": "Bastion Misawa",
+        "tier": 3,
+        "deck": "gx-bastion-misawa-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "256": [
+      {
+        "character": 256,
+        "name": "Dr. Crowler",
+        "tier": 1,
+        "deck": "gx-dr-crowler-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 256,
+        "name": "Dr. Crowler",
+        "tier": 2,
+        "deck": "gx-dr-crowler-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 256,
+        "name": "Dr. Crowler",
+        "tier": 3,
+        "deck": "gx-dr-crowler-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "257": [
+      {
+        "character": 257,
+        "name": "Camula",
+        "tier": 1,
+        "deck": "gx-camula-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 257,
+        "name": "Camula",
+        "tier": 2,
+        "deck": "gx-camula-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 257,
+        "name": "Camula",
+        "tier": 3,
+        "deck": "gx-camula-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "258": [
+      {
+        "character": 258,
+        "name": "Kagemaru",
+        "tier": 1,
+        "deck": "gx-kagemaru-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 258,
+        "name": "Kagemaru",
+        "tier": 2,
+        "deck": "gx-kagemaru-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 258,
+        "name": "Kagemaru",
+        "tier": 3,
+        "deck": "gx-kagemaru-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "259": [
+      {
+        "character": 259,
+        "name": "Aster Phoenix",
+        "tier": 1,
+        "deck": "gx-aster-phoenix-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 259,
+        "name": "Aster Phoenix",
+        "tier": 2,
+        "deck": "gx-aster-phoenix-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 259,
+        "name": "Aster Phoenix",
+        "tier": 3,
+        "deck": "gx-aster-phoenix-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "260": [
+      {
+        "character": 260,
+        "name": "Sartorius",
+        "tier": 1,
+        "deck": "gx-sartorius-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 260,
+        "name": "Sartorius",
+        "tier": 2,
+        "deck": "gx-sartorius-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 260,
+        "name": "Sartorius",
+        "tier": 3,
+        "deck": "gx-sartorius-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "261": [
+      {
+        "character": 261,
+        "name": "Jesse Anderson",
+        "tier": 1,
+        "deck": "gx-jesse-anderson-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 261,
+        "name": "Jesse Anderson",
+        "tier": 2,
+        "deck": "gx-jesse-anderson-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 261,
+        "name": "Jesse Anderson",
+        "tier": 3,
+        "deck": "gx-jesse-anderson-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "262": [
+      {
+        "character": 262,
+        "name": "Amnael",
+        "tier": 1,
+        "deck": "gx-amnael-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 262,
+        "name": "Amnael",
+        "tier": 2,
+        "deck": "gx-amnael-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 262,
+        "name": "Amnael",
+        "tier": 3,
+        "deck": "gx-amnael-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "263": [
+      {
+        "character": 263,
+        "name": "Yubel",
+        "tier": 1,
+        "deck": "gx-yubel-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 263,
+        "name": "Yubel",
+        "tier": 2,
+        "deck": "gx-yubel-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 263,
+        "name": "Yubel",
+        "tier": 3,
+        "deck": "gx-yubel-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "264": [
+      {
+        "character": 264,
+        "name": "Atticus Rhodes",
+        "tier": 1,
+        "deck": "gx-atticus-rhodes-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 264,
+        "name": "Atticus Rhodes",
+        "tier": 2,
+        "deck": "gx-atticus-rhodes-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 264,
+        "name": "Atticus Rhodes",
+        "tier": 3,
+        "deck": "gx-atticus-rhodes-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "265": [
+      {
+        "character": 265,
+        "name": "Tyranno Hassleberry",
+        "tier": 1,
+        "deck": "gx-tyranno-hassleberry-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 265,
+        "name": "Tyranno Hassleberry",
+        "tier": 2,
+        "deck": "gx-tyranno-hassleberry-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 265,
+        "name": "Tyranno Hassleberry",
+        "tier": 3,
+        "deck": "gx-tyranno-hassleberry-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "266": [
+      {
+        "character": 266,
+        "name": "Axel Brodie",
+        "tier": 1,
+        "deck": "gx-axel-brodie-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 266,
+        "name": "Axel Brodie",
+        "tier": 2,
+        "deck": "gx-axel-brodie-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 266,
+        "name": "Axel Brodie",
+        "tier": 3,
+        "deck": "gx-axel-brodie-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
+    ],
+    "267": [
+      {
+        "character": 267,
+        "name": "Tania",
+        "tier": 1,
+        "deck": "gx-tania-tier-1",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 267,
+        "name": "Tania",
+        "tier": 2,
+        "deck": "gx-tania-tier-2",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      },
+      {
+        "character": 267,
+        "name": "Tania",
+        "tier": 3,
+        "deck": "gx-tania-tier-3",
+        "source": "Built from the duelist's GX starter pack (user, 2026-12-18)",
+        "fixed": true
+      }
     ]
   }
 }

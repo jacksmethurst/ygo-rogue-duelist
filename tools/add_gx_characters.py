@@ -342,5 +342,121 @@ def build():
     return roster
 
 
+# Opponent decks (user, 2026-12-18: "all stages all 18"). Every GX duelist can be met in duels 1-9 (Tiers 1-3) and in
+# later loops (Tier 4). The decks are drawn from the duelist's own starter pack and grow stronger each tier.
+DECK_SIZE = 40
+OPPONENT_FILES_INDENT = 2
+OPPONENT_DECK_SOURCE = "Built from the duelist's GX starter pack (user, 2026-12-18)"
+# How strong each tier is: copies of the signature cards and of the best own monsters, how many staples and
+# big (Level 5+) monsters, how many Fusion monsters in the Extra Deck, and whether rare cards may be used.
+TIER_RECIPES = {
+    1: dict(signature=1, own=1, staples=3, big=2, fusions=3, monsters=22, rares=False),
+    2: dict(signature=2, own=2, staples=6, big=3, fusions=6, monsters=21, rares=True),
+    3: dict(signature=3, own=2, staples=10, big=4, fusions=10, monsters=20, rares=True),
+    4: dict(signature=3, own=3, staples=16, big=4, fusions=15, monsters=19, rares=True),
+}
+# Staples in the order lower tiers get them: the gentle ones first, the strongest last.
+STAPLE_ORDER = ['Trap Hole', 'Fissure', 'Waboku', 'Sangan', 'Dust Tornado', 'Mystical Space Typhoon',
+                'Swords of Revealing Light', 'Monster Reborn', 'Pot of Greed', 'Mirror Force', 'Book of Moon',
+                'Call of the Haunted', 'Heavy Storm', 'Graceful Charity', 'Premature Burial', 'Magic Cylinder',
+                'Tribute to the Doomed', 'Soul Exchange', 'Card Destruction', 'Dark Hole']
+TYPE_SPELL = 0x2
+
+
+def deck_slug(key):
+    return 'gx-' + key.lower()
+
+
+def opponent_deck(d, pack, cards, limits, tier):
+    """One 40-card Main Deck plus Extra Deck for duelist d at the given tier, from its starter pack's cards."""
+    recipe = TIER_RECIPES[tier]
+    by_name = {}
+    for cid in pack['common'] + (pack['rare'] if recipe['rares'] else []):
+        card = cards.get(cid)
+        if card: by_name.setdefault(card['name'], card)
+    for name in d['cards'] + d['extra']:  # signature cards are always allowed, even rare ones at Tier 1
+        for cid in pack['common'] + pack['rare']:
+            if cards.get(cid, {}).get('name') == name: by_name.setdefault(name, cards[cid])
+    main, extra = [], []
+    def room(name):
+        return min(3, limits.get(name, 3)) - main.count(name) - extra.count(name)
+    def add(name, copies):
+        if name not in by_name: return
+        for _ in range(max(0, min(copies, room(name), DECK_SIZE - len(main)))): main.append(name)
+    def kind(card): return card['data']['type']
+    def is_monster(card): return bool(kind(card) & TYPE_MONSTER)
+    def is_fusion(card): return bool(kind(card) & TYPE_FUSION)
+    def is_ritual_monster(card): return is_monster(card) and bool(kind(card) & TYPE_RITUAL)
+    def is_ritual_spell(card): return kind(card) & TYPE_SPELL and bool(kind(card) & TYPE_RITUAL)
+    def level(card): return card['data'].get('level', 0) & 0xff
+    def own(card): return card['name'] in d['cards'] + d['extra'] or (re.search(d['own'], card['name']) and not re.search(d['drop'], card['name']))
+    pool = [c for c in by_name.values() if not is_fusion(c)]
+    # Ritual monsters come only with a Ritual Spell to summon them.
+    if not any(is_ritual_spell(c) for c in pool): pool = [c for c in pool if not is_ritual_monster(c)]
+    strength = lambda c: (-bool(own(c)), -(c['data'].get('attack') or 0), c['name'])
+
+    for name in d['cards']:
+        card = by_name.get(name)
+        if card and not is_fusion(card): add(name, recipe['signature'])
+    if d['fusion']:
+        # Fusion duelists always get Polymerization, even when their starter pack lacks it.
+        by_name.setdefault('Polymerization', next(c for c in cards.values() if c['name'] == 'Polymerization'))
+        add('Polymerization', recipe['signature'])
+    for name in STAPLE_ORDER[:recipe['staples']]:
+        if name in by_name: add(name, 1)
+    monsters = lambda: sum(is_monster(by_name[n]) for n in main)
+    big = lambda: sum(is_monster(by_name[n]) and level(by_name[n]) > FILLER_LEVEL_CAP for n in main)
+    small = sorted((c for c in pool if is_monster(c) and level(c) <= FILLER_LEVEL_CAP), key=strength)
+    large = sorted((c for c in pool if is_monster(c) and level(c) > FILLER_LEVEL_CAP and own(c)), key=strength)
+    for card in large:
+        if big() >= recipe['big'] or monsters() >= recipe['monsters']: break
+        add(card['name'], 1)
+    for copies in (recipe['own'], 1):
+        for card in small:
+            if monsters() >= recipe['monsters']: break
+            if own(card) or copies == 1:
+                add(card['name'], copies - main.count(card['name']))
+    # Own Spells and Traps next (rarer first at higher tiers), then anything left to reach 40.
+    support = sorted((c for c in pool if not is_monster(c) and own(c)), key=lambda c: c['name'])
+    for card in support: add(card['name'], 2 if tier >= 3 else 1)
+    rest = sorted((c for c in pool if not is_monster(c)), key=lambda c: c['name']) + small
+    for card in rest:
+        if len(main) >= DECK_SIZE: break
+        add(card['name'], 1)
+    for card in small + rest:
+        if len(main) >= DECK_SIZE: break
+        add(card['name'], 2)
+    if d['fusion'] or any(is_fusion(c) for c in by_name.values() if own(c)):
+        fusions = sorted((c for c in by_name.values() if is_fusion(c) and own(c)), key=lambda c: (c['name'] not in d['cards'], c['name']))
+        for card in fusions[:recipe['fusions']]:
+            if room(card['name']) > 0: extra.append(card['name'])
+    assert len(main) == DECK_SIZE, (d['key'], tier, len(main))
+    ids = {name: card['id'] for name, card in by_name.items()}
+    return [ids[n] for n in main], [ids[n] for n in extra]
+
+
+def write_opponent_decks():
+    """Writes four decks per GX duelist to data/decks and lists them as opponents (Tiers 1-3 and the loop Tier 4)."""
+    cards = {c['id']: c for c in json.loads((ROOT / 'data/era-cards.json').read_text(encoding='utf8'))}
+    packs = {p['id']: p for p in json.loads((ROOT / 'data/packs.json').read_text(encoding='utf8'))}
+    limits = json.loads((ROOT / 'data/collector-banlist.json').read_text(encoding='utf8'))['names']
+    fixed_path, tier4_path = ROOT / 'data/fixed-opponents.json', ROOT / 'data/tier4-decks.json'
+    fixed, tier4 = json.loads(fixed_path.read_text(encoding='utf8')), json.loads(tier4_path.read_text(encoding='utf8'))
+    for offset, d in enumerate(DUELISTS):
+        cid = FIRST_ID + offset
+        rows = []
+        for tier in TIER_RECIPES:
+            main, extra = opponent_deck(d, packs['DRAFT-' + d['key']], cards, limits, tier)
+            name = f"{deck_slug(d['key'])}-tier-{tier}"
+            body = ['# ' + OPPONENT_DECK_SOURCE, '#main', *map(str, main), '#extra', *map(str, extra), '!side']
+            (ROOT / 'data/decks' / f'{name}.ydk').write_text('\n'.join(body) + '\n', encoding='utf8')
+            if tier < 4: rows.append(dict(character=cid, name=d['name'], tier=tier, deck=name, source=OPPONENT_DECK_SOURCE, fixed=True))
+            else: tier4[str(cid)] = dict(character=cid, title=d['name'], tier=4, deck=name, name=d['name'], source=OPPONENT_DECK_SOURCE)
+        fixed['opponents'][str(cid)] = rows
+    fixed_path.write_text(json.dumps(fixed, indent=OPPONENT_FILES_INDENT, ensure_ascii=False) + '\n', encoding='utf8')
+    tier4_path.write_text(json.dumps(tier4, indent=OPPONENT_FILES_INDENT, ensure_ascii=False) + '\n', encoding='utf8')
+
+
 if __name__ == '__main__':
-    print('duelists', len(build()))
+    if '--opponent-decks' in sys.argv: write_opponent_decks(); print('opponent decks', len(DUELISTS) * len(TIER_RECIPES))
+    else: print('duelists', len(build()))

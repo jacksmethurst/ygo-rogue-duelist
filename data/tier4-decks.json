@@ -1591,5 +1591,149 @@
     "tier": 4,
     "deck": "opponent-60-tier-4",
     "source": "Player decklist (MAGIKYLE, Discord cpu-decks forum \"Strings Endless\"; CPU deck review 2026-12-14; deck sim 85.4% T1 / 81.4% T2 / 64.6% T3), placed as Strings Tier 4 (Endless) (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none)"
+  },
+  "250": {
+    "character": 250,
+    "title": "Jaden Yuki",
+    "tier": 4,
+    "deck": "gx-jaden-yuki-tier-4",
+    "name": "Jaden Yuki",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "251": {
+    "character": 251,
+    "title": "Syrus Truesdale",
+    "tier": 4,
+    "deck": "gx-syrus-truesdale-tier-4",
+    "name": "Syrus Truesdale",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "252": {
+    "character": 252,
+    "title": "Chazz Princeton",
+    "tier": 4,
+    "deck": "gx-chazz-princeton-tier-4",
+    "name": "Chazz Princeton",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "253": {
+    "character": 253,
+    "title": "Alexis Rhodes",
+    "tier": 4,
+    "deck": "gx-alexis-rhodes-tier-4",
+    "name": "Alexis Rhodes",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "254": {
+    "character": 254,
+    "title": "Zane Truesdale",
+    "tier": 4,
+    "deck": "gx-zane-truesdale-tier-4",
+    "name": "Zane Truesdale",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "255": {
+    "character": 255,
+    "title": "Bastion Misawa",
+    "tier": 4,
+    "deck": "gx-bastion-misawa-tier-4",
+    "name": "Bastion Misawa",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "256": {
+    "character": 256,
+    "title": "Dr. Crowler",
+    "tier": 4,
+    "deck": "gx-dr-crowler-tier-4",
+    "name": "Dr. Crowler",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "257": {
+    "character": 257,
+    "title": "Camula",
+    "tier": 4,
+    "deck": "gx-camula-tier-4",
+    "name": "Camula",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "258": {
+    "character": 258,
+    "title": "Kagemaru",
+    "tier": 4,
+    "deck": "gx-kagemaru-tier-4",
+    "name": "Kagemaru",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "259": {
+    "character": 259,
+    "title": "Aster Phoenix",
+    "tier": 4,
+    "deck": "gx-aster-phoenix-tier-4",
+    "name": "Aster Phoenix",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "260": {
+    "character": 260,
+    "title": "Sartorius",
+    "tier": 4,
+    "deck": "gx-sartorius-tier-4",
+    "name": "Sartorius",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "261": {
+    "character": 261,
+    "title": "Jesse Anderson",
+    "tier": 4,
+    "deck": "gx-jesse-anderson-tier-4",
+    "name": "Jesse Anderson",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "262": {
+    "character": 262,
+    "title": "Amnael",
+    "tier": 4,
+    "deck": "gx-amnael-tier-4",
+    "name": "Amnael",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "263": {
+    "character": 263,
+    "title": "Yubel",
+    "tier": 4,
+    "deck": "gx-yubel-tier-4",
+    "name": "Yubel",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "264": {
+    "character": 264,
+    "title": "Atticus Rhodes",
+    "tier": 4,
+    "deck": "gx-atticus-rhodes-tier-4",
+    "name": "Atticus Rhodes",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "265": {
+    "character": 265,
+    "title": "Tyranno Hassleberry",
+    "tier": 4,
+    "deck": "gx-tyranno-hassleberry-tier-4",
+    "name": "Tyranno Hassleberry",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "266": {
+    "character": 266,
+    "title": "Axel Brodie",
+    "tier": 4,
+    "deck": "gx-axel-brodie-tier-4",
+    "name": "Axel Brodie",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
+  },
+  "267": {
+    "character": 267,
+    "title": "Tania",
+    "tier": 4,
+    "deck": "gx-tania-tier-4",
+    "name": "Tania",
+    "source": "Built from the duelist's GX starter pack (user, 2026-12-18)"
   }
 }

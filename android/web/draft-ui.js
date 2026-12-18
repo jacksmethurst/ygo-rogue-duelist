@@ -4,20 +4,23 @@ import {draftCharacterSelect,draftBlocked,draftCharacterOpen} from './draft-char
 import {pickRandomCharacter} from './random-character.js';
 import {CollectorUI} from './collector-ui.js';
 import {ownedBefore} from './pack-opening.js';
-import {validateDraftDeck,randomAllowance,isRandomId,roomSize,teamOf,teamSeats,duelOrder} from './collector-rules.js';
+import {validateDraftDeck,randomAllowance,isRandomId,roomSize,teamOf,teamSeats,duelOrder,draftClockTurns} from './collector-rules.js';
 import {replayVersion} from './replay-version.js';
+import {roomVersion} from './mod-loader.js';
 import {relicImage,relicArtwork} from './ui-art.js';
 import {relicCard} from './relic-inspect.js';
-import {deckKindsMarkup,extraDeckMarkup} from './deck-counts.js';
+import {deckKindsMarkup,extraDeckMarkup,deckTraitsLine} from './deck-counts.js'; // 50K survey, Dec 10: deckTraitsLine
 import {deckOrder,deckToolbar,deckCardsArea,deckCardButton,wireDeckToolbar,resetDeckFilters,updateDeckSplit} from './deck-editor-view.js';
 import {savedDeckSort,savedDeckStatus} from './deck-sort-preference.js';
 import {deckReadyFeedback} from './selection-feedback.js';
 import {saveDeckScroll,restoreDeckScroll} from './card-search.js';
+import {isExtraDeckCard} from './extra-deck.js';
 import {RANDOM_PACK} from './random-cards.js';
 import {alternateUnlocked} from './difficulty-preference.js';
 import {listingBody,RoomBrowser} from './room-list.js';
 import {syncOnlineChat,chatSlot} from './online-chat.js';
 import {draftStarter,loadoutStarter,STARTER_RANDOM,STARTER_RANDOM_POOL} from './draft-starters.js';
+import {QuickMatch} from './quick-match.js';
 // The deck editor works like solo and Tag (Discord 2026-11-13): same sorts, Deck status, split view and ATK/DEF.
 const DRAFT_DECK_SORTS=['Newest','Default','Name','Type','Attribute','ATK','DEF','Level','Oldest'],DECK_SEARCH='online-draft-deck';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -80,7 +83,7 @@ export class DraftUI extends CollectorUI {
  // How a seat reads from here: you, your partner, or an opponent (by name in 2v2).
  who(i,r=this.room){if(i===this.seat)return 'You';if(r?.size!==4)return 'Your opponent';return (teamOf(r,i)===this.myTeam(r)?'Your partner':r.players[i]?.name)||'An opponent';}
  async initialize(){const config=await fetch('./multiplayer-config.json').then(r=>r.json());this.endpoint=config.signalingUrl.replace(/\/$/,'');const raw=localStorage.getItem(this.storageKey);if(!raw){this.resetSelection();return;}try{this.duelist=JSON.parse(raw);}catch{this.resetSelection();return;}this.restoring=true;try{const result=await this.api('poll');if(!result.room||result.room.phase==='complete'||result.room.cancelled){this.resetSelection();return;}await this.accept(result);this.schedule();}catch(error){if(error.status===400){this.resetSelection();return;}this.mode='reconnect';this.status=error.status===426?error.message:'Unable to check your saved room. Retry when connected.';this.render();}finally{this.restoring=false;}}
- async api(op,body={}){const response=await fetch(`${this.endpoint}/v2/draft/${op}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:this.duelist.id,token:this.duelist.token,version:replayVersion,net:3,draft:DRAFT_PROTOCOL,...(this.sleeve?{sleeve:this.sleeve()}:{}),...body},(_,v)=>typeof v==='bigint'?{__bigint:String(v)}:v),signal:AbortSignal.timeout(15000)});const result=await response.json();if(!response.ok){const error=Error(result.error||'Draft service unavailable.');error.status=response.status;throw error;}return result;}
+ async api(op,body={}){const response=await fetch(`${this.endpoint}/v2/draft/${op}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:this.duelist.id,token:this.duelist.token,version:roomVersion(replayVersion),net:3,draft:DRAFT_PROTOCOL,...(this.sleeve?{sleeve:this.sleeve()}:{}),...body},(_,v)=>typeof v==='bigint'?{__bigint:String(v)}:v),signal:AbortSignal.timeout(15000)});const result=await response.json();if(!response.ok){const error=Error(result.error||'Draft service unavailable.');error.status=response.status;throw error;}return result;}
  async sync(result){this.duelist={...this.duelist,...result.record};await this.addRandomCards(result);this.data={duelists:[this.duelist]};this.save();}
  // Random Pack boosters (2026-11-16): the Worker sends seeds only. Both players' cards are built here from the room's
  // seeds (random_cards.draft_cards), the same way on both devices, then join this player's pool and packs.
@@ -101,11 +104,12 @@ export class DraftUI extends CollectorUI {
  }
  // Each draft round has its own boosters, so "already opened" is remembered per round.
  packsKey(r=this.room){return r.loop?`${r.code}:${r.round||0}`:r.code;}
- // Relic scripts for the duel (draft_relics.duel_setup), built the same way on both clients from the room.
+ // Relic scripts for the duel (draft_relics.duel_setup), built the same way on both clients from the room. clock: Ominous
+ // Clock's turns from the room's earlier duels (collector-rules.js draftClockTurns, Discord Dec 10).
  // A 2v2 team plays both partners' relics together (once each, as in Tag), with both decks as its cards.
  async duelSetup(r){if(!r.loop||!r.relics?.some(x=>x.length))return {};
-  if(r.size===4){const order=duelOrder(r);return await this.python('draft-duel-setup',{relics:order.map(seats=>this.teamRelics(r,teamOf(r,seats[0]))),characters:order.map(seats=>r.players[seats[0]].character),decks:order.map(seats=>({main:seats.flatMap(i=>r.decks[i].main||[]),extra:seats.flatMap(i=>r.decks[i].extra||[])})),seed:r.seed});}
-  const order=[r.first,1-r.first];return await this.python('draft-duel-setup',{relics:order.map(i=>r.relics[i]),characters:order.map(i=>r.players[i].character),decks:order.map(i=>r.decks[i]),seed:r.seed});}
+  if(r.size===4){const order=duelOrder(r);return await this.python('draft-duel-setup',{relics:order.map(seats=>this.teamRelics(r,teamOf(r,seats[0]))),characters:order.map(seats=>r.players[seats[0]].character),decks:order.map(seats=>({main:seats.flatMap(i=>r.decks[i].main||[]),extra:seats.flatMap(i=>r.decks[i].extra||[])})),clock:order.map(seats=>draftClockTurns(r,seats)),seed:r.seed});}
+  const order=[r.first,1-r.first];return await this.python('draft-duel-setup',{relics:order.map(i=>r.relics[i]),characters:order.map(i=>r.players[i].character),decks:order.map(i=>r.decks[i]),clock:order.map(i=>draftClockTurns(r,[i])),seed:r.seed});}
  duelRelics(r){return r.loop?(r.size===4?this.teamRelics(r,this.myTeam(r)):[...(r.relics?.[this.seat]||[])]):[];}
  // The opponent's drafted relics show in the duel like curses (user, 2026-11-14).
  opponentRelics(r){return r.loop?(r.size===4?this.teamRelics(r,1-this.myTeam(r)):[...(r.relics?.[1-this.seat]||[])]):[];}
@@ -179,30 +183,53 @@ export class DraftUI extends CollectorUI {
   if(this.mode==='paused'){this.page(`<section class="tag-join-screen"><h2>Waiting for opponent</h2><p>Your draft is saved. Play resumes when both players reconnect.</p></section>`);return;}
   super.render();const title=this.root.querySelector('header h1');if(title)title.textContent='Draft Duels';this.root.querySelector('[data-collector="help"]')?.remove();
  }
+ // Quick Match driver. The ticket registers a new Draft duelist once, like Host and Join; host and join are their calls,
+ // unlisted, with the queue's room settings. A room nobody reached is left and the character select comes back.
+ startQuickMatch(character){
+  this.quick?.cancel();let ready=null;
+  this.quick=new QuickMatch({mode:'draft',attr:'data-collector',dialog:(t,h)=>this.dialog(t,h),endpoint:async()=>this.endpoint,
+   ticket:()=>this.queued(async()=>{
+    if(this.room&&this.room.phase!=='complete')throw Error('Finish your active match first.');
+    if(!ready||ready!==this.duelist){this.duelist={id:crypto.randomUUID(),token:crypto.randomUUID()+crypto.randomUUID(),character,variant:this.variantFor(character),name:this.content.characters[character].name,pool:[],deck:{main:[],side:[],extra:[]}};this.save();await this.sync(await this.api('register',{duelist:this.duelist}));ready=this.duelist;}
+    return {id:this.duelist.id,name:this.duelist.name,character,size:2,noRelics:false,starterRelics:false,version:roomVersion(replayVersion)};
+   }),
+   nameOf:p=>this.content.characters[p.character]?.name||p.name||'',portrait:p=>{const c=this.content.characters[p.character];return c?`<img src="assets/${c.sprite}" alt="">`:''},
+   // Always a plain 1v1 room with relics and no starter relics (user, 2026-12-14), whatever the queue's settings say.
+   host:()=>this.queued(async()=>{
+    ready=null;await this.accept(await this.api('host',{}));
+    this.schedule();return this.room?.code;
+   }),
+   join:code=>this.queued(async()=>{ready=null;await this.accept(await this.api('join',{code}));this.schedule()}),
+   arrived:()=>!!this.room&&this.room.players?.length>=roomSize(this.room),
+   // A joiner sees the host (seat 0) live on the match hub (dead rooms, Dec 10).
+   hostHere:()=>!!this.room&&this.hubInfo?.code===this.room.code&&!!this.hubInfo.online?.[0],
+   abandon:()=>this.queued(async()=>{if(this.room?.phase==='waiting')await this.api('leave');ready=null;this.resetSelection()})});
+  this.quick.start();
+ }
  destroy(){super.destroy();this.closePacks?.();this.closePacks=null;if(this.onResize)window.removeEventListener("resize",this.onResize);}
  // Deck as pool indices (the pool can hold several copies of one card); the saved deck stays card IDs.
  pickedFromDeck(){const deck=this.duelist.draftDeck||this.duelist.deck||{main:[],extra:[]},used=new Set(),picked=[];for(const id of [...(deck.main||[]),...(deck.extra||[])]){const i=this.duelist.pool.findIndex((x,k)=>x===id&&!used.has(k));if(i>=0){used.add(i);picked.push(i)}}return picked;}
- deckFromPicked(){const pool=this.duelist.pool,card=id=>this.cardById(id),ids=this.picked.map(i=>pool[i]);return {main:ids.filter(id=>!(card(id)?.data.type&64)),side:[],extra:ids.filter(id=>card(id)?.data.type&64)};}
+ deckFromPicked(){const pool=this.duelist.pool,card=id=>this.cardById(id),ids=this.picked.map(i=>pool[i]);return {main:ids.filter(id=>!isExtraDeckCard(card(id))),side:[],extra:ids.filter(id=>isExtraDeckCard(card(id)))};}
  cardById(id){this.cardIndex??=new Map(this.content.cards.map(c=>[c.id,c]));return this.cardIndex.get(id);}
  deckRun(){const pool=this.duelist.pool,r=this.room,fresh=r?.loop&&r.round>0?pool.length-(this.duelist.packs||[]).flat().length:pool.length;return {pool,artifacts:this.duelRelics(r||{}),curses:[],challenge_level:0,new_cards_from:fresh};}
  checkDeckSplit(){if(updateDeckSplit(this,this.root.querySelector('.draft-online-scroll')))this.renderEditor();}
  renderEditor(){
   const pool=this.duelist.pool,picked=this.picked||=this.pickedFromDeck(),run=this.deckRun(),info=this.content.artifactInfo,lookup=id=>this.cardById(id),min=this.minDeck();
-  const main=picked.filter(i=>!(lookup(pool[i])?.data.type&64)).length,extra=picked.length-main,ok=this.validateDeck(this.deckFromPicked(),pool,this.content.cards).length===0;
+  const main=picked.filter(i=>!isExtraDeckCard(lookup(pool[i]))).length,extra=picked.length-main,ok=this.validateDeck(this.deckFromPicked(),pool,this.content.cards).length===0;
   const order=deckOrder(this,{pool,selected:picked,lookup,run,info,searchKey:DECK_SEARCH}),inDeck=new Set(picked);
   const cardMarkup=i=>deckCardButton({id:pool[i],index:i,card:lookup(pool[i]),run,info,image:this.image,selected:inDeck.has(i),attrs:'data-collector="toggle"'});
   const scroller=this.root.querySelector('.draft-online-scroll'),keep=scroller?saveDeckScroll(scroller):null;
-  this.root.innerHTML=`<div class="page draft-deck-page"><header><h2>Draft Duels</h2>${chatSlot()}<div class="tools">${button('Back','back')}</div></header><div class="scroll draft-scroll draft-online-scroll"><div class="draft-summary"><div><p class="draft-count">${main} / ${min}+ minimum main ${deckKindsMarkup(picked.map(i=>Number(lookup(pool[i])?.data.type)).filter(t=>!(t&64)))} · ${extraDeckMarkup(extra)} · Maximum three copies.</p><p class="draft-inspect-help">Tap to select · Hold to inspect</p>${this.room?.relics?.[this.seat]?.length?`<div class="draft-editor-relics draft-relic-set">${this.relicIcons(this.seat)}</div>`:''}</div><button class="tag-choose-opponent draft-next deck-count-arrow" data-collector="ready-draft" ${ok&&this.paired()?'':'disabled'} aria-label="${main}/${min}+ main deck cards — Ready for Duel"><span><span class="tag-next-label"><strong>${main}/${min}+</strong></span></span></button></div>${deckToolbar(this,{searchKey:DECK_SEARCH,sorts:DRAFT_DECK_SORTS,idPrefix:'draft-online',action:(label,name,attrs)=>button(label,name,attrs)})}${deckCardsArea(this,order,picked,cardMarkup,{run:{...run,card_mods:undefined},attr:'data-index',extra:'data-collector="toggle"'})}</div></div>`;
+  this.root.innerHTML=`<div class="page draft-deck-page"><header><h2>Draft Duels</h2>${chatSlot()}<div class="tools">${button('Back','back')}</div></header><div class="scroll draft-scroll draft-online-scroll"><div class="draft-summary"><div><p class="draft-count">${main} / ${min}+ minimum main ${deckKindsMarkup(picked.map(i=>lookup(pool[i])).filter(c=>c&&!isExtraDeckCard(c)).map(c=>Number(c.data.type)))} · ${extraDeckMarkup(extra)}${/* 50K survey, Dec 10: Attribute/Type counts as in solo */deckTraitsLine(picked.map(i=>lookup(pool[i])).filter(c=>c&&!isExtraDeckCard(c)))}</p><p class="draft-inspect-help">Tap to select · Hold to inspect</p>${this.room?.relics?.[this.seat]?.length?`<div class="draft-editor-relics draft-relic-set">${this.relicIcons(this.seat)}</div>`:''}</div><button class="tag-choose-opponent draft-next deck-count-arrow" data-collector="ready-draft" ${ok&&this.paired()?'':'disabled'} aria-label="${main}/${min}+ main deck cards — Ready for Duel"><span><span class="tag-next-label"><strong>${main}/${min}+</strong></span></span></button></div>${deckToolbar(this,{searchKey:DECK_SEARCH,sorts:DRAFT_DECK_SORTS,idPrefix:'draft-online',action:(label,name,attrs)=>button(label,name,attrs)})}${deckCardsArea(this,order,picked,cardMarkup,{run:{...run,card_mods:undefined},attr:'data-index',extra:'data-collector="toggle"'})}</div></div>`;
   if(keep)restoreDeckScroll(this.root.querySelector('.draft-online-scroll'),keep);
   wireDeckToolbar(this.root,this,{searchKey:DECK_SEARCH,cards:()=>pool.map(lookup),idPrefix:'draft-online',render:()=>this.renderEditor()});
   deckReadyFeedback(this.root,main,min,this);this.checkDeckSplit();
  }
  toggleCard(i){const pool=this.duelist.pool,lookup=id=>this.cardById(id),card=lookup(pool[i]);if(!card)return;const at=this.picked.indexOf(i);
   if(at>=0)this.picked.splice(at,1);
-  else{const ids=this.picked.map(k=>lookup(pool[k])),fusion=card.data.type&64;
+  else{const ids=this.picked.map(k=>lookup(pool[k])),fusion=isExtraDeckCard(card);
    if(!isRandomId(card.id)&&ids.filter(c=>c?.name===card.name&&!isRandomId(c.id)).length>=3)throw Error(`Maximum three copies of ${card.name}.`);
-   if(fusion&&ids.filter(c=>c?.data.type&64).length>=15)throw Error('Fusion Deck may contain 0–15 cards.');
-   if(!fusion&&ids.filter(c=>!(c?.data.type&64)).length>=60)throw Error('Main Deck may contain up to 60 cards.');
+   if(fusion&&ids.filter(c=>isExtraDeckCard(c)).length>=15)throw Error('Fusion Deck may contain 0–15 cards.');
+   if(!fusion&&ids.filter(c=>!isExtraDeckCard(c)).length>=60)throw Error('Main Deck may contain up to 60 cards.');
    this.picked.push(i);}
   this.saveDeck();}
  saveDeck(){this.draft=this.deckFromPicked();this.duelist.draftDeck=structuredClone(this.draft);this.save();}
@@ -230,6 +257,10 @@ export class DraftUI extends CollectorUI {
   // Random: any character Draft Duels lets you play, like a tap on its portrait (random-character.js).
   if(action==='random-character'){if(this.mode!=='characters')return;const pool=this.content.playable.filter(i=>draftCharacterOpen(this.content.characters[i],alternateUnlocked(this.profile,i)));this.selectedCharacter=pickRandomCharacter(pool,this.selectedCharacter);this.render();this.root.querySelector(`.roster .portrait[data-character="${this.selectedCharacter}"]`)?.scrollIntoView({block:'nearest'});return;}
   if(action==='choose-variant'){const c=this.selectedCharacter??this.content.playable[0];if(!alternateUnlocked(this.profile,c)||draftBlocked(this.content.characters[c],+el.dataset.variant?1:0))return;this.variants={...this.variants,[c]:+el.dataset.variant?1:0};this.render();return;}
+  // Quick Match (user, 2026-12-10; quick-match.js): always 1v1, relics on, no starter relics, first to 3 wins (user,
+  // 2026-12-14); the room boxes apply to Host only. "Search again" in the window sends 'quick'.
+  if(action==='draft-quick'||action==='quick'){if(this.mode!=='characters')return;const character=this.selectedCharacter??this.content.playable[0];if(draftBlocked(this.content.characters[character],this.variantFor(character)))throw Error('This loadout is not available in Draft Duels.');this.startQuickMatch(character);return;}
+  if(action==='quick-cancel'){this.quick?.cancel();return;}
   if(action==='draft-host'||action==='draft-join'){
    const character=this.selectedCharacter??this.content.playable[0];
    if(draftBlocked(this.content.characters[character],this.variantFor(character)))throw Error('This loadout is not available in Draft Duels.');
@@ -241,7 +272,7 @@ export class DraftUI extends CollectorUI {
    this.starterMissing=starters&&this.room&&!this.room.starterRelics?this.room.code:null;if(this.starterMissing)this.render();
    this.schedule();return;
   }
-  if(action==='join-room'){await this.accept(await this.api('join',{code:document.getElementById('collector-code').value}));this.schedule();return;}
+  if(action==='join-room'){const result=await this.api('join',{code:document.getElementById('collector-code').value,watch:true});if(this.spectate(result.spectate,true))return;await this.accept(result);this.schedule();return;}
   if(action==='packs'){const key=this.packsKey(),packs=(this.duelist.packs||[]).map((cards,i)=>({id:this.duelist.packIds[i],cards}));this.closePacks?.();this.closePacks=this.packCloser(this.openPacks(packs,()=>{this.closePacks=null;if(!this.alive||this.room?.phase!=='drafting')return;this.duelist.packsFinishedRoom=key;this.save();this.enqueue(()=>this.action('edit'));},ownedBefore(this.duelist.pool,packs)));return;}
   if(action==='choose-relic'||action==='choose-pack'){if(this.mode!=='picking'||Date.now()-(this.heldAt||0)<700)return;this.choice??={};this.choice[action==='choose-relic'?'relic':'pack']=+el.dataset.index;this.render();return;}
   if(action==='inspect-relic'){this.inspectRelic(el.dataset.relic);return;}

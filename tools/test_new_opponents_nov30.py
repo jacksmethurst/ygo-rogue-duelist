@@ -56,7 +56,7 @@ for cid in (141, 142):
     ok(tier4[str(cid)]['deck'] == f'opponent-{cid}-tier-4', f'{cid} is in the Endless pool')
 # Tier 4 decks for existing characters: id, deck file, (card, copies) of the submitted list, lower tiers kept
 for cid, deck, (card, copies), kept in ((143, 'shadi-tier-4', (2326738, 3), set()), (59, 'zorc-necrophades-tier-4', (97642679, 3), {'2', '3'}),
-                                       (123, 'sergei-ivanoff-tier-4', (73698349, 3), {'2'})):
+                                       (123, 'sergei-ivanoff-tier-4', (73698349, 3), {'2', '3'})):  # Tier 3 added 2026-12-08 (test_new_opponents_dec8.py)
     row = rows[cid]
     ok(row['tier'] == 4 and row['tier_decks']['4'] == f'opponent-{cid}-tier-4' and index[f'opponent-{cid}-tier-4'] == deck, f'{cid} Tier 4 deck {deck}')
     ok(set(row['tier_decks']) == kept | {'4'}, f'{cid} keeps its other tiers')
@@ -71,7 +71,8 @@ ok(tier4['4']['deck'] == 'opponent-4-tier-4' and keith['title'] == 'Hex Sealed G
 ok(59 in content.eligible_opponents(4) and 59 in content.eligible_opponents(7) and 123 in content.eligible_opponents(4), 'Zorc and Sergei keep their first-journey tiers')
 
 vag = rows[134]
-ok(vag['tier_decks'] == {'1': 'opponent-134-tier-1', '2': 'opponent-134-tier-2'} and index['opponent-134-tier-2'] == 'the-vagabond-tier-2', 'The Vagabond has a Tier 2 deck')
+# Dec 15: Nazz's Champion 2003 list added as his Tier 4 (Endless) deck.
+ok({k: v for k, v in vag['tier_decks'].items() if k != '4'} == {'1': 'opponent-134-tier-1', '2': 'opponent-134-tier-2'} and index['opponent-134-tier-2'] == 'the-vagabond-tier-2', 'The Vagabond has a Tier 2 deck')
 ok(134 in content.eligible_opponents(1) and 134 in content.eligible_opponents(4) and 134 not in content.eligible_opponents(7), 'The Vagabond in Tier 1 and 2 duels')
 t1, t2 = content.opponent_record(1, 134)['main'], content.opponent_record(4, 134)['main']
 ok(t1.count(10992251) == 3 and 10992251 not in t2, 'Tier 1 is the Gradius deck, Tier 2 has no Gradius')

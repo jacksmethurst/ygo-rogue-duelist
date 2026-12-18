@@ -84,9 +84,15 @@ export class DuelBets{
   {const best=new Map();for(const d of this.pool)best.set(d.id,Math.max(best.get(d.id)??0,M.tierRank(d.label)));
    const labels=new Map();for(const d of this.pool){if(!labels.has(d.id))labels.set(d.id,[]);labels.get(d.id).push(d.label)}
    M.registerCharacters([...best].map(([id,rank])=>({id,rank,labels:labels.get(id)||[],uc:!!this.chars[id]?.ultimate_collector,name:this.chars[id]?.name||'CPU',sprite:this.chars[id]?.sprite||''})).sort((a,b)=>a.name.localeCompare(b.name)))}
-  {const saved=this.load();this.freshPlayer=!saved;this.state=M.sanitize(saved)}this.migrateRoster();this.boards=[];this.brackets=[];this.openBracket=null;this.clock=0;this.dirty=false;this.shown=this.state.coins;
-  this.supply=new DuelSupply({pool:this.pool,deckList:this.deckList,cards:[...(content.cards||[]),...(content.tokenCards||[])],modsFor:(seats,ctx)=>M.duelMods(this.state,M.upgradeIds(this.state,seats.map(x=>{const d=this.pool.find(p=>p.id===x.id&&p.tier===x.tier);return d&&M.upgraded(this.state,d.id,d.label)?d.id:null}),ctx||{})),weight:d=>M.upgraded(this.state,d.id,d.label)?M.charWeight(this.state,d.id):1,
-   featured:()=>M.ROSTER_TIERS.flatMap(t=>M.rosterOf(this.state,t).map(id=>this.pool.find(p=>p.id===id&&p.label===t)||this.pool.find(p=>p.id===id))).filter(Boolean)});
+  // The Ultimate Collectors are one duelist (user, 2026-12-10: "turn the UC characters into just 1 character that can randomly
+  // become any UC character … there are too many right now"). Pick grids and the roster show one Ultimate Collector (ucId: the
+  // smallest UC id, the one charIdOf already uses); their decks together come up as often as one character's, and each duel
+  // it becomes a random one of them. Upgrades and payout were already shared (char_uc, s.chars.uc).
+  this.ucIds=new Set(this.pool.filter(d=>this.chars[d.id]?.ultimate_collector).map(d=>d.id));this.ucId=this.ucIds.size?Math.min(...this.ucIds):null;
+  this.ucDecks=this.pool.filter(d=>this.ucIds.has(d.id)).length||1;
+  {const saved=this.load();this.freshPlayer=!saved;this.state=M.sanitize(saved)}this.migrateRoster();this.collapseUC();this.boards=[];this.brackets=[];this.openBracket=null;this.clock=0;this.dirty=false;this.shown=this.state.coins;
+  this.supply=new DuelSupply({pool:this.pool,deckList:this.deckList,cards:[...(content.cards||[]),...(content.tokenCards||[])],modsFor:(seats,ctx)=>M.duelMods(this.state,M.upgradeIds(this.state,seats.map(x=>{const d=this.pool.find(p=>p.id===x.id&&p.tier===x.tier);return d&&M.upgraded(this.state,d.id,d.label)?d.id:null}),ctx||{})),weight:d=>(M.upgraded(this.state,d.id,d.label)?M.charWeight(this.state,d.id):1)*this.share(d),
+   featured:()=>M.ROSTER_TIERS.flatMap(t=>M.rosterOf(this.state,t).map(id=>this.deckFor(id,t))).filter(Boolean)});
   // Each character's signature card, relics and curses (tools/build_shadow_betting_mods.py).
   fetch('idle-bets-mods.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;M.registerMods(d);if(this.el&&this.shopTab==='Characters')this.renderShop()}).catch(()=>{});
   this.onClick=e=>{const b=e.target.closest('[data-db]');if(!b||!this.root.contains(b))return;e.preventDefault();this.action(b.dataset.db,b)};
@@ -302,6 +308,17 @@ export class DuelBets{
   return new Promise(done=>setTimeout(()=>{el.remove();done()},fast?900:2900))}
  // ---- characters: a roster of portraits; each opens its own page of upgrades ----
  // Older saves: the characters they had upgraded join the roster in their highest tier, as bought slots.
+ // One Ultimate Collector (see the constructor): who() gives the duelist a deck belongs to, share() its weight among their decks,
+ // deckFor() a deck for a roster or pick id (a random Ultimate Collector each time), charView() the name and portrait shown.
+ who(id){id=Number(id);return this.ucIds?.has(id)?this.ucId:id}
+ share(d){return this.ucIds?.has(d.id)?1/(this.ucDecks||1):1}
+ deckFor(id,label){id=Number(id);const uc=this.ucIds?.has(id),all=this.pool.filter(d=>uc?this.ucIds?.has(d.id):d.id===id),same=all.filter(d=>d.label===label),from=same.length?same:all;
+  return from.length?from[Math.floor(Math.random()*from.length)]:null}
+ pickFrom(list){let total=0;for(const d of list)total+=this.share(d);let r=Math.random()*total;for(const d of list){r-=this.share(d);if(r<=0)return d}return list[list.length-1]}
+ charView(id){id=Number(id);if(this.ucId!=null&&this.ucIds?.has(id))return {name:'Ultimate Collector',sprite:M.ITEM.char_uc?.portrait||this.chars[id]?.sprite||''};return {name:this.chars[id]?.name||'CPU',sprite:this.chars[id]?.sprite||''}}
+ // Saves from before: several Ultimate Collectors in a tier become the one; the slots they used stay bought (open again).
+ collapseUC(){if(this.ucId==null)return;const r=this.state.roster||{};for(const t of Object.keys(r)){if(!Array.isArray(r[t]))continue;const ids=[...new Set(r[t].map(id=>this.who(id)))];
+  if(ids.length!==r[t].length||ids.some((x,i)=>x!==r[t][i])){r[t]=ids;this.dirty=true}}}
  migrateRoster(){const s=this.state;if(s.rosterInit)return;s.rosterInit=true;
   for(const [k,u] of Object.entries(M.ITEM).filter(([k])=>/^char_\d+$/.test(k))){const id=Number(k.slice(5)),ups=M.charUps(s,id);
    if(!(M.itemLevel(s,k)>0||Object.keys(ups).length))continue;const tiers=this.pool.filter(p=>p.id===id&&M.ROSTER_TIERS.includes(p.label)).map(p=>p.label);
@@ -310,15 +327,15 @@ export class DuelBets{
  // Characters tab: the roster by tier (user, 2026-11-27).
  rosterTab(){const s=this.state,t=M.ROSTER_TIERS.includes(this.rosterTier)?this.rosterTier:M.ROSTER_TIERS[0],short=M.ROSTER_SHORT[t];
   const tabs=`<div class="db-roster-tiers">${M.ROSTER_TIERS.map(x=>`<button data-db="roster-tier" data-tier="${x}" class="${x===t?'on':''}">${M.ROSTER_SHORT[x]} <small>${M.rosterOf(s,x).length}</small></button>`).join('')}</div>`;
-  const face=id=>{const it=M.ITEM[M.CHAR_ITEM[id]||'char_'+id],u=M.charUps(s,id),n=(it?M.itemLevel(s,it.id):0)+(u.spot||0)+(u.card||0)+(u.lp||0)+(u.foe||0)+(u.relics||[]).length+(u.curses||[]).length,ch=this.chars[id]||{};
+  const face=id=>{const it=M.ITEM[M.CHAR_ITEM[id]||'char_'+id],u=M.charUps(s,id),n=(it?M.itemLevel(s,it.id):0)+(u.spot||0)+(u.card||0)+(u.lp||0)+(u.foe||0)+(u.relics||[]).length+(u.curses||[]).length,ch=this.charView(id);
    return `<button class="db-char" data-db="char" data-char="${id}"><img loading="lazy" alt="" src="${esc(assetURL('assets/'+(ch.sprite||'')))}"><span>${esc(ch.name||'CPU')}</span>${n?`<i>${n}</i>`:''}</button>`};
   const empty=Array.from({length:M.openSlots(s,t)},()=>`<button class="db-char db-slot" data-db="slot-pick" data-tier="${t}"><b>+</b><span>Choose a duelist</span></button>`).join('');
   const members=M.rosterOf(s,t).map(face).join('');
   const pick=M.rosterPickTier(s),note=members||empty?'':pick===t&&!M.destinyOn(s)?`Destiny Duels are off. Turn them on in Settings to choose your ${short} duelist.`:pick===t?`Your next Destiny Duel lets you choose your ${short} duelist. Win it and they join this tab.`:`Your ${short} duelist comes from a later Destiny Duel.`;
   const slot=M.slotsUnlocked(s)?`<button class="db-buy db-slot-buy ${M.canAfford(s,M.slotCost(s,t))?'':'poor'}" data-db="buy-slot" data-tier="${t}">New ${short} slot · ${M.fmt(M.slotCost(s,t))}</button>`:(s.rosterPicks?`<p class="db-empty">More slots after ${M.SLOTS_AFTER} Destiny Duels (${s.destinyPlayed||0}/${M.SLOTS_AFTER}).</p>`:'');
   return `${tabs}<div class="db-roster-grid">${members}${empty}</div>${note?`<p class="db-empty">${note}</p>`:''}${slot}`}
- slotPicker(t){const s=this.state,ids=[...new Set(this.pool.filter(p=>p.label===t).map(p=>p.id))].filter(id=>!M.rosterOf(s,t).includes(id)).sort((a,b)=>(this.chars[a]?.name||'').localeCompare(this.chars[b]?.name||''));
-  const d=this.modal(`Choose a ${M.ROSTER_SHORT[t]} duelist`,`<div class="db-roster-grid">${ids.map(id=>`<button class="db-char" data-pickid="${id}"><img loading="lazy" alt="" src="${esc(assetURL('assets/'+(this.chars[id]?.sprite||'')))}"><span>${esc(this.chars[id]?.name||'CPU')}</span></button>`).join('')}</div>`,(e,dlg)=>{
+ slotPicker(t){const s=this.state,ids=[...new Set(this.pool.filter(p=>p.label===t).map(p=>this.who(p.id)))].filter(id=>!M.rosterOf(s,t).includes(id)).sort((a,b)=>this.charView(a).name.localeCompare(this.charView(b).name));
+  const d=this.modal(`Choose a ${M.ROSTER_SHORT[t]} duelist`,`<div class="db-roster-grid">${ids.map(id=>{const v=this.charView(id);return `<button class="db-char" data-pickid="${id}"><img loading="lazy" alt="" src="${esc(assetURL('assets/'+v.sprite))}"><span>${esc(v.name)}</span></button>`}).join('')}</div>`,(e,dlg)=>{
    const b=e.target.closest('[data-pickid]');if(!b)return;if(M.rosterAdd(this.state,t,b.dataset.pickid)){this.dirty=true;this.boardSound('assets/sfx/purchase-coins.wav',.7);dlg.close();this.renderShop()}});d.classList.add('db-char-modal')}
  roster(items){const s=this.state;return `<div class="db-roster-grid">${items.map(it=>{const cid=this.charIdOf(it),u=M.charUps(s,cid),n=M.itemLevel(s,it.id)+(u.spot||0)+(u.card||0)+(u.lp||0)+(u.foe||0)+(u.relics||[]).length+(u.curses||[]).length;
    return `<button class="db-char" data-db="char" data-char="${esc(String(cid))}"><img loading="lazy" alt="" src="${esc(assetURL('assets/'+it.portrait))}"><span>${esc(it.charName||it.name)}</span>${n?`<i>${n}</i>`:''}</button>`}).join('')}</div>`}
@@ -468,7 +485,8 @@ export class DuelBets{
  // One seamless loop (user, 2026-11-29): three copies of the CC0 clip a third apart, mixed into one file
  // (sfx/cheer-applause-loop.ogg), so it sounds like a bigger crowd with no break. Fades out when the bar runs out.
  applause(on){const a=this.applauseEl||(this.applauseEl=Object.assign(new Audio(),{loop:true,preload:'auto'}));clearInterval(this.applauseFade);
-  if(on){const v=this.volume?.()||0;if(!v||this.state.settings.fx==='off'||document.hidden)return;if(!a.src)a.src=assetURL('assets/sfx/cheer-applause-loop.ogg');balancedVolume(a,v,.85);if(a.paused){a.currentTime=0;a.play().catch(()=>{})}return}
+  // Off with Cheer music off too (Onre64, Discord 2026-12-09: unticking it left the clapping on; user: "Jubelmusik should also remove them").
+  if(on){const v=this.volume?.()||0;if(!v||this.state.settings.fx==='off'||this.state.settings.noCheerMusic||document.hidden)return;if(!a.src)a.src=assetURL('assets/sfx/cheer-applause-loop.ogg');balancedVolume(a,v,.85);if(a.paused){a.currentTime=0;a.play().catch(()=>{})}return}
   if(a.paused)return;const from=a.volume,t0=performance.now();this.applauseFade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/600);a.volume=from*(1-k);if(k>=1){clearInterval(this.applauseFade);a.pause()}},50)}
  cheerEvent(ev){const sec=this.root.querySelector('.duel-bets');if(ev==='start'){sec?.classList.add('db-frenzy');this.applause(true);
   this.cheerBanner()}else{sec?.classList.remove('db-frenzy');this.applause(false)}this.dirty=true}
@@ -641,6 +659,7 @@ export class DuelBets{
    if(r.kind==='board'||r.kind==='bracket'){this.sound('assets/sfx/rare-shimmer.wav',1);this.layout();this.arrive(r.kind==='bracket'?`.db-bracket[data-b="${this.state.brackets}"]`:`.db-board[data-slot="${this.state.boards}"]`);const label=r.kind==='bracket'?(this.state.brackets===1?M.bracketName(1)+'!':M.bracketName(this.state.brackets)+' open!'):'Board '+this.state.boards+' open!';this.banner(label)}
    this.save();return}
   if(a==='pick'){const board=this.boards[Number(el.dataset.slot)-1];return board?.bet(Number(el.dataset.seat))}
+  if(a==='duel-retry'){this.supply.retry();for(const b of this.boards)if(b.phase==='error'){b.fetch();b.paint()}return}
   if(a==='open-bracket'){const b=this.brackets[Number(el.dataset.b)-1];if(b){this.openBracket=b;this.layout()}return}
   // The standings panel in an open bracket hides behind a burger button (remembered while the screen is open).
   if(a==='toggle-standings'){this.sideOpen=!this.sideOpen;el.setAttribute('aria-expanded',this.sideOpen);this.el.stage.querySelector('.db-bk-open')?.classList.toggle('side-open',this.sideOpen);if(this.sideOpen)this.openBracket?.table?.update(null,null,false);return}
@@ -677,7 +696,7 @@ export class DuelBets{
   const box=(attr,on,label,hint='')=>`<label class="db-set"><input type="checkbox" ${attr} ${on?'checked':''}> ${label}</label>${hint?`<p class="db-set-hint">${hint}</p>`:''}`;
   const radio=(value,label)=>`<label class="db-set"><input type="radio" name="fx" value="${value}" ${s.fx===value?'checked':''}> ${label}</label>`;
   const vol=k=>`<label class="db-set db-vol">${k==='music'?'Music':'Sound effects'} <input type="range" min="0" max="100" step="5" value="${Number(this.audio.get(k))||0}" data-vol="${k}"></label>`;
-  const gameplay=box('data-destiny',M.destinyOn(this.state),'Destiny Duels','When off, Destiny Duels never start and betting carries on as usual.')+(M.itemLevel(this.state,'autobet')?box('data-auto="autobet"',M.isOn(this.state,'autobet'),'Auto Bet'):'')+(IS_APP?'':box('data-bgpause',!s.bgRun,'Pause when tabbed out'));
+  const gameplay=box('data-destiny',M.destinyOn(this.state),'Destiny Duels','When off, Destiny Duels never start and betting carries on as usual.')+box('data-destiny-auto',M.destinyAuto(this.state),'Auto-play Destiny Duels','The CPU plays the duel for you. You still choose who your coins ride on.')+(M.itemLevel(this.state,'autobet')?box('data-auto="autobet"',M.isOn(this.state,'autobet'),'Auto Bet'):'')+(IS_APP?'':box('data-bgpause',!s.bgRun,'Pause when tabbed out'));
   const sound=this.audio?`<div class="db-set-row db-set-vols">${vol('music')}${vol('sound')}</div>${box('data-coinsfx',!s.noCoins,'Coin sounds')}${box('data-cheermusic',!s.noCheerMusic,'Cheer music','When off, a full cheer bar no longer interrupts the music.')}${box('data-mute',this.audio.get('mute'),'Mute all sounds')}`:'';
   const display=(fs==='api'?box('data-fullscreen',fsOn(),'Full screen'):fs==='keys'?'<p class="db-set-hint">Press F11 for full screen.</p>':'')+`<p class="db-set-label">Coin effects</p><div class="db-set-row">${radio('full','Full')}${radio('light','Light')}${radio('off','Off')}</div>`
    +box('data-perf',!!s.perf,'Performance mode','Only attack arrows and activated cards move. Easier on slower phones.')
@@ -695,12 +714,14 @@ export class DuelBets{
   const d=this.modal('Settings',this.settingsBody(),(e,d)=>{
    const r=e.target.closest('input[name="fx"]');if(r){s.fx=r.value;this.dirty=true}
    const destiny=e.target.closest('[data-destiny]');if(destiny){const off=s.off||(s.off={});if(destiny.checked)delete off.destiny;else off.destiny=true;this.dirty=true;this.renderShop();this.paintDestiny();return}
+   // Auto-play Destiny Duels: Shadow Betting's own save only; read when a Destiny Duel starts (one already open keeps its mode).
+   const dAuto=e.target.closest('[data-destiny-auto]');if(dAuto){if(dAuto.checked)s.destinyAuto=true;else delete s.destinyAuto;this.dirty=true;this.save();return}
    const auto=e.target.closest('[data-auto]');if(auto){const off=s.off||(s.off={});if(auto.checked)delete off[auto.dataset.auto];else off[auto.dataset.auto]=true;this.dirty=true;this.renderShop()}
    const lang=e.target.closest('[data-lang]');if(lang){this.languages?.set(lang.dataset.lang);return}
    const link=e.target.closest('[data-link]');if(link){this.links[Number(link.dataset.link)]?.action?.();return}
    const bg=e.target.closest('[data-bgpause]');if(bg){if(bg.checked)delete s.bgRun;else s.bgRun=true;this.dirty=true}
    const coin=e.target.closest('[data-coinsfx]');if(coin){if(coin.checked)delete s.noCoins;else s.noCoins=true;this.dirty=true}
-   const cheer=e.target.closest('[data-cheermusic]');if(cheer){if(cheer.checked)delete s.noCheerMusic;else s.noCheerMusic=true;this.dirty=true;this.paintCheer()}
+   const cheer=e.target.closest('[data-cheermusic]');if(cheer){if(cheer.checked)delete s.noCheerMusic;else s.noCheerMusic=true;this.dirty=true;this.paintCheer();this.applause(cheer.checked&&(this.state.cheerLeft||0)>0)}
    // Performance mode: Shadow Betting's own setting (its save), applied at once; the game's settings are not touched.
    const perf=e.target.closest('[data-perf]');if(perf){if(perf.checked)s.perf=true;else delete s.perf;this.dirty=true;this.save();this.applyPerf();if(s.perf)this.el?.fx?.replaceChildren();return}
    const inf=e.target.closest('[data-infinite]');if(inf&&M.debugOn()){s.infinite=inf.checked;if(s.infinite)this.state.debugUsed=true;this.dirty=true;this.paintTotal(true);this.refreshShop()}
@@ -955,6 +976,7 @@ class DestinyDuel{
  constructor(game,k){Object.assign(this,{game,k});const s=game.state;
   // Marked open until it ends: a duel that never finishes (reload, closed app, failed recording) opens again, bet refunded.
   s.destinyOpen={k,prev:s.destiny||0,stake:0};s.destiny=k;game.dirty=true;game.save();this.t=0;this.phase='load';
+  this.auto=M.destinyAuto(s);// Auto-play Destiny Duels (Settings › Gameplay): the CPU plays your duelist too (autoPlay)
   for(const d of game.root.querySelectorAll('dialog[open]'))d.close();game.hideTip?.();
   this.el=document.createElement('div');this.el.className='db-destiny';
   this.el.innerHTML=`<div class="db-dd-title"><b>Destiny Duel</b></div><div class="db-dd-stage"><div class="db-dd-wait"><span class="db-spinner"></span></div></div>`;
@@ -963,29 +985,37 @@ class DestinyDuel{
   // The first four Destiny Duels: choose a duelist of the next roster tier; your bet rides on them (user, 2026-11-27).
   this.pickTier=M.rosterPickTier(s);if(this.pickTier){this.phase='choose';this.paintChoose();return}
   // Always two duelists of the same tier (user, 2026-11-26), recorded at the front of the queue.
-  const sup=game.supply;let pair=null;for(let i=0;i<30&&!pair;i++){const a=sup.randomSeat(),same=sup.pool.filter(d=>d.label===a.label&&d.id!==a.id);if(same.length)pair=[a,same[Math.floor(Math.random()*same.length)]]}
+  const sup=game.supply;let pair=null;for(let i=0;i<30&&!pair;i++){const a=sup.randomSeat(),same=sup.pool.filter(d=>d.label===a.label&&game.who(d.id)!==game.who(a.id));if(same.length)pair=[a,game.pickFrom(same)]}
+  // A played Destiny Duel needs only its two duelists (DanielCoker, Discord 2026-12-13: "Trying to do a destiny duel, it freezes",
+  // Android, in the main game): it no longer waits behind a spinner for the boards' worker to record a whole CPU duel first.
+  // Auto-play still records it (that recording is what it shows).
+  if(pair&&!this.auto){this.tl=this.plan(pair);this.phase='intro';this.paintIntro();return}
   (pair?sup.record(pair,true):sup.take()).then(tl=>{if(this.dead){sup.release(tl);return}this.tl=tl;this.phase='intro';this.paintIntro()}).catch(()=>this.close())}
- paintChoose(){const g=this.game,t=this.pickTier,short=M.ROSTER_SHORT[t],ids=[...new Set(g.pool.filter(p=>p.label===t).map(p=>p.id))].sort((a,b)=>(g.chars[a]?.name||'').localeCompare(g.chars[b]?.name||''));
-  this.stage.innerHTML=`<div class="db-dd-choose"><p class="db-dd-hint">Choose your ${short} duelist</p><p>${esc(`You duel as them, with all ${M.fmt(Math.floor(g.state.coins))} coins you hold riding on it.`)}</p><p>${esc('Win and you get 5× back and they join your roster (Characters tab), where you can upgrade them.')}</p><div class="db-roster-grid">${ids.map(id=>`<button class="db-char" data-dd="choose" data-id="${id}"><img loading="lazy" alt="" src="${esc(assetURL('assets/'+(g.chars[id]?.sprite||'')))}"><span>${esc(g.chars[id]?.name||'CPU')}</span></button>`).join('')}</div></div>`;
+ paintChoose(){const g=this.game,t=this.pickTier,short=M.ROSTER_SHORT[t],ids=[...new Set(g.pool.filter(p=>p.label===t).map(p=>g.who(p.id)))].sort((a,b)=>g.charView(a).name.localeCompare(g.charView(b).name));
+  this.stage.innerHTML=`<div class="db-dd-choose"><p class="db-dd-hint">Choose your ${short} duelist</p><p>${esc(this.auto?`The CPU duels as them, with all ${M.fmt(Math.floor(g.state.coins))} coins you hold riding on it.`:`You duel as them, with all ${M.fmt(Math.floor(g.state.coins))} coins you hold riding on it.`)}</p><p>${esc('Win and you get 5× back and they join your roster (Characters tab), where you can upgrade them.')}</p><div class="db-roster-grid">${ids.map(id=>{const v=g.charView(id);return `<button class="db-char" data-dd="choose" data-id="${id}"><img loading="lazy" alt="" src="${esc(assetURL('assets/'+v.sprite))}"><span>${esc(v.name)}</span></button>`}).join('')}</div></div>`;
   // Taps while mashing the cheer bar must not pick a duelist (user, 2026-11-29): the portraits take taps only once shown.
   this.chooseAt=performance.now()+1100;const grid=this.stage.querySelector('.db-roster-grid');grid?.classList.add('wait');setTimeout(()=>grid?.classList.remove('wait'),1100);
   this.el.onclick=e=>{const b=e.target.closest('[data-dd="choose"]');if(!b||this.phase!=='choose'||performance.now()<this.chooseAt)return;this.chosen=Number(b.dataset.id);this.phase='load';g.state.destinyTut=true;
    b.classList.add('picked');b.closest('.db-roster-grid')?.classList.add('locked');// the pick is final: the others go dim and can't be tapped
   
-   const sup=g.supply,mine=g.pool.find(p=>p.id===this.chosen&&p.label===t),foes=g.pool.filter(p=>p.label===t&&p.id!==this.chosen);
+   const sup=g.supply,mine=g.deckFor(this.chosen,t),foes=g.pool.filter(p=>p.label===t&&g.who(p.id)!==g.who(this.chosen));
+   if(!this.auto){this.tl=this.plan([mine,g.pickFrom(foes)]);this.phase='intro';this.t=0;this.paintIntro();return}// played: no recording (see the constructor)
    this.stage.innerHTML='<div class="db-dd-wait"><span class="db-spinner"></span></div>';
-   sup.record([mine,foes[Math.floor(Math.random()*foes.length)]],true).then(tl=>{if(this.dead){sup.release(tl);return}this.tl=tl;this.phase='intro';this.t=0;this.paintIntro()}).catch(()=>this.close())}}
+   sup.record([mine,g.pickFrom(foes)],true).then(tl=>{if(this.dead){sup.release(tl);return}this.tl=tl;this.phase='intro';this.t=0;this.paintIntro()}).catch(()=>this.close())}}
+ // The duel to play: the two decks and a seed, with no recording yet (planned). Only watchInstead needs one.
+ plan(pair){return {seats:pair.map(d=>({id:d.id,tier:d.tier})),seed:(Math.random()*2**32)>>>0,planned:true}}
  paintIntro(){const g=this.game,seats=this.tl.seats.map(x=>g.seatOf(x));this.seats=seats;
   if(this.chosen!=null){// your chosen duelist: the bet rides on them by itself
    // Shown already selected (user, 2026-11-29): the duelist you chose carries the bet; no tap needed.
    this.stage.innerHTML=`<div class="db-dd-intro"><div class="db-dd-side p0 chosen" aria-label="Your pick: ${esc(seats[0].name)}"><i class="db-dd-pickmark">YOUR PICK</i><img alt="" src="${esc(assetURL('assets/'+(seats[0].sprite||'')))}"><b>${esc(seats[0].name)}</b>${g.tierChip(seats[0].label)}</div><div class="db-dd-vs">VS</div><div class="db-dd-side p1"><img alt="" src="${esc(assetURL('assets/'+(seats[1].sprite||'')))}"><b>${esc(seats[1].name)}</b>${g.tierChip(seats[1].label)}</div></div><div class="db-dd-bet"><p>${esc(`All in on ${seats[0].name}: ${M.fmt(Math.floor(g.state.coins))} coins.`)}</p><p>${esc(`A win pays ${M.fmt(Math.floor(g.state.coins)*M.DESTINY_PAYOUT)} and ${seats[0].name} joins your roster.`)}</p></div>`;this.el.onclick=null;return}
-  const tut=g.state.destinyTut?'':`<div class="db-dd-tut"><b>What is this?</b><p>Everything stops for one duel: you bet all the coins you hold on one of the two duelists, then you duel as them.</p><p>Win and you get 5× your bet back. Lose and it is gone. Upgrades and items do not change this payout.</p><button class="db-dd-ok" data-dd="ok">Got it</button></div>`;
+  const tut=g.state.destinyTut?'':`<div class="db-dd-tut"><b>What is this?</b><p>${this.auto?'Everything stops for one duel: you bet all the coins you hold on one of the two duelists, and the CPU plays the duel for you.':'Everything stops for one duel: you bet all the coins you hold on one of the two duelists, then you duel as them.'}</p><p>Win and you get 5× your bet back. Lose and it is gone. Upgrades and items do not change this payout.</p><button class="db-dd-ok" data-dd="ok">Got it</button></div>`;
   this.stage.innerHTML=`<div class="db-dd-intro"><div class="db-dd-side p0" data-dd="pick" data-seat="0" role="button" tabindex="0" aria-label="Bet on ${esc(seats[0].name)}"><img alt="" src="${esc(assetURL('assets/'+(seats[0].sprite||'')))}"><b>${esc(seats[0].name)}</b>${g.tierChip?g.tierChip(seats[0].label):''}</div><div class="db-dd-vs">VS</div><div class="db-dd-side p1" data-dd="pick" data-seat="1" role="button" tabindex="0" aria-label="Bet on ${esc(seats[1].name)}"><img alt="" src="${esc(assetURL('assets/'+(seats[1].sprite||'')))}"><b>${esc(seats[1].name)}</b>${g.tierChip?g.tierChip(seats[1].label):''}</div></div>
-   <div class="db-dd-bet ${tut?'held':''}"><p>${esc(`All in: ${M.fmt(Math.floor(g.state.coins))} coins · a right call pays ${M.fmt(Math.floor(g.state.coins)*M.DESTINY_PAYOUT)}`)}</p><p class="db-dd-hint">Tap the duelist you want to play.</p></div>${tut}`;
+   <div class="db-dd-bet ${tut?'held':''}"><p>${esc(`All in: ${M.fmt(Math.floor(g.state.coins))} coins · a right call pays ${M.fmt(Math.floor(g.state.coins)*M.DESTINY_PAYOUT)}`)}</p><p class="db-dd-hint">${this.auto?'Tap the duelist you want to bet on. The CPU plays the duel.':'Tap the duelist you want to play.'}</p></div>${tut}`;
   this.el.onclick=e=>{const b=e.target.closest('[data-dd]');if(!b)return;
    if(b.dataset.dd==='ok'){g.state.destinyTut=true;g.dirty=true;this.el.querySelector('.db-dd-tut')?.remove();this.el.querySelector('.db-dd-bet')?.classList.remove('held');return}
    if(b.dataset.dd==='pick'&&this.phase==='intro'&&this.t>=DESTINY_INTRO&&!this.el.querySelector('.db-dd-tut'))this.bet(Number(b.dataset.seat))}}
- bet(seat){const g=this.game,s=g.state;this.stake=Math.floor(s.coins);if(!s.settings.infinite)s.coins-=this.stake;if(s.destinyOpen)s.destinyOpen.stake=this.stake;this.pick=seat;this.phase='play';g.dirty=true;g.paintTotal(true);g.boardSound('assets/sfx/shop-select.wav',.8);
+ bet(seat){const g=this.game,s=g.state;this.stake=Math.floor(s.coins);if(!s.settings.infinite)s.coins-=this.stake;if(s.destinyOpen)s.destinyOpen.stake=this.stake;this.pick=this.seat=seat;this.phase='play';g.dirty=true;g.paintTotal(true);g.boardSound('assets/sfx/shop-select.wav',.8);
+  if(this.auto){this.autoPlay(seat);return}// Auto-play: stays in Shadow Betting, also in the full game (no Free Duel screen)
   // The game's own Free Duel screen plays it when the host has one (user, 2026-11-30 hotfix: Destiny Duels in the Free Duel UI):
   // your duelist's deck for this tier against the other duelist's, with both characters' upgrades. Shadow Betting closes
   // and reopens with the result (DuelBets.settleDestiny); an app closed meanwhile gets the stake back, as before.
@@ -998,9 +1028,27 @@ class DestinyDuel{
   this.view=new BoardView(g,this.stage.firstChild,{title:'Destiny Duel',stakes:`You play ${this.playSeats[0].name} · all in ${M.fmt(this.stake)} · a win pays ${M.fmt(this.stake*M.DESTINY_PAYOUT)}`,slot:9});
   this.view.seats(this.playSeats,0);this.view.duelStart(0);
   this.screen=new PlayScreen(g,this,{view:this.view,raw:[this.tl.seats[seat],this.tl.seats[1-seat]],seed:this.tl.seed})}
+ // Auto-play Destiny Duels (Settings › Gameplay; itch.io request 2026-12-07: "make Destiny Duels automatic again"): the CPU
+ // plays your duelist too. It is the duel you would have played (PlayScreen / the Free Duel hand-off): your duelist first,
+ // the other duelist's deck for the same tier, the same seed and both characters' upgrades, recorded CPU vs CPU by the boards'
+ // worker (DuelSupply.record; your pick is already first when it is the left one) and shown like a board duel (Replay, quiet:
+ // no income, no cheats), at 1x like every Destiny Duel. finish() settles the all-in bet exactly as for a played one.
+ autoPlay(seat){const g=this.game,raw=[this.tl.seats[seat],this.tl.seats[1-seat]];this.el.classList.add('auto');
+  this.stage.innerHTML='<div class="db-dd-wait"><span class="db-spinner"></span></div>';
+  const rec=seat===0?Promise.resolve(this.tl):g.supply.record(raw.map(x=>({id:x.id,tier:x.tier,key:x.id+':'+x.tier})),true,()=>!this.dead,{seed:this.tl.seed});
+  // Recording failed: the duel already recorded for this Destiny Duel, with the bet on the seat you picked.
+  return rec.then(tl=>this.autoShow(tl,0),()=>this.autoShow(this.tl,seat))}
+ autoShow(tl,pick){if(this.dead||this.phase!=='play')return false;const g=this.game;this.pick=pick;
+  this.stage.innerHTML='<div class="db-grid n1 db-dd-grid"></div>';
+  this.replay=new Replay(g,tl,{level:1,slot:1,pick,quiet:true});const mine=this.replay.seats[pick];
+  this.view=new BoardView(g,this.stage.firstChild,{title:'Destiny Duel',stakes:`CPU plays ${mine.name} · all in ${M.fmt(this.stake)} · a win pays ${M.fmt(this.stake*M.DESTINY_PAYOUT)}`,slot:9});
+  this.view.seats(this.replay.seats,pick);this.view.duelStart(pick);return true}
  // The duel could not start (the engine failed to load): it is watched instead, as before.
- watchInstead(){const g=this.game;this.screen?.destroy();this.screen=null;this.el.classList.remove('playing');this.playSeats=null;this.pick=0;
-  const tl=this.tl;this.replay=new Replay(g,tl,{level:1,slot:1,pick:0,quiet:true});this.view.clear();this.view.seats(this.replay.seats,0);this.view.duelStart(0)}
+ watchInstead(){const g=this.game;this.screen?.destroy();this.screen=null;
+  // A planned duel has no recording to watch yet: record the same duel (same seed) first; if that fails too, the bet is refunded.
+  if(this.tl?.planned){g.supply.record(this.tl.seats.map(x=>({id:x.id,tier:x.tier,key:x.id+':'+x.tier})),true,()=>!this.dead,{seed:this.tl.seed}).then(tl=>{if(this.dead)return;this.tl=tl;this.watchInstead()},()=>this.close());return}
+ this.el.classList.remove('playing');this.playSeats=null;this.pick=this.seat??0;// the recording keeps its seat order: the bet stays on the seat you picked
+  const tl=this.tl;this.replay=new Replay(g,tl,{level:1,slot:1,pick:this.pick,quiet:true});this.view.clear();this.view.seats(this.replay.seats,this.pick);this.view.duelStart(0)}
  played(result){if(this.phase!=='play')return;this.playResult=result;this.finish()}
  tick(dt){this.t+=dt;
   if(this.phase==='intro'&&this.chosen!=null)this.bet(0);/* chosen duelist: the bet is placed at once (user, 2026-11-29) */
@@ -1183,9 +1231,12 @@ class Board{
   return winText(M.boardStake(this.level),pick!=null&&seats?[M.winValue(g.state,seats[pick],this.level,this.slot)]:M.winRange(g.state,seats,this.level,this.slot))}
  attach(grid){this.view=new BoardView(this.game,grid,{title:`Board ${this.slot} · ${M.LEAGUES[this.slot-1]}`,stakes:this.stakeText(),slot:this.slot});this.paint()}
  detach(){this.view?.remove();this.view=null}
- fetch(){this.phase='load';this.game.supply.take().then(tl=>{if(this.dead)return;this.next=tl;this.phase='bet';this.betSince=this.game.clock;this.paint()}).catch(()=>{if(!this.dead)setTimeout(()=>this.fetch(),3000)})}
+ // A real failure (DuelSupply.fail: the engine or the duel data could not load, duels keep failing) shows the error and a
+ // Retry button instead of "Shuffling decks…" forever (Discord #betting-bugs, Dec 13); anything else tries again in 3 s.
+ fetch(){this.phase='load';this.error=null;this.game.supply.take().then(tl=>{if(this.dead)return;this.next=tl;this.phase='bet';this.betSince=this.game.clock;this.paint()}).catch(e=>{if(this.dead||e?.message==='closed')return;if(e?.failed){this.phase='error';this.error=e.message;this.paint();return}setTimeout(()=>{if(!this.dead)this.fetch()},3000)})}
  paint(){const v=this.view;if(!v)return;v.setStakes(this.stakeText());
   if(this.phase==='load'){v.clear();v.show('<div class="db-wait"><span class="db-spinner"></span>Shuffling decks…</div>');return}
+  if(this.phase==='error'){v.clear();v.show(`<div class="db-wait db-fail" role="alert"><span>${esc('The duels could not start.')}<small>${esc(this.error||'')}</small></span><button type="button" data-db="duel-retry">${esc('Retry')}</button></div>`);return}
   if(this.phase==='bet'){const seats=this.next.seats.map(s=>this.game.seatOf(s)),stake=M.boardStake(this.level),afford=M.canAfford(this.game.state,stake);
    this.game.tierTip();
    v.betView(seats,p=>`data-db="pick" data-slot="${this.slot}" data-seat="${p}"`,afford,(afford?'Place your bets':'Need '+M.fmt(stake)+' to bet')+` · ${this.secondsLeft()}`);return}
@@ -1260,7 +1311,7 @@ class Bracket{
    this.phase='bet';this.left=started||this.bet?0:BET_WINDOW}
   else this.fresh()}
  allPairs(){const out=[];for(let r=0;r<M.BRACKET_ROUNDS;r++)out.push(...M.roundPairs(r,Math.random));return out}
- fresh(){this.roster=M.pickRoster(this.game.pool,Math.random,M.ROSTER_SIZE,id=>M.charWeight(this.game.state,id));const n=M.ROSTER_SIZE;this.wins=Array(n).fill(0);this.losses=Array(n).fill(0);this.dmg=Array(n).fill(0);this.results={};
+ fresh(){this.roster=M.pickRoster(this.game.pool,Math.random,M.ROSTER_SIZE,id=>M.charWeight(this.game.state,id)*this.game.share({id}),id=>this.game.who(id));const n=M.ROSTER_SIZE;this.wins=Array(n).fill(0);this.losses=Array(n).fill(0);this.dmg=Array(n).fill(0);this.results={};
   this.bet=null;this.skipBet=false;this.ready=new Map();this.asking=new Set();this.queue=this.allPairs();this.phase='bet';this.left=BET_WINDOW;this.champion=null;
   for(let i=0;i<9;i++)this.slots[i]=null;this.table?.build();this.buildTile();this.paintAll()}
  // Duels still playing go back to the front of the queue: they replay from the start next time.

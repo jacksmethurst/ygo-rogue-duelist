@@ -1,6 +1,26 @@
 export const cardImages=new Map();
+// Large mods (mod-loader.js): a mod's card picture gets its blob: URL the first time the card is drawn (making 12,700 at
+// start took 5 s). A value that is a function is called once for the URL.
+const plainGet=Map.prototype.get;
+cardImages.get=function(id){const v=plainGet.call(this,id);if(typeof v!=='function')return v;const url=v();this.set(id,url);return url};
+// A fresh download that is plainly a whole image needs no decode (perf, 2026-12-08: decoding each of ~2,200 images was a
+// large part of a first web visit's art step). True only when the bytes prove a complete file: a WebP whose RIFF size
+// matches, a JPEG that ends with its end-of-image marker, a PNG that ends with its IEND chunk. Anything else (an HTML
+// error page, a cut-off file, an unknown format) gets the full decode as before.
+export async function completeImage(blob){
+ if(!blob?.slice||blob.size<16)return false;
+ const head=new Uint8Array(await blob.slice(0,12).arrayBuffer()),tail=new Uint8Array(await blob.slice(blob.size-12).arrayBuffer());
+ const text=(a,from,to)=>String.fromCharCode(...a.subarray(from,to));
+ if(text(head,0,4)==='RIFF'&&text(head,8,12)==='WEBP')return (head[4]|head[5]<<8|head[6]<<16|head[7]<<24)>>>0===blob.size-8;
+ if(head[0]===0xff&&head[1]===0xd8&&head[2]===0xff)return tail[10]===0xff&&tail[11]===0xd9;
+ if(head[0]===0x89&&text(head,1,4)==='PNG')return text(tail,4,8)==='IEND';
+ return false;
+}
 // Keep stable URLs, not a second in-memory copy of every card's artwork.
 // Installed web builds serve these URLs from the offline service-worker cache.
+// Modded play (mod-loader.js sets these): a mod's picture is never stored in the persistent cache under the game's own
+// path, and the game's art is not dropped as "retired" while mods hide cards, so a start with mods off is unchanged.
+export const artCacheRules={modsOn:false,modPath:()=>false};
 export async function preloadCards(cards,onProgress,{fetchImage=fetch,validateImage=async url=>{
  const image=new Image();image.src=url;try{await image.decode()}finally{image.removeAttribute('src')}
 },makeURL=blob=>URL.createObjectURL(blob),revokeURL=url=>URL.revokeObjectURL(url),workers=4}={}){
@@ -13,7 +33,7 @@ export async function preloadCards(cards,onProgress,{fetchImage=fetch,validateIm
  // Retired card artwork must not accumulate in the persistent browser cache.
  const activeIds=new Set(ids);
  for(const id of cardImages.keys())if(!activeIds.has(id))cardImages.delete(id);
- if(cache){
+ if(cache&&!artCacheRules.modsOn){
   const requests=await cache.keys().catch(()=>[]);
   for(const request of requests){
    const match=new URL(request.url).pathname.match(/\/assets\/cards\/(\d+)\.jpg$/);
@@ -41,8 +61,8 @@ export async function preloadCards(cards,onProgress,{fetchImage=fetch,validateIm
    const retained=!cached&&cache?response.clone():null;
    const blob=await response.blob();bytes+=blob.size;
    // Only previously decoded, validated artwork enters the persistent cache.
-   if(!cached&&!trusted){url=makeURL(blob);await validateImage(url);revokeURL(url);url=null;}
-   if(retained)await cache.put(path,retained).catch(()=>{});
+   if(!cached&&!trusted&&!await completeImage(blob)){url=makeURL(blob);await validateImage(url);revokeURL(url);url=null;}
+   if(retained&&!artCacheRules.modPath(path))await cache.put(path,retained).catch(()=>{});
   }
   cardImages.set(id,path);loaded++;
  }catch(error){if(url)revokeURL(url);failed.push({id,error:String(error)})}finally{processed++;report()}

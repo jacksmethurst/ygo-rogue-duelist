@@ -7,7 +7,7 @@ import fs from 'node:fs';
 const web=new URL('./web/',import.meta.url),read=p=>fs.readFileSync(new URL(p,web),'utf8');
 const rows=new Map();globalThis.localStorage={getItem:k=>rows.get(k)??null,setItem:(k,v)=>rows.set(k,String(v)),removeItem:k=>rows.delete(k)};
 globalThis.MutationObserver=class{observe(){}disconnect(){}takeRecords(){return []}};
-globalThis.NodeFilter={SHOW_TEXT:4};
+globalThis.NodeFilter={SHOW_TEXT:4};globalThis.Audio??=class{play(){return Promise.resolve()}pause(){}};
 globalThis.document={hidden:false,addEventListener(){},removeEventListener(){},createElement:()=>({}),createTreeWalker:()=>({nextNode:()=>null}),
  documentElement:{classList:{contains:()=>false}},body:{childNodes:[],nodeType:0,querySelectorAll:()=>[],getAttribute:()=>null,hasAttribute:()=>false},querySelectorAll:()=>[]};
 globalThis.location={hostname:'127.0.0.1',href:'http://127.0.0.1/',search:''};globalThis.window={addEventListener(){}};globalThis.addEventListener=()=>{};
@@ -45,7 +45,7 @@ assert.ok(!i18n.relicMatchesQuery(staff,frWord),'English again: French words sto
 const mobile=read('mobile.js');
 const collect=mobile.slice(mobile.indexOf('function renderCollection(){'),mobile.indexOf('if(collectionKind===\'relics\')rows=sortRelicCollection'));
 assert.ok(collect.indexOf("(state.profile?.fused_relics||[]).includes(id)")<collect.indexOf('relicMatchesQuery(r.id,collectionQuery)'),'fused relics hidden first');
-assert.match(collect,/collectionKind==='cards'\?cardMatchesQuery\(card\(r\.id\),collectionQuery\):collectionKind==='relics'\?relicMatchesQuery\(r\.id,collectionQuery\):/);
+assert.match(collect,/collectionKind==='cards'\?cardMatchesQuery\(card\(r\.id\),collectionQuery\):collectionKind==='relics'\?(?:\(r\.locked\?r\.name\.toLowerCase\(\)\.includes\(collectionQuery\.toLowerCase\(\)\):relicMatchesQuery\(r\.id,collectionQuery\)\)|relicMatchesQuery\(r\.id,collectionQuery\)):/);
 // Stats: undiscovered fused relics match by name only, so a search cannot hint at their effect.
 assert.match(mobile,/const relicStatsSearch=id=>\(content\.fusedRelics\|\|\[\]\)\.includes\(id\)&&!\(state\.profile\?\.fused_relics\|\|\[\]\)\.includes\(id\)\?content\.artifacts\[id\]\[0\]:relicSearchText\(id\);/);
 assert.match(mobile,/<tr data-name="\$\{esc\(relicStatsSearch\(t\.id\)\)\}">/);

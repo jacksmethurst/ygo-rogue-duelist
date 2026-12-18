@@ -1,7 +1,13 @@
 """Generate real core field effects for the run's artifacts and boss curses."""
 from content import ART_INFO
 from artifact_effects import effect as expanded_effect
-RACES={'Warrior':'RACE_WARRIOR','Spellcaster':'RACE_SPELLCASTER','Dragon':'RACE_DRAGON','Winged Beast':'RACE_WINGEDBEAST','Machine':'RACE_MACHINE','Aqua':'RACE_AQUA','Aqua/Fish':'RACE_AQUA|RACE_FISH','Aqua/Fish/Sea Serpent':'RACE_AQUA|RACE_FISH|RACE_SEASERPENT','Insect/Plant':'RACE_INSECT|RACE_PLANT','Pyro/Thunder':'RACE_PYRO|RACE_THUNDER','Dinosaur':'RACE_DINOSAUR','Dinosaur/Reptile':'RACE_DINOSAUR|RACE_REPTILE','Divine-Beast':'RACE_DIVINE','Insect':'RACE_INSECT','Zombie':'RACE_ZOMBIE','Fairy':'RACE_FAIRY','Beast':'RACE_BEAST','Fiend':'RACE_FIEND','Rock':'RACE_ROCK'}
+RACES={'Warrior':'RACE_WARRIOR','Spellcaster':'RACE_SPELLCASTER','Dragon':'RACE_DRAGON','Winged Beast':'RACE_WINGEDBEAST','Machine':'RACE_MACHINE','Aqua':'RACE_AQUA','Aqua/Fish':'RACE_AQUA|RACE_FISH','Aqua/Fish/Sea Serpent':'RACE_AQUA|RACE_FISH|RACE_SEASERPENT','Insect/Plant':'RACE_INSECT|RACE_PLANT','Pyro/Thunder':'RACE_PYRO|RACE_THUNDER','Dinosaur':'RACE_DINOSAUR','Reptile':'RACE_REPTILE','Dinosaur/Reptile':'RACE_DINOSAUR|RACE_REPTILE','Divine-Beast':'RACE_DIVINE','Insect':'RACE_INSECT','Zombie':'RACE_ZOMBIE','Fairy':'RACE_FAIRY','Beast':'RACE_BEAST','Fiend':'RACE_FIEND','Rock':'RACE_ROCK'}
+def _copycat_stats(run):
+ # Copycat Mirror (relics_dec10_b) runs the relic it copies as well (script() below); the CPU's stat forecasts see it too,
+ # as Magic Mirror's copy (CPU sees the new relics, Dec 12).
+ copy=run.get('mirror_copy');arts=run.get('artifacts',[])
+ if 'copycat_mirror' not in arts or 'magic_mirror' in arts or copy not in ART_INFO or copy in ('magic_mirror','copycat_mirror'):return []
+ return [dict(ART_INFO[copy],key='copycat_mirror')]
 def ai_modifiers(run):
  from approved_relics import duel_run
  run=duel_run(run)
@@ -11,7 +17,8 @@ def ai_modifiers(run):
  enemy=opponent_relic(run)
  from approved_relics import mirror_view
  rivals=([enemy] if enemy else [])+mirror_view(run)['artifacts']
- return {'relicFeedback':list(ART_INFO),'ritualScar':run.get('ritual_scar_count',0),'expertOpponent':bool(run.get('encore_active') or run.get('secret_challenge')),'firstPlayer':run.get('first_player',0),'statRelics':[[dict(info,key=key) for key in run.get('artifacts',[]) for info in [ART_INFO.get(run.get('mirror_copy') if key=='magic_mirror' else key,{})]],[dict(ART_INFO[key],key=key) for key in rivals]],'activeRelics':[run.get('artifacts',[])+([run['mirror_copy']] if run.get('mirror_copy') else []),rivals],'activeCurses':list(run.get('curses',[])),'challengeLevel':run.get('challenge_level',0),'spellTrapZones':3 if has(run,'cursed_narrow_gate') else 5,'enemyAttack':(300 if has(run,'cursed_champions_burden') and (run.get('round',0)+1)%3==0 else 0)+int(run.get('loop',0))*LOOP['attack']+(200*(2 if run.get('challenge_level',0)>=2 else 1)*run.get('curses',[]).count('enemy_power'))}
+ # nameChanges: Name Changer's archetypes per side, for the client's stat forecasts (flag Dec 7, a9b1a82b74).
+ return {'relicFeedback':list(ART_INFO),'ritualScar':run.get('ritual_scar_count',0),'expertOpponent':bool(run.get('encore_active') or run.get('secret_challenge')),'firstPlayer':run.get('first_player',0),'statRelics':[[dict(info,key=key) for key in run.get('artifacts',[]) for info in [ART_INFO.get(run.get('mirror_copy') if key=='magic_mirror' else key,{})]]+_copycat_stats(run),[dict(ART_INFO[key],key=key) for key in rivals]],'activeRelics':[run.get('artifacts',[])+([run['mirror_copy']] if run.get('mirror_copy') else []),rivals],'activeCurses':list(run.get('curses',[])),'nameChanges':[[int(x) for x in run.get('name_changes',[])[:run.get('artifacts',[]).count('name_changer')]],[]],'challengeLevel':run.get('challenge_level',0),'spellTrapZones':3 if has(run,'cursed_narrow_gate') else 5,'enemyAttack':(300 if has(run,'cursed_champions_burden') and __import__('run_timeline').is_boss(run) else 0)+int(run.get('loop',0))*LOOP['attack']+(200*(2 if run.get('challenge_level',0)>=2 else 1)*run.get('curses',[]).count('enemy_power'))}
 
 def script(run,telemetry=True):
  from approved_relics import duel_run
@@ -68,7 +75,11 @@ local t=r:Clone() t:SetCode(EFFECT_CHANGE_ATTRIBUTE) t:SetValue({attribute}) if 
   # trackPromptRelic; Discord, Deds, 2026-11-21). Prompts follow a selection hint or are a yes/no in an if.
   label=f'Duel.Hint(HINT_MESSAGE,0,{1860000000+list(ART_INFO).index(current_relic)}) '
   text=re.sub(r'(?<!'+re.escape(label)+r')(?:Duel\.Hint\(HINT_SELECTMSG,0,|(?<![\w.])if (?:not )?Duel\.Select(?:YesNo|EffectYesNo|Option)\(0,|(?<![\w.])local [\w,]+=Duel\.(?:AnnounceCoin|AnnounceNumber|SelectOption)\(0\b)',lambda m:label+m.group(0),text)
-  text=re.sub(r'(?<!return )Duel\.(Draw|Recover|Damage|NegateEffect|SendtoHand|SetLP)\(',lambda m:hint+m.group(0),text)
+  # An effect the relic gives a card carries the relic's key next to its description (a Lua comment), so the client's
+  # effect chooser names the relic that gave it, never the card or a relic that only mentions the card (user,
+  # 2026-12-14: Living Monolith's face-down effect showed as the monster's own, with the monster's text).
+  text=re.sub(r'SetDescription\((\d+|aux\.Stringid\(\d+,\d+\))\)(?! --\[\[grant:)',lambda m:f'{m.group(0)} --[[grant:{current_relic}]]',text)
+  text=re.sub(r'(?<!return )Duel\.(Draw|Recover|Damage|NegateEffect|SendtoHand|SetLP|PayLPCost|SpecialSummonComplete)\(',lambda m:hint+m.group(0),text)
   # These are often used as values, where a statement can't go: only mark the ones that stand alone.
   def alone(m):
    before=text[:m.start()].rstrip()
@@ -85,37 +96,52 @@ e:SetValue({value})
 Duel.RegisterEffect(e,0) end''')
  def event(code,operation):
   events.setdefault(code,[]).append(feedback(operation))
- for key in run['artifacts']:
+ # Copycat Mirror (relics_dec10_b): its own effect, then once more as the relic it copies (Magic Mirror's copy field;
+ # with Magic Mirror also owned, that relic already runs the copy).
+ owned=list(run['artifacts']);copycat_copy=len(owned)
+ if 'copycat_mirror' in owned and 'magic_mirror' not in owned:owned.append('copycat_mirror')
+ for pos,key in enumerate(owned):
   current_relic=key;line_start=len(lines)
   info=ART_INFO[key]
-  if key=='magic_mirror':
+  if key=='magic_mirror' or pos==copycat_copy:
    copy=run.get('mirror_copy')
-   if not copy or copy not in ART_INFO or copy=='magic_mirror':continue
+   if not copy or copy not in ART_INFO or copy in ('magic_mirror','copycat_mirror'):continue
    info=ART_INFO[copy]
   kind=info['effect'];amount=info['amount'];filter=info['filter'];condition='true';params=info.get('parameters',{})
+  # Code a mod added to a game relic (mod_hooks.py: a changed relic's relics/<key>.lua or blocks), beside its own effect.
+  import mod_hooks
+  if mod_hooks.EXTRA_RELIC_LUA.get(key) and pos!=copycat_copy:lines.append(mod_hooks.relic_block(key,mod_hooks.EXTRA_RELIC_LUA[key]))
   if kind=='attribute':surgery.append(filter);continue
   if filter in RACES:condition=f"c:IsRace({RACES[filter] + ('|RACE_BEASTWARRIOR' if filter in ('Warrior','Beast') else '')})"
   elif filter:condition=f'c:IsAttribute(ATTRIBUTE_{filter})'
   expanded=expanded_effect(kind,amount,filter)
   # The core uses the last hand limit registered, so both relics write the combined limit.
   if kind in ('approved_ritual_scar','fused_grand_ritual_altar'):expanded=expanded.replace('RITUAL_SCAR_COUNT',str(run.get('ritual_scar_count',0)))
+  # Set It Up's chosen cards (relics_dec9b.set_it_up).
+  if kind=='approved_set_it_up':expanded=expanded.replace('SET_IT_UP_CODES',','.join(str(int(c)) for c in run.get('set_it_up_cards',[])))
   limit_marker={'approved_empty_hand_pact':4,'approved_starving_library':3,'approved_crowded_crypt':2,'approved_deep_pockets':9,'fused_endless_archive':8,'fused_mass_grave':4}.get(kind)
   if limit_marker:expanded=expanded.replace(f'e:SetValue({limit_marker})',f'e:SetValue({relic_hand_limit(run)})')
   if expanded is not None:
    lines.append(feedback(expanded));continue
   if kind=='echo':
-   lines.append("""do local used=false local e=Effect.GlobalEffect()
+   # flag Dec 8 (67bb5a56): a Token cannot be added to the hand, so the opponent's Scapegoat spent Echo Glass on a Sheep
+   # Token that never arrived. Tokens are skipped; the relic waits for the first real Level 4 or lower monster.
+   lines.append("""do local used=false local function echo(c) return c:IsControler(1) and c:IsFaceup() and c:IsLevelBelow(4) and not c:IsType(TYPE_TOKEN) end local e=Effect.GlobalEffect()
 e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_SUMMON_SUCCESS)
-e:SetCondition(function(e,tp,eg) return not used and eg:IsExists(function(c) return c:IsControler(1) and c:IsFaceup() and c:IsLevelBelow(4) end,1,nil) end)
-e:SetOperation(function(e,tp,eg) local g=eg:Filter(function(c) return c:IsControler(1) and c:IsFaceup() and c:IsLevelBelow(4) end,nil) local c=g:GetFirst() if c then used=true local token=Duel.CreateToken(0,c:GetOriginalCode()) Duel.SendtoHand(token,0,REASON_EFFECT) end end)
+e:SetCondition(function(e,tp,eg) return not used and eg:IsExists(echo,1,nil) end)
+e:SetOperation(function(e,tp,eg) local g=eg:Filter(echo,nil) local c=g:GetFirst() if c then used=true local token=Duel.CreateToken(0,c:GetOriginalCode()) Duel.SendtoHand(token,0,REASON_EFFECT) end end)
 Duel.RegisterEffect(e,0) local special=e:Clone() special:SetCode(EVENT_SPSUMMON_SUCCESS) Duel.RegisterEffect(special,0) local flip=e:Clone() flip:SetCode(EVENT_FLIP_SUMMON_SUCCESS) Duel.RegisterEffect(flip,0) end""")
   elif kind=='atk':
-   stat('EFFECT_UPDATE_ATTACK',amount,condition)
    # Magician Staff: "Dark Magician" monsters (approved_relic_effects.DARK_MAGICIANS) gain a second bonus.
    if params.get('dark_magician'):
     # Name Changer's "Dark Magician" pick counts too (Septarium, Discord 2026-11-26), as for the other Dark Magician relics.
     from approved_relic_effects import DARK_MAGICIANS,DARK_MAGICIAN_SET
-    stat('EFFECT_UPDATE_ATTACK',int(params['dark_magician']),'(c:IsCode('+','.join(map(str,DARK_MAGICIANS))+') or c:IsSetCard('+DARK_MAGICIAN_SET+'))')
+    magician='(c:IsCode('+','.join(map(str,DARK_MAGICIANS))+') or c:IsSetCard('+DARK_MAGICIAN_SET+'))'
+    # Discord Dec 9 (TimeLord): "Dark Magician" monsters of any Type get the first bonus too, so a Warrior one
+    # (Dark Magician Knight, a Name Changer pick) gains both, as the text says.
+    stat('EFFECT_UPDATE_ATTACK',amount,f'({condition}) or {magician}')
+    stat('EFFECT_UPDATE_ATTACK',int(params['dark_magician']),magician)
+   else:stat('EFFECT_UPDATE_ATTACK',amount,condition)
   elif kind=='def':stat('EFFECT_UPDATE_DEFENSE',amount)
   elif kind=='both':
    stat('EFFECT_UPDATE_ATTACK',amount,condition);stat('EFFECT_UPDATE_DEFENSE',amount,condition)
@@ -150,6 +176,17 @@ e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_CHAIN_SOLVIN
 e:SetCondition(function(e,tp,eg,ep,ev,re) return re:IsActiveType(TYPE_{target}) end)
 e:SetOperation(function(e,tp,eg,ep,ev,re) Duel.NegateEffect(ev) end)
 Duel.RegisterEffect(e,0) end''')
+  # A mod relic's own Lua (relics/<key>.lua in a trusted mod, mod_hooks.py), written for the owner as player 0, with
+  # Relic.Flash() / Relic.Show() for its activation (mod_hooks.relic_block). Magic Mirror runs the copied relic's code.
+  # Pure Chaos (pure_chaos.py): this run's rolled effect, written from relic blocks; relic_block credits its ATK/DEF.
+  # No effect yet (Draft and other runs with no rolled one): nothing at all, so it is no duel relic there.
+  elif kind=='pure_chaos':
+   import pure_chaos
+   code=pure_chaos.lua(run)
+   if code:lines.append(mod_hooks.relic_block(key,code))
+  elif kind=='mod_lua':
+   import mod_hooks
+   lines.append(mod_hooks.relic_block(key,mod_hooks.relic_lua(copy if info is not ART_INFO[key] else key)))
   elif kind=='phoenix':
    lines.append(f'''do local used=false local shield=Effect.GlobalEffect()
 shield:SetType(EFFECT_TYPE_FIELD) shield:SetCode(EFFECT_CANNOT_LOSE_LP) shield:SetProperty(EFFECT_FLAG_PLAYER_TARGET) shield:SetTargetRange(1,0) shield:SetCondition(function() return not used end) Duel.RegisterEffect(shield,0)
@@ -158,6 +195,11 @@ e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_ADJUST)
 e:SetOperation(function() if not used and Duel.GetLP(0)<=0 then Duel.SetLP(0,{int(amount)}) used=true {('Duel.Hint(HINT_MESSAGE,0,900000001) ' if telemetry else '')}end end)
 Duel.RegisterEffect(e,0) end''')
   for pos in range(line_start,len(lines)):lines[pos]=feedback(lines[pos])
+ # With Berserker's Pact Scapegoat Pasture's Sheep Token comes in Attack Position
+ # (user, 2026-12-12). Decided here, per player, since both players' scripts share one Lua state.
+ if 'cursed_berserkers_pact' in owned and 'scapegoat_pasture' in owned:
+  sheep='Duel.SpecialSummon(Duel.CreateToken(0,73915052),0,0,0,false,false,POS_FACEUP_DEFENSE)'
+  lines=[l.replace(sheep,sheep.replace('POS_FACEUP_DEFENSE','POS_FACEUP_ATTACK')) for l in lines]
  current_relic=None
  if misprints:lines.append('do local misprinted={} local previous={{},{}}')
  for mod in misprints:
@@ -207,6 +249,9 @@ end
  scale=2 if run.get('challenge_level',0)>=2 else 1
  from feedback_update import opponent_script
  if not run.get('mirror_only'):lines.append(opponent_script(run))
+ # Curses from mods (mod_hooks.curses_loaded): their blocks' or trusted Lua, for the player (0).
+ import mod_hooks
+ lines+=mod_hooks.curse_lua(run)
  for curse in run.get('curses',[]):
   if curse=='frailty':stat('EFFECT_UPDATE_ATTACK',-200*scale)
   elif curse=='enemy_power':stat('EFFECT_UPDATE_ATTACK',200*scale,enemy=True)
@@ -251,6 +296,16 @@ Duel.RegisterEffect(e,0) end''')
  if 'no_specials' in run.get('curses',[]):lines.append(no_specials(scale))
  if 'hand_limiter' in run.get('curses',[]):lines.append(hand_limiter(run,scale))
  if 'miller' in run.get('curses',[]):lines.append(miller(scale))
+ # Time Limit, Junk and Tribute Payment (2026-12-08): see approved_relic_effects. Time Limit never stacks (feedback_update).
+ from approved_relic_effects import time_limit,junk,tribute_payment
+ if 'time_limit' in run.get('curses',[]):lines.append(time_limit(scale))
+ if 'junk' in run.get('curses',[]):lines.append(junk(run,scale))
+ if 'tribute_payment' in run.get('curses',[]):lines.append(tribute_payment(scale,run['curses'].count('tribute_payment')))
+ # Ashen Droll (never stacks) and Ojamagic (stacks: 1 Token per copy each Standby Phase; amplified 2 per copy once, at
+ # the start of the Duel), 2026-12-09 / Dec 10.
+ from approved_relic_effects import ashen_droll,ojamagic
+ if 'ashen_droll' in run.get('curses',[]):lines.append(ashen_droll(scale))
+ if 'ojamagic' in run.get('curses',[]):lines.append(ojamagic(scale,run['curses'].count('ojamagic')))
 
  for code,operations in events.items():
   # Phase-start continuous events resolve without an optional activation prompt.
@@ -262,6 +317,9 @@ e:SetCondition(function() return Duel.GetTurnPlayer()==0 end)
 e:SetOperation(function() {'; '.join(operations)} end)
 Duel.RegisterEffect(e,0) end''')
  if run.get('first_player')==1:lines.append("""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_HAND_LIMIT) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0) e:SetCondition(function() return Duel.GetTurnCount()==1 end) e:SetValue(99) Duel.RegisterEffect(e,0) end""")
+ # Duel rules from mods (mod_hooks.duel_lua: stat changes and trusted Lua of this duel's duel_start rules).
+ import mod_hooks
+ lines+=mod_hooks.duel_lua(run)
  return '\n'.join(lines)
 
 
@@ -386,7 +444,9 @@ def multiplayer_script(run, side):
   'AnnounceRace':(1,),'AnnounceAttribute':(1,),'AnnounceCard':(1,),'AnnounceType':(1,),'AnnounceLevel':(1,),'Equip':(1,),'SendtoDeck':(2,),'SendtoExtraP':(2,),'GetControl':(2,),
   'SelectOption':(1,),'SelectEffectYesNo':(1,),'SelectPosition':(1,),'SelectTarget':(1,3),'SelectReleaseGroup':(1,),'CheckReleaseGroup':(1,),'GetReleaseGroup':(1,),
   'GetFieldGroup':(1,),'GetDecktopGroup':(1,),'ConfirmDecktop':(1,),'SortDecktop':(1,2),'PayLPCost':(1,),'CheckLPCost':(1,),'IsPlayerCanDraw':(1,),'IsPlayerAffectedByEffect':(1,),
-  'IsPlayerCanSummon':(1,),'IsPlayerCanSpecialSummon':(1,),'GetMZoneCount':(1,),'GetLocationCountFromEx':(1,),'SSet':(1,),'ShuffleHand':(1,),'TossDice':(1,)})
+  'IsPlayerCanSummon':(1,),'IsPlayerCanSpecialSummon':(1,),'GetMZoneCount':(1,),'GetLocationCountFromEx':(1,),'SSet':(1,),'ShuffleHand':(1,),'TossDice':(1,),
+  # flag Dec 7 (a57afe9d0b): the starting-hand relics run for each Tag team member (artifact_effects.each_team_member).
+  'GetPlayersCount':(1,),'TagSwap':(1,)})
  source=_keep_computed_players(source,{name:(index if isinstance(index,tuple) else (index,)) for name,index in positions.items()})
  wrappers=['do local originalDuel=Duel local Duel=setmetatable({}, {__index=originalDuel})']
  for name,index in positions.items():

@@ -138,5 +138,14 @@ test('4-seat hub: one player out of disconnect time is reported as that seat for
  assert.notEqual(hub.meta.offlineAt[2],null);
  const later=hub.meta.offlineAt[2]+DROP_GRACE+DISCONNECT_ALLOWANCE+1000;const realNow=Date.now;Date.now=()=>later;
  try{await hub.alarm();}finally{Date.now=realNow;}
- assert.deepEqual(reports.map(r=>[r.type,r.seat]),[['forfeit',2]]);
+ // The alarm also drops the silent sockets, so the hub reports the empty room too (type away, Dec 10 dead rooms).
+ assert.deepEqual(reports.filter(r=>r.type!=='away').map(r=>[r.type,r.seat]),[['forfeit',2]]);
+});
+// Team chat (user, 2026-12-08): the hub learns the teams from the registry's summary, and they follow the host's moves.
+test('the hub summary of a 2v2 room carries the teams and follows a lobby move; two-seat rooms carry none',async()=>{
+ const reg=await registry(),call=caller(reg),room=await lobby(reg,call);
+ assert.deepEqual(reg.hubSummary(room).teams,[0,1,0,1]);
+ await call(0,'move',{from:1,to:3});assert.deepEqual(reg.hubSummary(room).teams,room.teams);assert.notDeepEqual(room.teams,[0,1,0,1]);
+ const two=await call(4,'register',{duelist:{id:'p4',name:'Player 4',character:0}}).then(()=>call(4,'host',{}));
+ assert.equal('teams' in reg.hubSummary(reg.data.rooms[two.room.code]),false);
 });

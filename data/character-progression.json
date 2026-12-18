@@ -17,8 +17,8 @@
   "13": "pendulum",
   "14": "halo",
   "15": "prism",
-  "16": "scarab",
-  "17": "inkwell",
+  "16": "mind_reader",
+  "17": "this_life_mine",
   "18": "shell",
   "19": "lets_go_gambling",
   "20": "light",
@@ -26,17 +26,17 @@
   "22": "spring",
   "23": "bargain",
   "24": "satchel",
-  "28": "interest",
+  "28": "grave_lantern",
   "29": "fusion_chamber",
   "30": "ritual_dagger",
   "31": "boss_monster",
   "32": "buckler",
-  "33": "last_word",
+  "33": "field_amplifier",
   "34": "eclipse",
   "35": "pierce",
   "36": "duelist_catalogue",
   "37": "echo_glass",
-  "38": "none"
+  "38": "interest"
  },
  "unlocks": {
   "2": {
@@ -209,63 +209,63 @@
    "target": 5,
    "description": "Beat Challenge Level 5 with any character"
   },
-  "151": {
+  "250": {
    "metric": "won_as:23",
    "target": 1,
    "description": "Win a run with Solomon Muto"
   },
-  "152": {
+  "251": {
    "metric": "won_as:24",
    "target": 1,
    "description": "Win a run with Mokuba Kaiba"
   },
-  "153": {
+  "252": {
    "metric": "won_as:19",
    "target": 1,
    "description": "Win a run with Duke Devlin"
   },
-  "154": {
+  "253": {
    "metric": "won_as:22",
    "target": 1,
    "description": "Win a run with Tea Gardner"
   },
-  "155": {
+  "254": {
    "metric": "won_as:20",
    "target": 1,
    "description": "Win a run with Noah Kaiba"
   },
-  "156": {
+  "255": {
    "metric": "won_as:28",
    "target": 1,
    "description": "Win a run with Rebecca Hawkins"
   },
-  "157": {
-   "metric": "won_as:152",
+  "256": {
+   "metric": "won_as:251",
    "target": 1,
    "description": "Win a run with Syrus Truesdale"
   },
-  "158": {
-   "metric": "won_as:155",
+  "257": {
+   "metric": "won_as:254",
    "target": 1,
    "description": "Win a run with Zane Truesdale"
   },
-  "159": {
-   "metric": "won_as:153",
+  "258": {
+   "metric": "won_as:252",
    "target": 1,
    "description": "Win a run with Chazz Princeton"
   },
-  "160": {
-   "metric": "won_as:154",
+  "259": {
+   "metric": "won_as:253",
    "target": 1,
    "description": "Win a run with Alexis Rhodes"
   },
-  "161": {
-   "metric": "won_as:156",
+  "260": {
+   "metric": "won_as:255",
    "target": 1,
    "description": "Win a run with Bastion Misawa"
   },
-  "162": {
-   "metric": "won_as:151",
+  "261": {
+   "metric": "won_as:250",
    "target": 1,
    "description": "Win a run with Jaden Yuki"
   }

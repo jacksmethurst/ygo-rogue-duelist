@@ -29,8 +29,56 @@ def state():
  # merged from a linked device) are granted on load, not only when a run ends (user report, 2026-11-12).
  import sleeve_progress
  if sleeve_progress.evaluate(profile):storage.write(storage.ROOT/'profile.json',profile)
+ # Mods' deck rules (mod_deck_rules.py) as the deck editor shows them: run['deck_rules'].
+ import mod_deck_rules
+ mod_deck_rules.attach(run)
  # randomCards changes when the run's randomized cards do; the client then asks for them ('random-cards').
  return dict(registeredCards=cards,history=history,run=run,slots=slots,activeSlot=slot,profile=profile,settings=storage.settings(),achievements=achievement_model.entries(profile),randomCards=random_cards.client_key(run))
+
+# A run save that cannot be loaded no longer stops every start (itch.io, 2026-12-13: a power cut on a duel's reward
+# screen, then "Cannot convert undefined or null to object" at "restoring the campaign" on each start). The run's .bak
+# copy is tried first; when that fails too, the run is set aside: its text is kept in run-unreadable.json (the newest
+# only, as JSON so save exports and cloud saves still validate) and the slot is cleared. The profile, unlocks,
+# collection and the other slots are files of their own and stay as they are. 'init' answers {'runSetAside': True} and
+# the client says so once the title screen is up (mobile.js RUN_SET_ASIDE).
+UNREADABLE_RUN='run-unreadable.json'
+
+def set_aside(path):
+ try:
+  if path.exists():
+   text=path.read_bytes()[:8_000_000].decode('utf8',errors='replace')
+   (storage.ROOT/UNREADABLE_RUN).write_text(json.dumps({'file':path.name,'text':text},ensure_ascii=False),encoding='utf8')
+   path.unlink()
+ except OSError:pass
+
+def restore_run():
+ """The active slot's run for 'init', and whether a run had to be set aside."""
+ import secret_challenge,traceback
+ path=storage.run_path()
+ for attempt in (0,1):
+  try:
+   r=g.load_run()
+   # A run file that is there but cannot be read at all (cut short, or its checksum fails) and has no readable .bak. A
+   # readable run that fails the checks (a card from a mod that is off now) is left alone, as before.
+   if not r and path.exists() and storage.read(path,False) is False:set_aside(path);storage.clear_run();return None,True
+   # A shopkeeper's secret won before v0.2.42 left its run finished; hand back the run from before it (Discord 2026-11-23).
+   if r:r=secret_challenge.return_after_win(g,r)
+   return r,attempt==1 and not r
+  except Exception:
+   traceback.print_exc()
+   if not attempt:set_aside(path)   # storage.read then falls back to the .bak copy
+ storage.clear_run()
+ return None,True
+
+def init_state(run_set_aside):
+ global run
+ try:return json.dumps(dict(**state(),result={'runSetAside':True} if run_set_aside else None),ensure_ascii=False)
+ except Exception:
+  if not run:raise
+  import traceback;traceback.print_exc()
+ # The run loaded but the state built from it fails: it is set aside as well.
+ set_aside(storage.run_path());storage.clear_run();run=None
+ return json.dumps(dict(**state(),result={'runSetAside':True}),ensure_ascii=False)
 
 def restartable(r):
  """A run can be restarted with R until its first duel ends: first loop, no duel won or lost yet."""
@@ -39,6 +87,11 @@ def restartable(r):
 def dispatch(raw):
  global run,tag_session
  req=json.loads(raw);action=req['action'];value=req.get('value');result=None
+ # A trusted mod's own commands (mod_hooks.command): 'mod:<mod id>:<name>', with a save file of its own.
+ if action.startswith('mod:'):
+  import mod_hooks
+  r=mod_hooks.command(action[4:],value)
+  return partial(r['result'],persist=r['saved'])
  if action in ('relic-pick','relic-pick-reroll','card-pick','name-change','weight-pick'):
   import choice_relics
   {'relic-pick':lambda:choice_relics.choose_relic(run,str(value)),'relic-pick-reroll':lambda:choice_relics.reroll_relic(run),
@@ -69,6 +122,10 @@ def dispatch(raw):
  if action=='pack-inspect':
   from pack_odds import inspect_pack
   return json.dumps(dict(result=inspect_pack(value,storage.profile())),ensure_ascii=False)
+ if action=='category-cards':
+  # Every card a shop category can feature (dev's #Glossary idea, user 2026-12-09). Cards only: never its relics or weights.
+  import shop_rewards
+  return json.dumps(dict(result=shop_rewards.category_cards(value,storage.profile())),ensure_ascii=False)
  if action.startswith('device-sync-'):
   import progress_sync
   result=progress_sync.dispatch(action[12:],value)
@@ -103,7 +160,7 @@ def dispatch(raw):
   elif action=='tag-profile':storage.write(storage.ROOT/'profile.json',storage.merge_room_profile(value))
   elif action=='tag-slots':result=storage.tag_slots()
   elif action=='tag-create':
-   tag_session=TagCampaign(value['characters'],value['profiles'],value.get('level',0),lobby=value.get('lobby',False),variants=value.get('variants',(0,0)),easy=bool(value.get('easy')));tag_session.room_code=value['code'];tag_session.save_slot=slot_of(value);checkpoint();result=tag_session.view(0)
+   tag_session=TagCampaign(value['characters'],value['profiles'],value.get('level',0),lobby=value.get('lobby',False),variants=value.get('variants',(0,0)),easy=bool(value.get('easy')),mode=value.get('mode') or None);tag_session.room_code=value['code'];tag_session.save_slot=slot_of(value);checkpoint();result=tag_session.view(0)
   elif action=='tag-resume':
    # Hosting "Resume" (user, 2026-11-29): the saved run moves to the new room, and whoever joined plays seat 2. Both
    # profiles are the players' current ones, so the joiner never receives the previous partner's profile.
@@ -149,11 +206,12 @@ def dispatch(raw):
   profile.setdefault('character_last_levels',{})[str(character)]=level
   storage.write(storage.ROOT/'profile.json',profile)
  elif action=='init':
-  import collector
-  collector.load();run=g.load_run()
-  # A shopkeeper's secret won before v0.2.42 left its run finished; hand back the run from before it (Discord 2026-11-23).
-  import secret_challenge
-  if run:run=secret_challenge.return_after_win(g,run)
+  import collector,traceback
+  # An unreadable Ultimate Collector file shows up when the Collector opens, not as a game that never starts.
+  try:collector.load()
+  except Exception:traceback.print_exc()
+  run,run_set_aside=restore_run()
+  return init_state(run_set_aside)
  elif action=='select-slot':
   slot=int(value);candidate=g.load_run(slot)
   if not candidate:raise ValueError('This slot has no valid saved run.')
@@ -166,18 +224,21 @@ def dispatch(raw):
   if storage.read(storage.run_path(slot)) and not value.get('replace'):raise ValueError('Confirm before replacing this saved run.')
   # Easy mode (easy_mode.py): value['easy'] from the difficulty prompt before the save slot (mobile.js newRun).
   easy=bool(value.get('easy'))
-  candidate=g.new_run(int(value['character']),level=int(value.get('level',0)),variant=int(value.get('variant',0)),easy=easy);candidate['_save_slot']=slot
+  # A mod mode (modes.json, mod_modes.py): value['mode'] is its id ("easy" is Easy).
+  candidate=g.new_run(int(value['character']),level=int(value.get('level',0)),variant=int(value.get('variant',0)),easy=easy,mode=value.get('mode') or None);candidate['_save_slot']=slot
   # The character's saved card marks (Character settings) start every new run.
+  if storage.saved_marks(candidate['character']):candidate['card_marks']=storage.saved_marks(candidate['character'])
   g.save(candidate);storage.record_run_start(candidate);storage.select_slot(slot);run=candidate
   # An easy run keeps the duelist's remembered Challenge Level.
-  if not candidate.get('easy'):profile=storage.profile();profile.setdefault('character_last_levels',{})[str(candidate['character'])]=candidate.get('challenge_level',0);storage.write(storage.ROOT/'profile.json',profile)
+  if not candidate.get('easy') and not candidate.get('mode'):profile=storage.profile();profile.setdefault('character_last_levels',{})[str(candidate['character'])]=candidate.get('challenge_level',0);storage.write(storage.ROOT/'profile.json',profile)
  elif action=='restart-run':
   # Hidden PC restart (user, 2026-11-15: hold R for 3 seconds): same duelist, variant and level in the same slot,
   # only until the first duel of the run has ended.
   if not restartable(run):raise ValueError('The run can only be restarted before the end of its first duel.')
   slot=storage.active_slot()
-  candidate=g.new_run(int(run['character']),level=int(run.get('challenge_level',0)),variant=int(run.get('variant',0)),easy=bool(run.get('easy')));candidate['_save_slot']=slot
+  candidate=g.new_run(int(run['character']),level=int(run.get('challenge_level',0)),variant=int(run.get('variant',0)),easy=bool(run.get('easy')),mode=run.get('mode'));candidate['_save_slot']=slot
   # The character's saved card marks (Character settings) start every new run.
+  if storage.saved_marks(candidate['character']):candidate['card_marks']=storage.saved_marks(candidate['character'])
   g.save(candidate);storage.record_run_start(candidate);storage.select_slot(slot);run=candidate
  elif action=='secret-champion':
   import secret_challenge
@@ -223,14 +284,15 @@ def dispatch(raw):
   if content.fixed_deck(run):raise ValueError('The Dueling Engine uses a fixed deck chosen after victories.')
   # One index, or a list in order: quick deck-editor taps made while one was saving (mobile.js runDeckTaps, 2026-11-20).
   # A list is applied to a copy, so a refused add leaves the deck as it was.
-  from approved_relics import copy_limit
-  limit=copy_limit(run);selected=list(run['selected'])
+  from approved_relics import card_limit
+  selected=list(run['selected'])
   for index in (value if isinstance(value,list) else [value]):
    index=int(index)
    if index<0 or index>=len(run['pool']):raise ValueError('Unknown card')
    if index in selected:selected.remove(index);continue
-   cid=run['pool'][index]
-   if limit is not None and sum(g.limit_identity(run['pool'][i])==g.limit_identity(cid) for i in selected)>=limit:raise ValueError('Maximum three copies of a card.' if limit==3 else 'Singleton Pact allows only 1 copy of each card.')
+   cid=run['pool'][index];limit=card_limit(run,cid)
+   # A mod's deck rules (mod_deck_rules.py) can set other copy limits and Forbidden/Limited cards.
+   if limit is not None and sum(g.limit_identity(run['pool'][i])==g.limit_identity(cid) for i in selected)>=limit:raise ValueError('Maximum three copies of a card.' if limit==3 else 'Singleton Pact allows only 1 copy of each card.' if 'cursed_singleton_pact' in run.get('artifacts',[]) else 'This card is Forbidden.' if limit==0 else f'Maximum {limit} {"copy" if limit==1 else "copies"} of this card.')
    selected.append(index)
   run['selected']=selected
  elif action=='choose':
@@ -245,6 +307,9 @@ def dispatch(raw):
   for cid,player,location in re.findall(r'Debug.AddCard\((\d+),(\d),\d,(LOCATION_\w+),',lua):groups.setdefault((int(player),location),[]).append(int(cid))
   info=re.findall(r'Debug.SetPlayerInfo\((\d),(\d+),(\d+),1\)',lua)
   run['mobile_duel']=dict(deck=groups.get((0,'LOCATION_DECK'),[]),enemy=groups.get((1,'LOCATION_DECK'),[]),extra=groups.get((0,'LOCATION_EXTRA'),[]),enemyExtra=groups.get((1,'LOCATION_EXTRA'),[]),lp=int(info[0][1]),enemyLP=int(info[1][1]),draw=int(info[0][2]),enemyDraw=int(info[1][2]),seed=random.randrange(1,2**31),responses=[],passives=passives.script(run))
+  # A mod's duel rules may pick Master Rule 2 (mod_hooks.master_rule); the client passes it to the engine.
+  import mod_hooks
+  if mod_hooks.master_rule(run):run['mobile_duel']['rules']=mod_hooks.master_rule(run)
  elif action=='response':
   wrapped=isinstance(value,dict) and 'response' in value
   response=value['response'] if wrapped else value
@@ -257,6 +322,11 @@ def dispatch(raw):
   return partial(persist=True)
  elif action=='finish':
   result=dict(protocol=1,id=run['duel']['id'],winner=value['winner'],lp=value['lp'],reason=value.get('reason',0),events=value.get('events',[]))
+  # Run card "Run time" (Discord 2026-12-08, thewildlink): the client's active playtime since the last finished duel
+  # (android/web/run-playtime.js), not the wall clock between the run's start and end. At most a day per duel. A run that
+  # had finished duels before this existed is not counted (it would show only part of its time).
+  played=value.get('active_seconds');played=int(played) if type(played) in (int,float) and 0<played<=86400 else 0
+  if 'active_seconds' in run or not run.get('timeline'):run['active_seconds']=int(run.get('active_seconds') or 0)+played
   g.finish_duel(run,result);run.pop('mobile_duel',None)
   if run.get('secret_challenge')=='relicless':
    import secret_challenge
@@ -305,16 +375,38 @@ def dispatch(raw):
  elif action=='sell-relic':result=g.sell_relic(run,str(value))
  elif action=='buy-many':result=g.buy_many(run,value)
  elif action=='buy':result=g.buy(run,int(value))
+ elif action=='timeline-stop':
+  # A run timeline stop between duels reached on screen (run_timeline.reach, 2026-12-13): its Python runs once.
+  import run_timeline
+  result=run_timeline.reach(run,value)
+ elif action=='mod-event':
+  # A mod event's or menu button's reward (mod_events.reward, 2026-12-09): looked up by its reference in the mods' data.
+  import mod_events
+  result=mod_events.reward(run,value)
  elif action=='reset-progress':storage.reset_progress();run=None
  elif action=='golden-card':
   from golden_cards import choose
   choose(run,value)
+ elif action=='relic-card':
+  # Set It Up and Lucky Loot (relics_dec9b, 2026-12-09): {kind, card}.
+  import relics_dec9b
+  # Copycat Mirror's relic for the next Duel (relics_dec10_b, user Dec 11): {kind: 'copycat_mirror', relic}.
+  if (value or {}).get('kind')=='copycat_mirror':__import__('relics_dec10_b').choose(run,value)
+  else:relics_dec9b.choose(run,value)
  elif action=='settings':storage.write(storage.ROOT/'settings.json',value)
  elif action=='notices':
   p=storage.profile();result=p.pop('achievement_notices',[]);storage.write(storage.ROOT/'profile.json',p)
+ elif action=='online-result':
+  # Device stats > Online (Discord Dec 9): finished online duels from online-record.js; keys guard against repeats.
+  p=storage.profile();result=storage.add_online_results(p,value);storage.write(storage.ROOT/'profile.json',p)
  elif action=='sleeve-mark':
   import sleeve_progress
   p=storage.profile();result=sleeve_progress.mark(p,str(value));storage.write(storage.ROOT/'profile.json',p)
+ elif action=='free-tournament-duel':
+  # A Free Duels tournament duel the player played counts toward achievements (user, Dec 14); see
+  # character_progression.free_tournament_duel. Ordinary Free Duels and watched CPU duels never send this.
+  import character_progression
+  p=storage.profile();result=character_progression.free_tournament_duel(g,p,value);storage.write(storage.ROOT/'profile.json',p)
  elif action=='sleeve-shadow-betting':
   # Shadow Betting's totals for its sleeve (Solid Gold: 100T earned, user 2026-12-01); idle-bets.js reports them.
   import sleeve_progress
@@ -356,6 +448,8 @@ def dispatch(raw):
    result=dict(cleared=content.CHARACTERS[cleared[0]]['name'],level=cleared[1])
  else:raise ValueError('Unknown mobile action')
  if action in {'active-curses','peek-deck','tag-view','tag-receipt','tag-auto-preview'}:return partial(result)
+ # Only the profile changed; the reply is the new tally, and the saves folder is stored as usual.
+ if action=='online-result':return partial(result,persist=True)
  if run and action not in {'import-profile','init','select-slot','new','settings','notices','remember-level','unlock-cpu-viewer','cheat'} and not action.startswith('tag-'):g.save(run)
  if action=='mark':return partial(persist=True,runPatch={'card_marks':run['card_marks']})
  if action=='deck-slots':return partial(persist=True,runPatch={'deck_slots':run['deck_slots']})

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools'))
 
-FIRST_ID = 151
+FIRST_ID = 250
 PACK_SIZE = 9
 MIN_COMMONS = 58
 FILLER_LEVEL_CAP = 4
@@ -90,7 +90,7 @@ DUELISTS = [
          drop=r'^$', extra=[]),
     dict(key='DR-CROWLER', name='Dr. Crowler', race='Machine', attribute='EARTH', theme='Machine / Ancient Gear',
          cards=['Ancient Gear Golem', 'Ancient Gear Soldier', 'Ancient Gear Castle'], relic='tribute',
-         unlock=('won_as:152', 'Win a run with Syrus Truesdale'), fusion=False, fill=['Machine'],
+         unlock=('won_as:251', 'Win a run with Syrus Truesdale'), fusion=False, fill=['Machine'],
          own=r'^Ancient Gear|Ultimate Ancient Gear Golem|^(Green|Red|Yellow) Gadget|Heavy Mech Support Platform|'
              r'Limiter Removal|Magnet Circle|^Machine King|Damage Condenser|Statue of the Wicked|Geartown|'
              r'Spell Gear|Pot of Avarice|Mechanicalchaser|Cannon Soldier|Robotic Knight|Weapon Change|'
@@ -98,7 +98,7 @@ DUELISTS = [
          drop=r'^$', extra=[]),
     dict(key='CAMULA', name='Camula', race='Zombie', attribute='DARK', theme='Zombie / DARK',
          cards=['Vampire Genesis', 'Vampire Lord', 'Vampire Lady'], relic='grave_lantern',
-         unlock=('won_as:155', 'Win a run with Zane Truesdale'), fusion=False, fill=['Zombie'],
+         unlock=('won_as:254', 'Win a run with Zane Truesdale'), fusion=False, fill=['Zombie'],
          own=r'^Vampire|Zombie Werewolf|Illusion Gate|Genesis Crisis|Red Ghost Moon|Pyramid Turtle|Spirit Reaper|'
              r'Book of Life|Call of the Mummy|Ryu Kokki|Regenerating Mummy|Soul-Absorbing Bone Tower|'
              r'Despair from the Dark|Dark Dust Spirit|Zombie Master|Il Blud|Master Kyonshee|Double Coston|'
@@ -106,7 +106,7 @@ DUELISTS = [
          drop=r'^$', extra=[]),
     dict(key='KAGEMARU', name='Kagemaru', race='Fiend', attribute='DARK', theme='Fiend / Sacred Beasts',
          cards=['Raviel, Lord of Phantasms', 'Uria, Lord of Searing Flames', 'Hamon, Lord of Striking Thunder'],
-         relic='quiet_library', unlock=('won_as:153', 'Win a run with Chazz Princeton'), fusion=False, fill=['Fiend'],
+         relic='quiet_library', unlock=('won_as:252', 'Win a run with Chazz Princeton'), fusion=False, fill=['Fiend'],
          own=r'^Uria, Lord|^Hamon, Lord|^Raviel, Lord|Phantasmal Martyrs|Fallen Paradise|Phantom Skyblaster|'
              r'Fires of Doomsday|Giant Germ|Nimble Momonga|Stray Lambs|Scapegoat|Embodiment of Apophis|'
              r'Metal Reflect Slime|Zoma the Spirit|Messenger of Peace|Level Limit - Area B|Gravity Bind|'
@@ -117,20 +117,20 @@ DUELISTS = [
          drop=r'^$', extra=[]),
     dict(key='ASTER-PHOENIX', name='Aster Phoenix', race='Warrior', attribute='DARK', theme='Warrior / Destiny',
          cards=['Destiny HERO - Dogma', 'Destiny HERO - Diamond Dude', 'Clock Tower Prison'], relic='comeback_spirit',
-         unlock=('won_as:154', 'Win a run with Alexis Rhodes'), fusion=True, fill=['Warrior'],
+         unlock=('won_as:253', 'Win a run with Alexis Rhodes'), fusion=True, fill=['Warrior'],
          own=r'^Destiny HERO|^D - |Clock Tower Prison|Eternal Dread|Destiny Signal|Dark City|Destiny Draw|'
              r'Destiny Mirage|Cyclone Blade|Misfortune|Ring of Magnetism|Guard Penalty|Elemental Recharge|'
              r'Elemental HERO (Phoenix Enforcer|Shining Phoenix Enforcer|Avian|Burstinatrix|Sparkman|Clayman)',
          drop=r'^$', extra=['Reinforcement of the Army', 'The Warrior Returning Alive', 'Marauding Captain']),
     dict(key='SARTORIUS', name='Sartorius', race='Fairy', attribute='LIGHT', theme='Fairy / Fortune',
          cards=['Arcana Force XXI - The World', 'Arcana Force EX - The Dark Ruler', 'Cup of Ace'],
-         relic='fortunes_toss', unlock=('won_as:156', 'Win a run with Bastion Misawa'), fusion=False, fill=['Fairy'],
+         relic='fortunes_toss', unlock=('won_as:255', 'Win a run with Bastion Misawa'), fusion=False, fill=['Fairy'],
          own=r'^Arcana Force|Light Barrier|Cup of Ace|Reversal of Fate|Second Coin Toss|Selection of Fate|'
              r'Ace of (Sword|Wand)|Tour of Doom|The (Material|Sky|Spiritual) Lord',
          drop=r'^$', extra=[], coin=True),
     dict(key='JESSE-ANDERSON', name='Jesse Anderson', race='Beast', attribute='LIGHT', theme='Crystal / Rainbow',
          cards=['Rainbow Dragon', 'Crystal Beast Sapphire Pegasus', 'Crystal Beast Ruby Carbuncle'],
-         relic='crystal_shelf', unlock=('won_as:151', 'Win a run with Jaden Yuki'), fusion=False, fill=['Beast'],
+         relic='crystal_shelf', unlock=('won_as:250', 'Win a run with Jaden Yuki'), fusion=False, fill=['Beast'],
          own=r'^Crystal Beast|^Rainbow Dragon|^Crystal (Beacon|Blessing|Abundance|Promise|Tree|Raigeki|Release|'
              r'Counter|Pair)|Rare Value|Ancient City - Rainbow Ruins|Gem Flash Energy|Triggered Summon|'
              r'Field Barrier|Terraforming|Magna-Slash Dragon|Grave Squirmer|Last Resort|^Rainbow (Path|Gravity|Life)',

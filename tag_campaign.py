@@ -16,7 +16,7 @@ from pathlib import Path
 
 import json, random, re, uuid
 
-import campaign as game, storage, content, passives, challenge_levels, shop_rewards, encounters, easy_mode
+import campaign as game, storage, content, passives, challenge_levels, shop_rewards, encounters, easy_mode, mod_modes
 
 import cursed_relics,approved_relics as ar
 
@@ -24,7 +24,7 @@ import cursed_relics,approved_relics as ar
 
 class TagCampaign:
 
- def __init__(self, characters, profiles, level=0, seed=None, lobby=False, variants=(0,0), easy=False):
+ def __init__(self, characters, profiles, level=0, seed=None, lobby=False, variants=(0,0), easy=False, mode=None):
 
   if len(characters)!=2 or len(profiles)!=2:raise ValueError('Two players are required.')
 
@@ -32,15 +32,19 @@ class TagCampaign:
 
   self.finale={'votes':[False,False],'status':'available','winner':None};self.loop_votes=[False,False];self.room_code=None;self.rng=random.Random(seed);self.profiles=deepcopy(profiles);self.players=[];self.revision=0;self.receipts={};self.ready=[False,False];self.phase='lobby' if lobby else 'draft';self.shop_seat=0;self.duel=None;self.paused=False
 
+  # A mod mode (modes.json, mod_modes.py) plays in Tag like in solo runs; "easy" is Easy. A mode's fixed level needs no unlock.
+  import mod_modes
+  modded_easy,mode=mod_modes.check_new(mode);easy=easy or modded_easy
+  if mode and mod_modes.fixed_level(mode,None) is not None:level=mod_modes.fixed_level(mode,None)
   # Easy (easy_mode.py) plays by Level 0 rules, so it needs no unlocked level.
   if easy:level=0
-  if not (level==-1 and profiles[0].get('relicless_unlocked') or 0<=level<=challenge_levels.unlocked(profiles[0],characters[0])):raise ValueError('The host has not unlocked this level.')
+  if not (mode and mod_modes.fixed_level(mode,None) is not None) and not (level==-1 and profiles[0].get('relicless_unlocked') or 0<=level<=challenge_levels.unlocked(profiles[0],characters[0])):raise ValueError('The host has not unlocked this level.')
 
   for seat,character in enumerate(characters):
 
    # Copycat's Randomizer is solo only: randomized cards are made on one device and not shared (random_cards.py).
    variant=0 if content.CHARACTERS[character].get('alternate',{}).get('randomized') else variants[seat]
-   with self.scope(seat):run=game.new_run(character,self.rng,level if seat==0 else 0,variant,easy=bool(easy))
+   with self.scope(seat):run=game.new_run(character,self.rng,level if seat==0 else 0,variant,easy=bool(easy),mode=mode)
 
    run['history_mode']='tag';run['history_partner']=characters[1-seat];run['tag_seat']=seat
 
@@ -58,7 +62,8 @@ class TagCampaign:
 
    self.players.append(run)
 
-  self.shared={'boss_rerolls':0,'shop_rerolls':0,'gold':40,'lp':max(r['lp'] for r in self.players),'artifacts':list(dict.fromkeys(a for r in self.players for a in r['artifacts'])),'shop':[],'round':0,'curses':[],'cursed_offer':None,'cursed_artifacts':[]}
+  # The team starts with the host's coins (40, or what a mod's run_start rules or mode give, like solo runs).
+  self.shared={'boss_rerolls':0,'shop_rerolls':0,'gold':self.players[0].get('gold',40),'lp':max(r['lp'] for r in self.players),'artifacts':list(dict.fromkeys(a for r in self.players for a in r['artifacts'])),'shop':[],'round':0,'curses':[],'cursed_offer':None,'cursed_artifacts':[]}
 
   # The same starting relic is only kept once (same character or loadout twice); the team gets 50 coins for each copy
 
@@ -72,8 +77,13 @@ class TagCampaign:
 
   relic_fusions.fuse(self.shared)
 
+  # Starting choice relics (choice_relics.start_choices) ask the player who brought them. Name Changer and the weighted
+  # relics are team relics: one both players start with is kept once (50 coins above) and only the host chooses for it.
+  import choice_relics
+  for key in ('name_changer',*choice_relics.WEIGHTED):
+   if all(key in r['artifacts'] for r in self.players):choice_relics.drop_pick(self.players[1],key)
 
-  self.sync();self.routes()
+  self.sync();self.routes();self.start_choices()
 
   if not lobby:
 
@@ -99,10 +109,20 @@ class TagCampaign:
   # The shared shop weighs relics and singles by both Decks (user, 2026-11-13): the teammate's live run rides along.
   import relic_affinity
   old_partner=relic_affinity.TAG_PARTNER;players=getattr(self,'players',[]);relic_affinity.TAG_PARTNER=players[1-seat] if len(players)==2 else None
+  # The teammate's profile too, for checks keyed to what their character has beaten (random_cards.allowed; user 2026-12-07).
+  old_partner_profile=relic_affinity.TAG_PARTNER_PROFILE;relic_affinity.TAG_PARTNER_PROFILE=self.profiles[1-seat] if len(players)==2 else None
 
   try:yield
 
-  finally:storage.profile,storage.write,game.RUNTIME=old_profile,old_write,old_runtime;relic_affinity.TAG_PARTNER=old_partner
+  finally:storage.profile,storage.write,game.RUNTIME=old_profile,old_write,old_runtime;relic_affinity.TAG_PARTNER=old_partner;relic_affinity.TAG_PARTNER_PROFILE=old_partner_profile
+
+ # A Relic Picker offer drawn when a player's run was made knew only that player's relics: it is drawn again for the
+ # team, so it never offers the teammate's starting relic. A weighted relic that fused at the start has no face to choose.
+ def start_choices(self):
+  import choice_relics
+  for seat,run in enumerate(self.players):
+   if run.get('weight_picks'):run['weight_picks']=[k for k in run['weight_picks'] if k in run['artifacts']]
+   with self.scope(seat):choice_relics.redraw_offer(run,self.rng)
 
  def leave_shop(self):
 
@@ -118,11 +138,29 @@ class TagCampaign:
  # happen only once both players lock in the same choice. Changing either cart cancels both Buy locks.
  @staticmethod
 
- def new_shopping():return dict(carts=[[],[]],locks=[None,None],cart_rev=0,event=None)
+ def new_shopping():return dict(carts=[[],[]],locks=[None,None],cart_rev=0,event=None,banishes=[])
 
  def shopping_view(self):
 
-  s=self.shopping;return dict(carts=deepcopy(s['carts']),locks=s['locks'][:],cartRev=s['cart_rev'],event=deepcopy(s['event']),choosing=[self.choice_waiting(seat) for seat in (0,1)])
+  s=self.shopping;return dict(carts=deepcopy(s['carts']),locks=s['locks'][:],cartRev=s['cart_rev'],event=deepcopy(s['event']),choosing=[self.choice_waiting(seat) for seat in (0,1)],banishes=deepcopy(self.banish_requests()))
+
+ # Banish requests (Ago on Discord, user 2026-12-10): a banish spends team coins, so like Buy and Reroll it needs both
+ # players. One player's banish only asks; it happens, and is paid at the price of that moment, when the teammate agrees.
+ # Each entry is {index, id, seat}: the relic both screens showed and who asked. Entries whose slot no longer holds that relic
+ # in stock are dropped, so a changed shop never blocks or banishes another item. Saves from before have none.
+ def banish_requests(self):
+
+  shop=self.shared.get('shop') or [];live=[]
+
+  for r in self.shopping.get('banishes') or []:
+
+   i=r.get('index')
+
+   if type(i)==int and 0<=i<len(shop) and shop[i].get('kind')=='artifact' and not shop[i].get('sold') and shop[i].get('id')==r.get('id') and all(x['index']!=i for x in live):live.append(dict(index=i,id=r['id'],seat=r.get('seat')))
+
+  self.shopping['banishes']=live;return live
+
+ def banish_pending(self,index):return any(r['index']==index for r in self.banish_requests())
 
  def choice_waiting(self,seat):
 
@@ -130,7 +168,9 @@ class TagCampaign:
 
   run=self.players[seat]
 
-  return run.get('challenge_level')!=-1 and bool(pending(run) or ('dna_rewrite' in run.get('artifacts',[]) and not run.get('monster_type')))
+  import relics_dec9b,choice_relics
+
+  return run.get('challenge_level')!=-1 and bool(pending(run) or ('dna_rewrite' in run.get('artifacts',[]) and not run.get('monster_type')) or relics_dec9b.pending_choice(run) or choice_relics.pending(run))
 
  # A Dueling Engine's victory deck still to choose holds both players in the shop, like a golden card: leaving without it
  # left the choice pending, and the next duel then refused both players (IceRain on Discord, 2026-11-28).
@@ -163,6 +203,8 @@ class TagCampaign:
    if not 0<=i<len(shop) or shop[i].get('sold'):raise ValueError('That item is no longer for sale.')
 
    if i in other:raise ValueError('Your teammate already picked that item.')
+
+   if self.banish_pending(i):raise ValueError('That relic is waiting for a banish answer.')
 
    if (character.get('copycat') or character.get('engine_deck')) and shop[i]['kind']!='artifact':raise ValueError('Your deck is fixed, so you can only pick relics.')
 
@@ -255,7 +297,8 @@ class TagCampaign:
 
   event=dict(id=uuid.uuid4().hex,kind='reroll',price=price)
 
-  self.shopping.update(carts=[[],[]],locks=[None,None],cart_rev=self.shopping['cart_rev']+1,event=event)
+  # A reroll clears waiting banish requests: their relics left the shelves (a locked one stays, and can be asked again).
+  self.shopping.update(carts=[[],[]],locks=[None,None],cart_rev=self.shopping['cart_rev']+1,event=event,banishes=[])
 
   return deepcopy(event)
 
@@ -311,9 +354,16 @@ class TagCampaign:
 
    run['routes']=[i for i in run['routes'] if i not in excluded]
 
-   choices=[i for i in content.eligible_opponents(run['round']) if i not in excluded and i not in run['routes']]
+   # Fill-ups follow the mods' duel rules too (run.json "duels", a mode's "duels"/"order": mod_hooks.route_override).
+   import mod_hooks
+   choices=[i for i in mod_hooks.route_override(run,content.eligible_opponents(run['round']),boss) if i in content.eligible_opponents(run['round']) and i not in excluded and i not in run['routes']]
+   need=max(0,count-len(run['routes']))
+   if len(choices)<need:
+    rest=[i for i in content.eligible_opponents(run['round']) if i not in excluded and i not in run['routes'] and i not in choices]
+    choices+=self.rng.sample(rest,min(need-len(choices),len(rest)))
 
-   for opponent in self.rng.sample(choices,min(max(0,count-len(run['routes'])),len(choices))):
+   import stall_weights  # stall decks are drawn half as often (user, Dec 15)
+   for opponent in stall_weights.sample(self.rng,choices,min(max(0,count-len(run['routes'])),len(choices)),stall_weights.tier(run)):
 
     run['routes'].append(opponent)
 
@@ -323,11 +373,13 @@ class TagCampaign:
 
     deck=game.opponent_deck(run['round'],random.Random(opponent+run['round']*101),opponent,variant)
 
-    if run.get('challenge_level')!=-1 and not easy_mode.active(run) and ((run['round']+1)%3==0 or run['round']==0 and run.get('challenge_level',0)>=6):
+    # Easy's and a mod mode's curse count (mod_modes.curse_count), as in solo runs.
+    curse_count=mod_modes.curse_count(run,1 if run.get('challenge_level',0)>=6 else min(3,(run['round']+1)//3))
+    if run.get('challenge_level')!=-1 and curse_count>0 and ((run['round']+1)%3==0 or run['round']==0 and run.get('challenge_level',0)>=6):
 
      from feedback_update import draw_curses, ritual_curse_block
 
-     run['route_curses'][str(opponent)]=draw_curses(self.rng,1 if run.get('challenge_level',0)>=6 else min(3,(run['round']+1)//3),excluded=ritual_curse_block(deck,run.get('challenge_level',0))|set(avoid_curses[seat]))
+     run['route_curses'][str(opponent)]=draw_curses(self.rng,curse_count,excluded=ritual_curse_block(deck,run.get('challenge_level',0))|set(avoid_curses[seat]))
 
    if len(run['routes'])!=count:raise ValueError('Not enough undefeated opponents remain.')
 
@@ -418,6 +470,9 @@ class TagCampaign:
  def view(self,seat):
 
   run=deepcopy(self.players[seat])
+
+  # Mods' deck rules (mod_deck_rules.py) for the Tag deck editor.
+  __import__('mod_deck_rules').attach(run)
 
   # The run strip's boss preview lists both seats' planned bosses (Teq, Discord 2026-11-29; run-progress.js nextBosses).
   partner_boss=self.players[1-seat].get('next_boss')
@@ -627,7 +682,8 @@ class TagCampaign:
 
   if offer and any(k in ar.REMOVED for k in offer['options']):
 
-   cursed_relics.create_offer(self.players[0],self.rng);self.shared['cursed_offer']=deepcopy(self.players[0].get('cursed_offer'));self.sync()
+   with self.scope(0):cursed_relics.create_offer(self.players[0],self.rng)
+   self.shared['cursed_offer']=deepcopy(self.players[0].get('cursed_offer'));self.sync()
 
   # Saves from before the shared opponent screen hold a different list per player: draw one shared list again.
   if self.phase=='draft' and self.players[0].get('routes')!=self.players[1].get('routes'):self.ready=[False,False];self.routes()
@@ -656,7 +712,7 @@ class TagCampaign:
 
   # Each player's own victory rewards and opponent reveals don't depend on the teammate's; both screens are open at once.
   # The shop and the boss screen are shared too: carts, shop locks, boss rerolls and relic sales check their own state.
-  independent=request.get('action') in ('mark','marks','deck-slots','relic-lock','relic-banish','deck','auto','choose','ready','unready','golden-card','choose-monster-type','finale-vote','finale-skip','loop-vote','finale-mode','trade-vote','trade-send','trade-request','trade-cancel','trade-ack','reward-reroll','reward-accept','reveal-opponent','peek-deck','shop-cart','shop-lock','boss-reroll','sell-relic')
+  independent=request.get('action') in ('mark','marks','deck-slots','relic-lock','relic-banish','relic-banish-cancel','deck','auto','choose','ready','unready','golden-card','relic-card','relic-pick','relic-pick-reroll','card-pick','name-change','weight-pick','choose-monster-type','finale-vote','finale-skip','loop-vote','finale-mode','trade-vote','trade-send','trade-request','trade-cancel','trade-ack','reward-reroll','reward-accept','reveal-opponent','peek-deck','shop-cart','shop-lock','boss-reroll','sell-relic')
 
   if type(revision)!=int or revision>self.revision or (revision!=self.revision and not independent):raise ValueError('State changed. Refresh before trying again.')
 
@@ -773,6 +829,7 @@ class TagCampaign:
   if action=='loop-vote':
    # Only after the final 1v1 has been played (user, 2026-11-13): skipping it ends the run. Both players agree to loop.
    if self.phase!='complete' or self.finale['status']!='finished':raise ValueError('Play the final 1v1 to unlock the next loop.')
+   if not mod_modes.endless_allowed(self.players[0]):raise ValueError('This mode has no Endless Mode.')  # modes.json "endless": false
    self.loop_votes[seat]=bool(value) if value is not None else not self.loop_votes[seat]
    if all(self.loop_votes):self.next_loop()
    return
@@ -912,12 +969,35 @@ class TagCampaign:
   # the banish list, so neither player sees that relic again. Price (2026-11-25): 20, +10 per banish by either player this
   # run, at most 60 (one shared count, like the shared shop and coins). The slot is not rerolled; it becomes sold out, so it
   # leaves both carts and a waiting "buy" choice is cleared, like any cart change.
-  if action=='relic-banish':
+  # Since 2026-12-10 (user, Ago on Discord: "players can banish relics alone in tag games") a banish is a request: the first
+  # relic-banish on a relic asks the teammate, and the teammate's relic-banish on it (their Banish button, or their own
+  # cross) agrees and runs it. relic-banish-cancel withdraws one's own request or declines the teammate's. While a request
+  # waits, the relic leaves both carts and cannot be picked; a reroll or leaving the shop clears requests.
+  if action in ('relic-banish','relic-banish-cancel'):
    # value = {index, id}: the relic the player saw, so a stale screen never banishes a different relic. The shop checks its
-   # own state, so this is an independent command like relic-lock.
+   # own state, so these are independent commands like relic-lock.
    self.require_shop(run)
-   host=self.players[0];index=int(value['index']) if isinstance(value,dict) else -1
+   host=self.players[0];index=value.get('index') if isinstance(value,dict) else None
+   index=index if type(index)==int else -1
    if not 0<=index<len(self.shared['shop']) or self.shared['shop'][index].get('id')!=value.get('id'):raise ValueError('The shop changed. Choose the relic again.')
+   slot=self.shared['shop'][index]
+   if slot.get('kind')!='artifact' or slot.get('sold'):raise ValueError('Only relics in stock can be banished.')
+   requests=self.banish_requests();request=next((r for r in requests if r['index']==index),None)
+   if action=='relic-banish-cancel':
+    if request is None:raise ValueError('That banish request has already ended.')
+    requests.remove(request);return {'withdrawn' if request['seat']==seat else 'declined':slot['id']}
+   if request is None:
+    # Checked again when the teammate agrees; asking already needs the price, with the shop's own message (coins or LP).
+    import payment
+    price=game.banish_price(host)
+    if not payment.can_pay(host,price):payment.pay(deepcopy(host),price,'a banish')
+    requests.append(dict(index=index,id=slot['id'],seat=seat))
+    self.shopping['carts']=[[i for i in cart if i!=index] for cart in self.shopping['carts']]
+    self.shopping['locks']=[None if lock=='buy' else lock for lock in self.shopping['locks']];self.shopping['cart_rev']+=1
+    return {'requested':slot['id']}
+   if request['seat']==seat:raise ValueError('You already asked to banish this relic. Your teammate decides.')
+   # The teammate agrees: the banish runs now, at the team's price of this moment (20, +10 per banish, at most 60).
+   requests.remove(request)
    with self.scope(0):result=game.banish_relic(host,index,self.rng)
    for key in ('gold','shop','relic_locks','relic_banishes'):self.shared[key]=deepcopy(host.get(key))
    self.shopping['carts']=[[i for i in cart if i!=index] for cart in self.shopping['carts']]
@@ -943,6 +1023,57 @@ class TagCampaign:
    choose(run,value);run.pop('golden_shop_waiting',None);self.try_leave()
 
    return
+
+  # Lucky Loot's pick (relics_dec9b, 2026-12-09); Set It Up is never offered in Tag.
+  if action=='relic-card':
+
+   import relics_dec9b
+
+   # Copycat Mirror's relic for the next Duel (relics_dec10_b, user Dec 11) comes the same way.
+   if (value or {}).get('kind')=='copycat_mirror':__import__('relics_dec10_b').choose(run,value)
+   else:relics_dec9b.choose(run,value)
+   run.pop('golden_shop_waiting',None);self.try_leave()
+
+   return
+
+  # Relic Picker, Card Picker, Name Changer and weighted relic picks (choice_relics.py). Tag had no command for them, so a
+  # starting Relic Picker's pick could not be answered and the first shop softlocked (KooriJoufu on Discord, Dec 14). The
+  # player whose run holds the pick answers it. The picked relic is the team's, like a bought one, and its cards join the
+  # picker's pool; a picked card joins the picker's pool; the archetype and the favoured face count for both players.
+  if action in ('relic-pick','relic-pick-reroll','card-pick','name-change','weight-pick'):
+
+   import choice_relics
+
+   other=self.players[1-seat]
+
+   with self.scope(seat):
+
+    if action=='relic-pick':
+
+     key=choice_relics.choose_relic(run,str(value),self.rng)
+
+     for field in ('gold','lp','artifacts','shop','fusion_events','greed_relic_taken','relic_locks'):self.shared[field]=deepcopy(run.get(field))
+
+    elif action=='relic-pick-reroll':choice_relics.reroll_relic(run,self.rng)
+
+    elif action=='card-pick':choice_relics.pick_card(run,value)
+
+    elif action=='name-change':choice_relics.change_name(run,value);other['name_changes']=list(run['name_changes'])
+
+    else:
+
+     field=choice_relics.WEIGHTED[run['weight_picks'][0]][0] if run.get('weight_picks') else None
+
+     choice_relics.choose_weight(run,value);other[field]=run[field]
+
+   self.sync()
+
+   # The teammate's own Relic Picker offer never keeps a relic the team now has.
+   if action=='relic-pick':
+
+    with self.scope(1-seat):choice_relics.relic_gained(other,key,self.rng)
+
+   self.try_leave();return
 
   # The deck editor opens from the shop as well (user, 2026-11-08). The duel uses the deck locked in at opponent select.
   if action=='deck' and self.phase=='shop':
@@ -1056,7 +1187,9 @@ class TagCampaign:
 
   self.shared['opponent_relic']=combined.get('opponent_relic');self.shared['mirrored_relics']=combined.get('mirrored_relics',[]);self.sync()
 
-  self.duel={'teams':[[c['teams'][t] for c in configurations] for t in (0,1)],'lp':min(c['lp'] for c in configurations),'enemyLP':max(c['enemyLP'] for c in configurations),'draw':max(c['draw'] for c in configurations),'enemyDraw':max(c['enemyDraw'] for c in configurations),'seed':self.rng.randrange(1,2**31),'passives':passives.script(combined),'names':[[content.CHARACTERS[r[key]]['name'] for r in self.players] for key in ('character','opponent')],'responses':[]}
+  from challenge_levels import curse_opening_hand
+  draw=curse_opening_hand(combined,max(c['draw'] for c in configurations))
+  self.duel={'teams':[[c['teams'][t] for c in configurations] for t in (0,1)],'lp':min(c['lp'] for c in configurations),'enemyLP':max(c['enemyLP'] for c in configurations),'draw':draw,'enemyDraw':max(c['enemyDraw'] for c in configurations),'seed':self.rng.randrange(1,2**31),'passives':passives.script(combined),'names':[[content.CHARACTERS[r[key]]['name'] for r in self.players] for key in ('character','opponent')],'responses':[]}
 
   self.phase='duel'
 
@@ -1132,13 +1265,14 @@ class TagCampaign:
 
    artifacts=self.finale.get('picks',[self.shared['artifacts'][:],self.shared['artifacts'][:]])[seat][:]
 
-   others=[a for a in artifacts if a not in ('magic_mirror','blank_relic')]
+   # Copycat Mirror (relics_dec10_b) copies a random relic here too: the finale has no shop to ask in.
+   others=[a for a in artifacts if a not in ('magic_mirror','blank_relic','copycat_mirror')]
 
-   mirror=self.rng.choice(others) if 'magic_mirror' in artifacts and others else None
+   mirror=self.rng.choice(others) if ('magic_mirror' in artifacts or 'copycat_mirror' in artifacts) and others else None
 
    info=[content.ART_INFO[a] for a in artifacts if a!='magic_mirror']+([content.ART_INFO[mirror]] if mirror else [])
 
-   opening=1 if any(a['effect']=='rulebook' for a in info) else 5+sum(a['amount'] for a in info if a['effect']=='opening')
+   opening=1 if any(a['effect']=='rulebook' for a in info) else 5+sum(a['amount'] for a in info if a['effect']=='opening')+2*info.count(content.ART_INFO.get('destiny_draw'))
 
    draws.append(ar.opening({'artifacts':artifacts,'mirror_copy':mirror},opening));seen.append((artifacts,mirror,any(a['effect']=='rulebook' for a in info)))
 

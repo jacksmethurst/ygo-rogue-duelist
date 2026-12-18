@@ -8,7 +8,7 @@ import campaign as g,storage
 from content import ARTIFACTS,ART_INFO,PLAYABLE_IDS
 
 assert ARTIFACTS['bounty_list'][0]=='Bounty List'
-assert ARTIFACTS['bounty_list'][1]==100
+assert ARTIFACTS['bounty_list'][1]==50  # Work Dec 8: price 100 -> 50
 assert ART_INFO['bounty_list']['amount']==0
 assert ART_INFO['bounty_list']['art']=='WANTED: Seeker of Sinful Spoils'
 custom_art=json.loads((ROOT/'data/relic-custom-art.json').read_text(encoding='utf8'))
@@ -57,4 +57,20 @@ with tempfile.TemporaryDirectory(prefix='bounty-',dir=ROOT/'temp') as tmp:
  assert 50<=run3['bounty_objective']['reward']<=120
  run3['artifacts']=[];g.ensure_bounty(run3);assert 'bounty_objective' not in run3
 
+# Discord Dec 11 (Tali; user: "Bounty only if possible"): Fusion and Ritual bounties only when the run's cards or a relic
+# can make that summon.
+import campaign_expansion as ce
+named=lambda s:next(c['id'] for c in g.CARDS if c['name']==s)
+base=g.new_run(0,random.Random(31))
+can=lambda pool,key,relics=():ce.bounty_possible(dict(base,pool=[named(x) for x in pool],artifacts=list(relics)),key,g.BY_ID)
+assert can(['Polymerization','Thousand Dragon'],'fusion_summon') and not can(['Thousand Dragon'],'fusion_summon')
+assert not can(['Polymerization'],'fusion_summon') and can(['Thousand Dragon'],'fusion_summon',['fusion_time'])
+assert can(['Black Luster Ritual','Black Luster Soldier'],'ritual_summon') and not can(['Black Luster Soldier'],'ritual_summon')
+assert not can(['Zera Ritual','Black Luster Soldier'],'ritual_summon')   # its Ritual Spell names another monster
+assert can(['Zera Ritual','Black Luster Soldier'],'ritual_summon',['ritual_archive']) and can(['Black Luster Soldier'],'ritual_summon',['silent_rite'])
+assert can([],'five_monsters') and can([],'eleven_activations') and can([],'over_3000_atk')
+for seed in range(40):
+ run4=dict(base,pool=[named('Dark Magician'),named('Kuriboh')],artifacts=['bounty_list'],stage='shop');run4.pop('bounty_objective',None)
+ g.ensure_bounty(run4,random.Random(seed),force=True)
+ assert run4['bounty_objective']['id'] not in ('fusion_summon','ritual_summon'),run4['bounty_objective']
 print('PASS: bounty objectives, stable per-duel random payouts, rerolls, relic metadata and ownership gate')

@@ -43,7 +43,9 @@ FAMILY_BASE,FAMILY_PER_CARD,FAMILY_CAP=.25,1.0,10.0
 FUSED_STOCK={'harpie_nest':'harpie_feather','zaloog_hideout':'scorpion_emblem','amazoness_village':'amazoness_standard',
  'necrovalley_throne':'necrovalley_tablet','fusion_gate':'fusion_chamber','grand_laboratory':'fusion_chamber','union_buster':'union_dock',
  'guardians_armory':'guardian_arsenal','terrorking_magnus':'archfiend_contract','toon_kingdom':'toon_world','final_message':'destiny_hourglass',
- 'ocean_dominion':'ocean_relic'}  # Ocean Dominion (user, 2026-11-29): Umi cards weigh more, not said in its text
+ 'ocean_dominion':'ocean_relic',
+ 'oblivion_fusion_destruction':'fusion_chamber','thousand_hand_rite':'ritual_dagger',
+ 'grandmasters_scroll':'ninja_scroll'}  # Dec 9/11 fused relics follow the Nov 22 rule; Ocean Dominion (user, 2026-11-29): Umi cards weigh more, not said in its text
 FUSED_STOCK_BOOST,FUSED_STOCK_CAP=4.0,30.0
 def is_archfiend(c):return 'archfiend' in c['name'].lower() or _setcode(c,0x45)
 def fused_stock_test(run):
@@ -52,7 +54,9 @@ def fused_stock_test(run):
  pieces=[FUSED_STOCK[k] for k in FUSED_STOCK if k in owned]
  if not pieces:return None
  import campaign as g
- pool=[(g.BY_ID[cid]) for cid in set(run.get('pool',[])) if cid in g.BY_ID] if 'fusion_chamber' in pieces else []
+ import relic_affinity
+ # Tag: a material in either player's card pool counts (user, 2026-12-07).
+ pool=[(g.BY_ID[cid]) for cid in set().union(*(r.get('pool',[]) for r in relic_affinity.team(run))) if cid in g.BY_ID] if 'fusion_chamber' in pieces else []
  def test(c):
   for piece in pieces:
    if piece=='archfiend_contract':
@@ -91,6 +95,20 @@ def weight(key,run):
 RARITY={'traps_no_more':.25,'spells_no_more':.25,'cursed_reversed_remedy':.5,'cursed_berserkers_pact':.5,
         'almighty':.1,'the_creator':.1,'dimensional_rift':.1,'dark_lotus':.1}
 BOOST_CAP=10.0
+# The last missing piece of a recipe that needs it (user, 2026-12-10: "make sure that barbarian's rage gains a lot of weight
+# if you own the other 2 relics in the fusion"): Barbarian's Rage, the shadow relic Gaia's Bulwark needed since Dec 10, weighs
+# x LAST_PIECE_BOOST more (on top of FUSION_PIECE_BOOST) once Earth Orb and Bedrock are both owned: offered in about 2 of 3
+# shadow relic offers instead of 1 in 8.
+# Every recipe's last missing shadow relic gets the same lift (FartGoing, itch Dec 14: Duke Devlin's Divine Gambler never got
+# its 4th piece, Jester's Coin, in 10+ runs). Shadow relics come only from boss offers, 3 out of 56, so without it the last piece
+# showed up about once in 10 offers. Normal relics are not lifted: the shop restocks them every visit.
+LAST_PIECE_BOOST=10.0
+def last_piece(key,run):
+ """Whether shadow relic `key` is the only piece still missing from a fused relic's recipe the run has not made."""
+ owned=run.get('artifacts') or []
+ if not key.startswith('cursed_') or key in owned:return False
+ import relic_fusions
+ return any(key in pieces and not relic_fusions.have(owned,fused) and all(p in owned for p in pieces if p!=key) for fused,pieces in relic_fusions.RECIPES.items())
 # Relics that name specific cards and do nothing without them (user, 2026-11-18): x NOT_OWNED in every offer while the
 # run's card pool lacks them. (names, how many different ones are needed). Archetype relics and relics that hand you the
 # card themselves (Final Hour, Level Up!, Metal Coating, Gadget Stronghold) are not listed.
@@ -108,15 +126,22 @@ SPECIFIC_CARDS={
  'sealed_fate':(('Destiny Board',),1),
  # Herald of Heaven only works while The Sanctuary in the Sky is face-up (relic weight review, user 2026-11-29).
  'herald_of_heaven':(('The Sanctuary in the Sky',),1),
+ # Sanctuary Hymn likewise only works while The Sanctuary in the Sky is face-up (relic category audit, user 2026-12-07).
+ 'sanctuary_hymn':(('The Sanctuary in the Sky',),1),
 }
 NOT_OWNED=.3
+ARCHETYPE_NAMED=frozenset({'bond_of_egypt'})
 def owns_named_cards(key,run):
  """False when a SPECIFIC_CARDS relic's cards are missing from the run's card pool."""
  need=SPECIFIC_CARDS.get(key)
  if not need:return True
+ # Bond of Egypt's list is the "Sphinx" archetype: Name Changer's "Sphinx" covers it. Single-card lists are never covered.
+ if key in ARCHETYPE_NAMED and name_changed(key,run):return True
  import campaign as g
  names,count=need
  owned={g.BY_ID[cid]['name'] for cid in set(run.get('pool',[])) if cid in g.BY_ID}
+ # Mods may list cards by id (mod_weights.py named_cards).
+ names={g.BY_ID[int(n)]['name'] if (isinstance(n,int) or str(n).isdigit()) and int(n) in g.BY_ID else n for n in names}
  return len(owned.intersection(names))>=count
 DEAD_RELIC=.4
 # LP-recovery relics (Thronior, Discord 2026-11-20; curve and list picked 2026-11-21): in every relic offer they weigh
@@ -164,6 +189,8 @@ def loadout_relics(run):
   from pathlib import Path
   try:_loadout_relics={k:set(v) for k,v in json.loads((Path(__file__).parent/'data/loadout-relics.json').read_text(encoding='utf8')).items() if not k.startswith('_')}
   except (OSError,ValueError):_loadout_relics={}
+  import mod_weights
+  _loadout_relics=mod_weights.loadout_relics(_loadout_relics)
  try:key=f"{int(run.get('character'))}:{int(run.get('variant') or 0)}"
  except (TypeError,ValueError):return set()
  return _loadout_relics.get(key,set())
@@ -175,35 +202,77 @@ LOADOUT_MIN=2.0
 SHOP_RELICS=frozenset({'bargain','map','receipt','stamp','faulty_printer','carbon_copy','dice_jar','morphing_jar_2',
  'duelist_catalogue','booster_shelf','prospector_lens','relic_picker','card_picker'})
 SHOP_RELIC_WEIGHT=2.0
+# 50K survey, Dec 10 (user: "boost economy relics' weight in the first 3 shops by 3x"): relics whose main job is coins
+# (victory coins, coin bounties, discounts, refunds) weigh x3 in the shop stock of the first ECONOMY_SHOPS shops of a run
+# (round 1-3 of the first loop; rerolls in those shops too). A relic can sit here and in its Deck/category groups as well.
+ECONOMY_RELICS=frozenset({'urn','interest','bounty_list','golden_sleeve','underdog_clause','glass_shard','overkill_bounty',
+ 'phoenix_debt','razor','tribute_dividend','no_pain_no_gain','machine_foundry','bargain','receipt'})
+ECONOMY_BOOST,ECONOMY_SHOPS=3.0,3
+def economy_factor(key,run,shop):
+ """ECONOMY_BOOST for an economy relic in one of the run's first ECONOMY_SHOPS shops, else 1."""
+ if not shop or key not in ECONOMY_RELICS or int(run.get('loop',0) or 0)>0:return 1.0
+ return ECONOMY_BOOST if 1<=int(run.get('round',0) or 0)<=ECONOMY_SHOPS else 1.0
+# 50K survey, Dec 10 (user: "increase the weight of fusion relic materials but not for archetype relics that already have
+# similar weight modifiers"): while the run owns a piece of a fused relic's recipe (shadow relic pieces too) that it has not
+# fused yet, the recipe's missing pieces weigh x FUSION_PIECE_BOOST in every relic offer. Pieces the Deck already weighs
+# (family/archetype relics, relics with a Deck-theme rule), pieces this offer already lifts (the picked shop category, hidden
+# loadout relics) and the shop relics' fixed x2 are left alone. SECRET like the recipes: never named in player text.
+FUSION_PIECE_BOOST=2.0
+def wanted_pieces(run):
+ """Relic keys missing from recipes (relic_fusions.RECIPES) the run owns at least one piece of and has not fused."""
+ import relic_fusions
+ owned=run.get('artifacts') or [];out=set()
+ for fused,pieces in relic_fusions.RECIPES.items():
+  if any(p in owned for p in pieces) and not relic_fusions.have(owned,fused):out.update(p for p in pieces if p not in owned)
+ return out
 
+# Shop category tiers (user, 2026-12-07): `favored` is the picked category's {relic: tier} (shop_rewards.category_tiers), or a
+# plain set of relics that are all strong (older callers). `favor` is the strong boost (CATEGORY_RELIC_BOOST); medium and light
+# relics take their share of its gain (shop_rewards.CATEGORY_TIERS_SHARE: x3 and x2 at x5).
+def favor_tiers(favored):
+ """{relic: tier} for a {relic: tier} map or a plain set of strong relics."""
+ if isinstance(favored,dict):return favored
+ return {k:'strong' for k in favored or ()}
+def tier_boost(tier,favor):
+ import shop_rewards
+ return 1+(favor-1)*shop_rewards.CATEGORY_TIERS_SHARE.get(tier,1.0)
 def offer_weights(options,run,favored=(),favor=1,prices=None,shop=False):
  """{key:(base,boost,giver)}; in Tag each player's Deck (and hidden loadout list) adds half of its boost change."""
  import relic_affinity
  mine=_offer_weights_one(options,run,favored,favor,prices,shop);other=relic_affinity.tag_partner(run)
- if other is None:return mine
+ import mod_hooks
+ # Weight categories and rules from mods (mod_hooks.py weights.json) apply last.
+ if other is None:return mod_hooks.relic_weights(mine,run)
  theirs=_offer_weights_one(options,other,favored,favor,None,False)
  # Family relics: each Deck adds half of its family weight (the rest of the base, rarity and shop modifiers, is the host's).
  family=[k for k in mine if k in FAMILY]
  if family:
   m,t=relic_affinity.details(family,run),relic_affinity.details(family,other)
   share={k:(.5*family_weight(m[k][1])+.5*family_weight(t[k][1]))/family_weight(m[k][1]) for k in family}
- return {k:(mine[k][0]*(share[k] if k in FAMILY else 1),1+.5*(mine[k][1]-1)+.5*(theirs[k][1]-1),mine[k][2] or theirs[k][2]) for k in mine}
+ # The card pool's factors (named cards missing, Broken Limiter's copies) likewise take half from each player (DwayneHardt on
+ # itch, user 2026-12-07: they were the host's alone).
+ pool={k:(.5*pool_factor(k,run)+.5*pool_factor(k,other))/pool_factor(k,run) for k in mine if k not in SHOP_RELICS}
+ return mod_hooks.relic_weights({k:(mine[k][0]*(share[k] if k in FAMILY else 1)*pool.get(k,1),1+.5*(mine[k][1]-1)+.5*(theirs[k][1]-1),mine[k][2] or theirs[k][2]) for k in mine},run)
+def pool_factor(key,run):
+ """The weight factors that follow one player's card pool: NOT_OWNED for missing named cards, and copies_factor."""
+ return (1.0 if owns_named_cards(key,run) else NOT_OWNED)*copies_factor(key,run)
 
 def _offer_weights_one(options,run,favored=(),favor=1,prices=None,shop=False):
  """{key:(base,boost,giver)}: base is rarity, hold-backs and shop modifiers; boost is the capped weight-giver multiplier."""
  import relic_affinity,shop_rewards
  options=list(options);detail=relic_affinity.details(options,run)
  mapped=set().union(*shop_rewards.CATEGORY_RELICS.values())
- boost,givers={},set();loadout=loadout_relics(run)
+ boost,givers={},set();loadout=loadout_relics(run);tiers=favor_tiers(favored)
  for key in options:
   rule,matches=detail[key]
   # The Deck's themes act through theme chances (relic_affinity.theme_chances, themed_picks), not by multiplying weights,
   # so the per-roll chances the user set are not exceeded (user, 2026-11-14).
   if key in SHOP_RELICS:boost[key]=1.0;continue
+  cat=tier_boost(tiers[key],favor) if key in tiers else 1
   if key in loadout:
-   value=LOADOUT_MIN*(favor if key in favored else 1);givers.add(key)
+   value=LOADOUT_MIN*cat;givers.add(key)
    boost[key]=min(BOOST_CAP,value);continue
-  value=favor if key in favored else 1
+  value=cat
   # Family relics weigh their Deck cards in weight(), so they skip the missing-cards factor.
   if rule and not matches and key not in FAMILY:value*=DEAD_RELIC
   if rule or key in mapped:givers.add(key)
@@ -211,35 +280,47 @@ def _offer_weights_one(options,run,favored=(),favor=1,prices=None,shop=False):
  skips=(run.get('relic_skips') or {}) if shop else {}
  early=shop and prices is not None and int(run.get('round',0) or 0)<EARLY_SHOPS
  gold=int(run.get('gold',0) or 0);out={}
+ wanted=wanted_pieces(run)
  for key in options:
-  if key in SHOP_RELICS:out[key]=(SHOP_RELIC_WEIGHT,1.0,False);continue
+  # 50K survey, Dec 10: economy relics x3 in the first 3 shops (Merchant Sigil and Golden Receipt are shop relics).
+  if key in SHOP_RELICS:out[key]=(SHOP_RELIC_WEIGHT*economy_factor(key,run,shop),1.0,False);continue
   base=(family_weight(detail[key][1]) if key in FAMILY else 1.0)*RARITY.get(key,1.0)
-  if not owns_named_cards(key,run):base*=NOT_OWNED
+  base*=pool_factor(key,run)
   base*=low_lp_factor(key,run)
-  base*=copies_factor(key,run)
   if skips.get(key,0)>0:base*=SKIPPED
   if early and prices.get(key,0)>gold+EARLY_SLACK:base*=PRICEY
+  if last_piece(key,run):base*=LAST_PIECE_BOOST
+  # 50K survey, Dec 10: economy relics x3 early; a missing fusion piece x2 unless the Deck/category weighting already lifts it.
+  base*=economy_factor(key,run,shop)
+  if key in wanted and key not in FAMILY and not detail[key][0] and not (key in givers and boost[key]>1):base*=FUSION_PIECE_BOOST
   # Without deck multipliers there is nothing for plain relics to keep up with: they count 1 (theme chances, 2026-11-14).
   out[key]=(base,boost[key] if key in givers else 1.0,key in givers)
  return out
 
+def team_theme_chances(run):
+ """relic_affinity.theme_chances for the run; in Tag each Deck adds half of its chance."""
+ import relic_affinity as ra
+ chances=ra.theme_chances(run);other=ra.tag_partner(run)
+ if other is None:return chances
+ theirs=ra.theme_chances(other)
+ return {gid:(.5*chances.get(gid,(0,))[0]+.5*theirs.get(gid,(0,))[0],(chances.get(gid) or theirs[gid])[1],max(chances.get(gid,(0,0,0))[2],theirs.get(gid,(0,0,0))[2]),(chances.get(gid) or theirs[gid])[3]) for gid in set(chances)|set(theirs)}
 def themed_picks(remaining,count,run,rng,w,favored=()):
  """Theme chances (relic_affinity.theme_chances): each group the Deck fits rolls its chance that one of its relics is
  offered; the chance a stock already gives a group without help is taken off, so the total stays on target. A group sharing
- a relic with the shop category picked after the Duel goes up to THEME_CATEGORY. Picks are removed from `remaining`."""
+ a strong relic with the shop category picked after the Duel goes up to THEME_CATEGORY, one sharing a medium relic to
+ THEME_CATEGORY_MEDIUM; light relics lift nothing (user, 2026-12-07). Picks are removed from `remaining`."""
  import relic_affinity as ra
- chances=ra.theme_chances(run);other=ra.tag_partner(run)
- if other is not None:
-  theirs=ra.theme_chances(other)
-  # Tag: each Deck adds half of its chance.
-  chances={gid:(.5*chances.get(gid,(0,))[0]+.5*theirs.get(gid,(0,))[0],(chances.get(gid) or theirs[gid])[1],max(chances.get(gid,(0,0,0))[2],theirs.get(gid,(0,0,0))[2]),(chances.get(gid) or theirs[gid])[3]) for gid in set(chances)|set(theirs)}
+ chances=team_theme_chances(run)
+ tiers=favor_tiers(favored);lifts={'strong':ra.THEME_CATEGORY,'medium':ra.THEME_CATEGORY_MEDIUM}
  picks=[];total=len(remaining);n=min(count,total)
  # Most specific themes roll first (archetypes, then gambling/burn-style themes, then Levels, then Attributes and Types).
  for gid,(p,members,x,rank) in sorted(chances.items(),key=lambda item:(item[1][3],-item[1][0],str(item[0]))):
   if len(picks)>=n:break
   candidates=[k for k in members if k in remaining]
   if not candidates:continue
-  if favored and favored.intersection(members):p=max(p,ra.THEME_CATEGORY*min(1.0,x))
+  if tiers:
+   lift=max((lifts.get(tiers[k],0.0) for k in members if k in tiers),default=0.0)
+   if lift:p=max(p,lift*min(1.0,x))
   # How often the stock offers the theme unaided, from the real weights (rarity, hold-backs, the category).
   share=sum(w[k][0]*w[k][1] for k in candidates)/max(1e-9,sum(w[k][0]*w[k][1] for k in remaining))
   # Counted at 60%: other themes' picks and the random slots make the stock offer it a little less often than this.
@@ -272,7 +353,7 @@ RANDOM_SLOT_BOOSTED=0.8
 # 2026-11-27: since v0.2.47 the guaranteed relic pushed the random slot out and every offer was weighted).
 def shop_sample(options,count,run,rng,favored=(),favor=1,prices=None,weighted_taken=0):
  remaining=list(options);result=[];w=offer_weights(remaining,run,favored,favor,prices,shop=True)
- picks=themed_picks(remaining,count,run,rng,w,frozenset(favored))
+ picks=themed_picks(remaining,count,run,rng,w,favored)
  def random_slot(k):
   base,boost,giver=w[k]
   return base*(1.0 if not giver else RANDOM_SLOT_BOOSTED if boost>1 else min(1.0,boost))
@@ -333,10 +414,33 @@ CARD_THEMES.update({key:_sphinx for key in ('pyramid_of_lightning','bond_of_egyp
 # Harpie's Call (user, 2026-12-01): "Harpie Lady" and the cards always treated as it (alias: Harpie Lady 1/2/3, Cyber Harpie
 # Lady). Its card list sits inside Harpie Feather's, so it joins the Harpie theme (relic_affinity.theme_groups).
 CARD_THEMES['harpies_call']=lambda c:76812113 in (c['id'],c.get('data',{}).get('alias'))
+# Ninja, Knights and Agents relics of the second 2026-12-09 batch (relics_dec9b.THEMES).
+from relics_dec9b import THEMES as _DEC9B_THEMES
+CARD_THEMES.update(_DEC9B_THEMES)
+# Name Changer (Voidmaster94 on itch, user 2026-12-07): relics whose text asks for an archetype ('"Sphinx" monster',
+# "LV monster") and whose duel script checks that set code take every monster once Name Changer adds it, so they are offered
+# and weighted as if the Deck were all members. Relics that need one specific card (Blue-Eyes Radiance's "Blue-Eyes White
+# Dragon", Black Chaos Rite, Harpie's Call's "Harpie Lady") check exact card codes and are left out on purpose.
+NAME_CHANGER_MEMBERS={'magicians_bond':(0x10a2,),'master_and_apprentice':(0x10a2,),'twin_eyes':(0xdd,0x3b),'dragon_blood_fusion':(0xdd,0x3b),
+ 'bond_of_egypt':(0x5c,),'shadow_of_anubis':(0x5c,),'level_one':(0x41,),'demonic_pact':(0x45,),'field_of_attraction':(0x2066,)}
+def _in_set(check,code):return (code&0xfff)==(check&0xfff) and (code&check)==check
+def name_changed(key,run):
+ """True when one of the run's Name Changer picks makes every monster count for this archetype relic."""
+ from content import ART_INFO
+ info=ART_INFO.get(key,{});effect=info.get('effect')
+ if effect=='archetype_atk':codes=(int(info.get('filter') or '0',16),)
+ elif effect=='variant_swordsman_oath':codes=(0x41,)
+ else:codes=NAME_CHANGER_MEMBERS.get(key,())
+ picks=[int(x) for x in run.get('name_changes') or []]
+ return any(_in_set(code,pick) for code in codes for pick in picks)
 def member_test(key,run):
  """The card test for an archetype relic, True if Name Changer already covers it, None for every other relic."""
  from content import ART_INFO
  info=ART_INFO.get(key,{});effect=info.get('effect')
+ if name_changed(key,run):return True
+ import relic_affinity
+ modded=relic_affinity.mod_theme_test(key)
+ if modded is not False:return modded
  if key in NEW_IDS:test=lambda c:matches(key,c)
  elif effect=='like_toon':test=lambda c:'toon' in c['name'].lower() or c['name']=='Comic Hand'
  elif effect=='like_exodia':test=lambda c:c['name'] in EXODIA
@@ -344,21 +448,33 @@ def member_test(key,run):
  elif effect in ('starting_low_level','starting_level_up'):test=lambda c:matches('evolution_tablet',c)
  elif effect=='terrorking_atk':test=lambda c:c['id']==int(info.get('filter') or 0)
  # Field of Attraction (Paradox Brothers' Magnet Warriors): Alpha, Beta, Gamma and Valkyrion share set code 0x66.
- elif effect=='variant_field_of_attraction':test=lambda c:bool(c['data']['type']&1) and _setcode(c,0x66)
+ # Since 2026-12-07 by the full set codes: "Magnet Warrior" 0x3066 and "Magna Warrior" 0x1066. The 0x66 low bits also caught
+ # Panther Warrior and Ryu Senshi (0x2066), which the relic itself ignores (variant_relics.py).
+ elif effect=='variant_field_of_attraction':test=lambda c:bool(c['data']['type']&1) and any(_in_set(code,int(x)) for code in (0x3066,0x1066) for x in c.get('data',{}).get('setcodes',[]))
  # Metal Coating (Bandit Keith's Metalmorph loadout): Metalmorph, the monsters it turns into, and what they Tribute.
  elif effect=='variant_metal_coating':test=lambda c:c['name'] in METALMORPH_CARDS
  elif key in CARD_THEMES:test=CARD_THEMES[key]
  elif effect in ('archetype_atk','variant_swordsman_oath'):
   code=0x41 if effect=='variant_swordsman_oath' else int(info.get('filter') or '0',16)
-  # Name Changer can already make every monster a member.
-  if code in run.get('name_changes',[]):return True
   test=lambda c:bool(c['data']['type']&1) and (_setcode(c,code) or (code==0x1a and c['name']=='Don Zaloog'))
  else:return None
  return test
 
+def weight_test(key,run):
+ """member_test for weights: an archetype relic counts every card of its archetype's relics (relic_affinity.theme_card_lists
+ stacks them), while has_member keeps the relic's own test."""
+ test=member_test(key,run)
+ if test is None or test is True:return test
+ import relic_affinity
+ ids=relic_affinity.theme_card_lists().get(key)
+ return (lambda c:c['id'] in ids) if ids else test
 def has_member(key,run):
  """False for an archetype relic whose cards are missing from the run's pool; True for every other relic."""
  test=member_test(key,run)
  if test is None or test is True:return True
  import campaign as g
  return any(test(g.BY_ID[cid]) for cid in set(run.get('pool',[])) if cid in g.BY_ID)
+
+# Mods (weights.json, mod_weights.py): tuning, rarity, named cards and relic groups. With no mods nothing changes.
+import mod_weights as _mod_weights
+_mod_weights.install_relics(__import__(__name__))

@@ -34,7 +34,22 @@ def sync():
  system_strings.update({k:v for k,v in json.loads((ROOT/'data/randomizer/prompt-strings.json').read_text(encoding='utf8')).items() if not k.startswith('_')})
  (WEB/'system-strings.js').write_text('export const systemStrings='+json.dumps(system_strings,ensure_ascii=False)+';\n',encoding='utf8')
  shared=['debug_codes.py','feedback_update.py','campaign_catalog.py','character_variants.py','variant_relics.py','archetype_relics.py','pack_odds.py','fallen_collectors.py','collector.py','approved_relics.py','relic_fusions.py','approved_relic_effects.py','choice_relics.py','payment.py','cursed_relics.py','artifact_effects.py','artifact_text.py','artifact_expansion.py','tag_campaign.py','draft_relics.py','secret_challenge.py','deck_view.py','character_progression.py','challenge_levels.py','loss_reason.py','campaign.py','campaign_expansion.py','content.py','storage.py','shop_rewards.py','unlocks.py','passives.py','duel_rewards.py','achievement_model.py','encounters.py','endless.py','deck_files.py']
- shared.extend(['randomizer.py','random_cards.py','reward_slots.py','boss_selection.py','boss_preview.py','progress_sync.py','golden_cards.py','relic_affinity.py','card_rarity.py','custom_cards.py','pack_merges.py','sleeve_progress.py','easy_mode.py','sandbox.py','deck_slots.py'])
+ shared.extend(['randomizer.py','random_cards.py','reward_slots.py','boss_selection.py','boss_preview.py','progress_sync.py','golden_cards.py','relic_affinity.py','card_rarity.py','custom_cards.py','pack_merges.py','sleeve_progress.py','easy_mode.py','sandbox.py','deck_slots.py','mod_hooks.py','mod_relic_blocks.py','mod_weights.py'])
+ shared.append('mod_randomizer.py')   # randomizer.json mods (randomizer.py and random_cards.py import it), 2026-12-09
+ # Discord Dec 9 review: content.py imports relics_dec9 (bfbfadf9); without it the web build stops at "Could not start".
+ shared.append('relics_dec9.py')
+ shared.append('relics_dec9b.py')   # content.py imports it too: the second batch of the user's Dec 9 relic picks
+ shared.append('relics_dec10.py')   # relic_fusions imports it: the user's Dec 10 fused relic picks
+ shared.append('relics_dec13.py')   # relic_fusions imports it: the user's Dec 13 fused relic (Grandmaster's Scroll)
+ shared+=['relics_dec10_a.py','relics_dec10_b.py','relics_dec10_c.py']   # relics_dec10.PARTS: duel scripts of the Dec 11 picks
+ shared.extend(['mod_events.py','mod_feats.py'])  # mod events, rewards, moments, options, boss curses and duel feats (2026-12-09)
+ shared.extend(['mod_deck_rules.py','mod_unlocks.py','mod_shop.py'])  # mod deck rules, unlocks tied to achievements, pack/relic shop fields (2026-12-09)
+ shared.extend(['mod_modes.py'])  # modes.json: Easy / Endless tuning and new modes (2026-12-09)
+ shared.append('mod_shop_items.py')  # shop.json: mods' shop items, price changes and shop hooks (2026-12-10)
+ shared.append('mod_saves.py')  # mod duelists' progress follows their numbers (mod_hooks imports it, 2026-12-12)
+ shared.append('run_timeline.py')  # timeline.json: mods' run timelines (content and the campaign import it, 2026-12-13)
+ shared.append('pure_chaos.py')  # content.py imports it: Pure Chaos, the randomized relic (2026-12-14)
+ shared.append('stall_weights.py')  # campaign_expansion, boss_preview and tag_campaign import it: stall decks drawn half as often (2026-12-15)
  files={name:(ROOT/name).read_text(encoding='utf8') for name in shared}
  files['mobile_backend.py']=(A/'mobile_backend.py').read_text(encoding='utf8')
  # data/cards.json is not read by the game: campaign_expansion loads the pool from data/era-cards.json.
@@ -45,12 +60,15 @@ def sync():
  from cache_tokens import audit
  audit(game.CARDS)
  tokens=json.loads((ROOT/'data/tokens.json').read_text());token_cards=[]
+ # Card databases (tools/card_databases.py): EDOPro's BabelCDB submodule plus this game's rows make runtime/expansions.
+ import card_databases;card_databases.write()
  with sqlite3.connect(ROOT/'runtime/expansions/cards.cdb') as db:
   for token in tokens:
    cid=token['id'];row=db.execute('SELECT name,desc,type,level,atk,def,race,attribute FROM texts JOIN datas USING(id) WHERE id=?',(cid,)).fetchone()
    if row:token_cards.append(dict(id=cid,name=row[0],desc=row[1],type='Token',level=row[3]&255,atk=row[4],defense=row[5],race='Token',attribute='',data=dict(type=row[2]),strings=[]))
  import custom_cards
- token_cards+=[dict(id=t['id'],name=t['name'],desc=t['desc'],type='Token',level=t['level'],atk=t['atk'],defense=t['defense'],race='Token',attribute='',data=dict(type=t['data']['type']),strings=[]) for t in custom_cards.TOKENS]
+ # A custom token with its own Type keeps it in the card window (the relics' Clone Token is a Machine, user Dec 12).
+ token_cards+=[dict(id=t['id'],name=t['name'],desc=t['desc'],type='Token',level=t['level'],atk=t['atk'],defense=t['defense'],race=t.get('race') or 'Token',attribute=t.get('attribute',''),data=dict(type=t['data']['type']),strings=[]) for t in custom_cards.TOKENS]
  custom_relic_art=json.loads((ROOT/'data/relic-custom-art.json').read_text(encoding='utf8'))
  meta=dict(tutorial=json.loads((ROOT/'data/tutorial.json').read_text(encoding='utf8')),preconstructedDecks=[{key:deck[key] for key in ('id','name','date','art','cards')} for deck in json.loads((ROOT/'data/preconstructed.json').read_text(encoding='utf8'))['decks']],characters=content.CHARACTERS,playable=content.PLAYABLE_IDS,packs=content.PACKS,artifacts=content.ARTIFACTS,retiredArtifacts=sorted(content.RETIRED_ARTIFACTS),artifactInfo={key:dict(value,art=custom_relic_art.get(key) or next((c['id'] for c in game.CARDS if c['name'].casefold()==str(value['art']).casefold()),game.BY_NAME['Pot of Greed']['id']),**({'parts':list(approved_relics.CURSED_PARTS[key])} if key in approved_relics.CURSED_PARTS else {})) for key,value in content.ART_INFO.items()},curses=content.CURSES,runLength=content.RUN_LENGTH,cards=game.CARDS,tokenCards=token_cards)
  from duel_rewards import RULES, VICTORY_ONLY, SECRET, SECRET_HINTS
@@ -69,8 +87,15 @@ def sync():
  meta['bossDeckNames']=json.loads((ROOT/'data/boss-deck-names.json').read_text(encoding='utf8'))['names']
  # Card-art sleeves (android/web/sleeves.js); the unlock rules stay in sleeve_progress.py.
  meta['cardSleeves']=[{k:s[k] for k in ('id','art','text','tier') if k in s} for s in json.loads((ROOT/'data/card-sleeves.json').read_text(encoding='utf8'))['sleeves']]
+ # Sleeve sorts (user, 2026-12-09, android/web/sleeve-sort.js): hue, card, design, unlock group and date per sleeve, worked
+ # out here so phones never analyse pictures; only new or changed sleeve pictures are measured (tools/sleeve_sort_table.py).
+ import sleeve_sort_table
+ meta['sleeveSort']=sleeve_sort_table.table(content.CHARACTERS,content.PLAYABLE_IDS)
  voices=ROOT/'assets/sfx/boss'
  meta['ultimateCollectors']=sorted(content.UC_OPPONENTS)
+ # CPU Stats tabs (user, 2026-12-08): who this game can meet in each tab's tier (campaign_expansion.py cpu_tier: 0 the
+ # opening duel, 1-3 the run tiers, 4 any loop), so rows sent under the same numbers by another roster stay hidden.
+ meta['cpuTiers']={'0':sorted(content.eligible_opponents(0)),**{str(t):sorted(content.eligible_opponents(t*3-2)) for t in (1,2,3)},'4':sorted(content.eligible_opponents(3,loop=1))}
  # boss-19.mp3 is not Duke Devlin (19): Duke joined after the names were recorded and that file says "Noah Kaiba"
  # (dev, Discord 2026-11-27), so Duke plays no name line and the Gallery leaves it out.
  UNMAPPED_VOICES={'boss-19.mp3'}
@@ -96,45 +121,20 @@ def sync():
  # In-game patch notes (tools/patch_notes.py): data/patch-notes/<version>/<lang>.html into android/web/patch-notes/.
  sys.path.insert(0,str(ROOT/'tools'));from patch_notes import build as build_patch_notes;build_patch_notes()
  old=ROOT.parent/'Shadow Run/duel-run/dist'
- # Vendor the working engine once. Subsequent builds are self-contained.
- for folder,source in [('vendor',old/'vendor'),('pyodide',DEP/'pyodide/package')]:
+ for folder,source in [('pyodide',DEP/'pyodide/package')]:
   if source.exists():
    for p in source.rglob('*'):
     if p.is_file() and p.suffix not in ('.map','.ts'):copy(p,WEB/folder/p.relative_to(source))
- vendor=WEB/'vendor/package/dist/index.js'
- if vendor.exists():vendor.write_text(vendor.read_text(encoding='utf8').replace('t.counters[a]=c','t.counters[c]=a'),encoding='utf8')
- for name in ['engine-data.json','scripts.json']:
-  if not (WEB/name).exists():copy(old/name,WEB/name)
+ # The duel engine (tools/ocgcore_package.py): the pinned ocgcore-wasm npm release with this game's fixes.
+ import ocgcore_package;ocgcore_package.write()
+ # Card scripts (tools/card_scripts.py): EDOPro's CardScripts submodule plus card-scripts/ make runtime/script and
+ # scripts.json, built fresh every time (pre-errata cards, custom cards and the randomizer library included).
+ import card_scripts;card_scripts.sync_runtime();card_scripts.write_bundle()
+ if not (WEB/'engine-data.json').exists():copy(old/'engine-data.json',WEB/'engine-data.json')
  import custom_cards
  engine_data=json.loads((WEB/'engine-data.json').read_text(encoding='utf8'))
- scripts=json.loads((WEB/'scripts.json').read_text(encoding='utf8'))
- scripts['rogue-rng.lua']=(ROOT/'runtime/script/rogue-rng.lua').read_text(encoding='utf8')
- # Randomized cards (random_cards.py): every one runs on this shared block library.
- scripts['randomizer.lua']=(ROOT/'data/randomizer/randomizer.lua').read_text(encoding='utf8')
- scripts['c24096228.lua']=(ROOT/'runtime/script/official/c24096228.lua').read_text(encoding='utf8')
- # 29389368 Nutrient Z: scales its 2000 check by the run's battle damage changes (SR_BATTLE_SCALE, passives.py).
- # 17078030 Wall of Revealing Light: picks large LP amounts in two steps (the core's number prompt holds 255 choices).
- # 5703682 Thousand Energy: its +1000 ends with the End Phase even if the destruction fails (Discord 2026-11-28).
- for card in (78637313,53119267,93599951,85562745,94585852,49511705,29389368,17078030,5703682):
-  scripts[f'c{card}.lua']=(ROOT/f'runtime/script/official/c{card}.lua').read_text(encoding='utf8')
- if 'Duel.LoadScript("rogue-rng.lua")' not in scripts['utility.lua']:scripts['utility.lua']+='\nDuel.LoadScript("rogue-rng.lua")\n'
- # Negated Equip Spells still equip, as in EDOPro (user, 2026-11-29: a game-wide "never equips" rule was reverted). Local
- # builds made with it carried rogue-rules.lua and Silent Swordsman LV3's patched script; both are taken back out here.
- scripts.pop('rogue-rules.lua',None);scripts['utility.lua']=scripts['utility.lua'].replace('Duel.LoadScript("rogue-rules.lua")\n','')
- scripts['c1995985.lua']=(ROOT/'runtime/script/official/c1995985.lua').read_text(encoding='utf8')
- # scripts.json builds on its last version, so a card taken off the pre-errata list gets its official script back.
- pre_errata=json.loads((ROOT/'data/pre-errata.json').read_text(encoding='utf8'))['cards']
- for name,text in list(scripts.items()):
-  official=ROOT/'runtime/script/official'/name
-  if '(Pre-Errata)' in text[:200] and name[1:-4] not in pre_errata and official.is_file():scripts[name]=official.read_text(encoding='utf8')
- # Pre-errata versions run under the original passcode, so they must not name their own EDOPro variant ID.
- for card,row in pre_errata.items():
-  text=(ROOT/'runtime/script'/row['script']).read_text(encoding='utf8')
-  assert Path(row['script']).stem[1:] not in text,row['script']
-  scripts[f'c{card}.lua']=text
  for card in custom_cards.CARDS:
   engine_data[str(card['id'])]=card['data']
-  scripts[f'c{card["id"]}.lua']=(ROOT/f'runtime/script/custom/c{card["id"]}.lua').read_text(encoding='utf8')
  # Custom tokens (data/custom-tokens.json, Moth Token 2026-11-23) have engine data but no script and are not pool cards.
  for token in custom_cards.TOKENS:engine_data[str(token['id'])]=token['data']
  # Cards always treated as an archetype's card (data/card-archetype-rules.json): the engine reads the setcodes that
@@ -142,7 +142,6 @@ def sync():
  for cid in json.loads((ROOT/'data/card-archetype-rules.json').read_text(encoding='utf8'))['cards']:
   engine_data[cid]['setcodes']=list(game.BY_ID[int(cid)]['data']['setcodes'])
  (WEB/'engine-data.json').write_text(json.dumps(engine_data,ensure_ascii=False),encoding='utf8')
- (WEB/'scripts.json').write_text(json.dumps(scripts,ensure_ascii=False),encoding='utf8')
  # Card assets include all pool cards, every token and the menu's decorative cards.
  # Custom tokens a relic summons (Dandelion Token, 2026-11-24) have no summoning card, so data/tokens.json lacks them.
  ids={c['id'] for c in game.CARDS}|{c['id'] for c in json.loads((ROOT/'data/tokens.json').read_text())}|{t['id'] for t in custom_cards.TOKENS}
@@ -161,14 +160,18 @@ def sync():
   # Card sleeves only cover small face-down cards: shipped at half size, 307 px tall (user, 2026-11-20). The Rainbow
   # strip keeps its three-sleeve width. Sources in assets/sleeves stay full size for the generators.
   sleeve=relative.parts[0]=='sleeves'
+  # Booster art is drawn at most 330 px tall, so packs ship at 300x600; the meerkat ships on an exact 512x512 canvas (user, 2026-12-07).
+  pack=relative.parts[0]=='packs';meerkat=relative.as_posix()=='Meerkat.png'
   if dest.exists() and dest.stat().st_mtime>=source.stat().st_mtime:
-   if not variant_icon and not sleeve:continue
+   if not variant_icon and not sleeve and not pack and not meerkat:continue
    with Image.open(dest) as current:
-    if max(current.size)<=512 and not sleeve or sleeve and current.size[1]<=SLEEVE_HEIGHT:continue
+    if meerkat and current.size==(512,512) or pack and current.width<=300 and current.height<=600:continue
+    if not pack and not meerkat and (max(current.size)<=512 and not sleeve or sleeve and current.size[1]<=SLEEVE_HEIGHT):continue
   if source.suffix.lower() in ('.jpg','.png'):
    with Image.open(source) as im:
     if sleeve:im=im.resize((round(im.width*SLEEVE_HEIGHT/im.height),SLEEVE_HEIGHT),Image.Resampling.LANCZOS) if im.height>SLEEVE_HEIGHT else im
-    else:im.thumbnail((288,420) if relative.parts[0]=='cards' else (512,512) if variant_icon else (1280,900),Image.Resampling.LANCZOS)
+    else:im.thumbnail((288,420) if relative.parts[0]=='cards' else (512,512) if variant_icon or meerkat else (300,600) if pack else (1280,900),Image.Resampling.LANCZOS)
+    if meerkat:canvas=Image.new('RGBA',(512,512),(0,0,0,0));canvas.paste(im,((512-im.width)//2,512-im.height));im=canvas
     if source.suffix.lower()=='.jpg':im=im.convert('RGB')
     im.save(dest,quality=85,optimize=True)
   else:copy(source,dest)

@@ -11,7 +11,7 @@
 /* Classic EDOPro/Tag Force geometry. Monster rows meet at the phase strip. */
 .duel{width:100vw;height:100dvh;display:grid;grid-template-columns:22% 78%;background:linear-gradient(#04171988,#031017aa),url('textures/bg.png') center/cover;overflow:hidden}.inspection{padding:8px;background:#061218d9;border-right:2px solid #46626c;overflow:auto;display:flex;flex-direction:column;gap:7px}.inspection>img{width:100%;max-height:52dvh;object-fit:contain}.inspection h3{font-size:clamp(12px,1.4vw,20px);color:var(--ui-accent);margin:0}.inspection .stats{font-weight:bold;color:#ffffff;letter-spacing:1px}.inspection .summoned-stats{color:#8fe3ff;font-size:.9em;letter-spacing:0}.inspection .card-text{white-space:pre-line;font-size:clamp(10px,1.1vw,15px);line-height:1.4;overflow:auto;flex:1}.badges{font-size:11px;color:#95e4c8}.duel-main{position:relative;display:grid;grid-template-rows:34px 1fr 24%;min-height:0}.lpbar{display:grid;grid-template-columns:1fr 65px 1fr;align-items:stretch;z-index:2}.life{display:flex;align-items:center;gap:8px;padding:4px 10px;background:linear-gradient(#568ee5,#1b3d7c);border-bottom:4px solid #80b2e4}.life.enemy{justify-content:flex-end;background:linear-gradient(#bc4f65,#60112d);border-color:#c96777}.life strong{font-size:clamp(19px,2.8vw,34px);color:#ffffff;text-shadow:2px 2px #263516}.life span{font-size:clamp(11px,1.5vw,19px)}.turn{background:#16375c;border:2px ridge #aed1e0;text-align:center;padding:3px;font-weight:bold;font-size:12px}.turn b{display:block;font-size:22px}.field-wrap{perspective:900px;position:relative;min-height:0;display:flex;align-items:center;justify-content:center}.mat{width:86%;height:94%;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(2,1fr) 25px repeat(2,1fr);gap:3px 5px;transform:rotateX(17deg);transform-origin:center;max-width:960px}.zone{position:relative;min-width:0;min-height:0;padding:0;border:1px solid #a3afaa;border-radius:3px;background:#062b36b3;overflow:visible;box-shadow:inset 0 0 8px #6db2b325}.zone.empty{color:#a9c4c777;font-size:10px}.zone.pile{border-color:transparent}.zone.enemy{border-color:#9ac2b4}.zone img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}.zone.defense img{transform:rotate(90deg) scale(.85)}.zone .power{position:absolute;bottom:-1px;left:0;right:0;text-align:center;color:white;background:#071011d9;font-size:clamp(10px,1.2vw,15px);line-height:1.1;text-shadow:1px 1px black;pointer-events:none}.zone .count{position:absolute;inset:25% 0;text-align:center;font-size:21px;font-weight:bold;text-shadow:2px 2px black;pointer-events:none}.zone .zone-name{position:absolute;bottom:0;left:0;right:0;font-size:9px;background:#03151bdf;padding:1px;pointer-events:none}.zone.selectable{border:3px solid var(--ui-accent);box-shadow:0 0 14px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.4);animation:rim 1s steps(2) infinite alternate}.zone .sword{position:absolute;right:0;top:0;width:25px;height:25px;background:url('textures/attack.png') center/contain no-repeat;filter:none;pointer-events:none}.phases{grid-column:3/8;grid-row:3;display:flex;gap:3px;align-items:center}.phases button{padding:1px 2px;border-radius:2px;min-width:0;flex:1;font-weight:bold;font-size:12px;background:linear-gradient(#a7b5be,#456474);color:#163344}
 .phases .phase-confirm{border-color:transparent;color:#ffffff;font-weight:700;flex:0 0 auto;min-width:44px}
-.phases .phase-confirm:disabled{opacity:.45}.phases button.active{background:var(--ui-accent);color:#0e3f5c;box-shadow:0 0 9px var(--ui-accent)}.phases button:disabled{opacity:.6}.hand{display:flex;justify-content:center;align-items:flex-end;gap:5px;min-height:0;padding:6px 18px 0;background:linear-gradient(transparent,#06121ed9)}.hand button{height:100%;aspect-ratio:.685;padding:0;border:0;border-radius:0;background:none;position:relative;max-width:16%}.hand img{height:100%;width:100%;pointer-events:none}.hand button:active{transform:translateY(-8px)}.enemy-hand{position:absolute;top:0;left:32%;width:36%;height:35px;display:flex;justify-content:center;pointer-events:none;z-index:2;opacity:.9}.enemy-hand img{height:100%;margin-right:2px}.field-character{position:absolute;width:8%;height:23%;object-fit:contain;pointer-events:none;top:2%;right:0}.field-character.own{top:auto;bottom:2%;left:0;right:auto}.duel-tools{position:absolute;right:4px;bottom:4px;display:flex;gap:4px;z-index:10}.duel-tools button{font-size:11px;padding:5px;background:#142936dd}.action-pop{position:fixed;z-index:30;display:flex;flex-direction:column;gap:4px;background:#132f3af5;border:2px solid transparent;padding:5px;box-shadow:0 5px 18px #000c;border-radius:5px;max-height:75dvh;overflow:auto;min-width:150px}.action-pop button{text-align:left;padding:9px;font-size:13px}.prompt{position:absolute;z-index:20;left:16%;right:10%;top:28%;max-height:60%;overflow:auto;box-shadow:0 4px 30px #000c;background:#132d39f5;border:2px solid #b2c6bb;padding:12px;border-radius:6px}.prompt h3{font-size:15px}.prompt .cardgrid{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));max-height:25dvh;overflow:auto}.prompt .cardbtn img{max-height:90px}.prompt .choices button{font-size:12px;padding:7px}.select-hint{position:absolute;bottom:0;left:15%;right:8%;background:#153b3be6;color:#ffffff;padding:7px;text-align:center;z-index:12;font-size:12px}.float-lp{position:absolute;top:65%;left:47%;font-size:clamp(35px,6vw,70px);font-weight:bold;color:#ff5a5a;text-shadow:3px 3px #000,0 0 20px #ff3434;z-index:24;pointer-events:none;animation:lp 1.6s ease-out forwards}.float-lp.enemy{top:16%}.float-lp.heal{color:#75ff8c;text-shadow:3px 3px #000,0 0 20px #37f483}.phase-banner{position:absolute;left:6%;right:3%;top:46%;background:linear-gradient(90deg,transparent,#245370e8,transparent);text-align:center;padding:15px;font-size:26px;font-weight:bold;letter-spacing:4px;z-index:25;pointer-events:none;animation:phase .9s forwards}@keyframes lp{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}65%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}@keyframes phase{0%{opacity:0;transform:scaleX(.3)}30%,70%{opacity:1;transform:scaleX(1)}100%{opacity:0}}@keyframes rim{0%{box-shadow:0 0 14px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.4)}10%{box-shadow:0 0 13.15px var(--ui-accent),inset 0 0 11.34px rgba(var(--ui-accent-rgb),0.4)}20%{box-shadow:0 0 11.34px var(--ui-accent),inset 0 0 9.93px rgba(var(--ui-accent-rgb),0.4)}30%{box-shadow:0 0 9.38px var(--ui-accent),inset 0 0 8.41px rgba(var(--ui-accent-rgb),0.4)}40%{box-shadow:0 0 7.86px var(--ui-accent),inset 0 0 7.22px rgba(var(--ui-accent-rgb),0.4)}50%{box-shadow:0 0 6.78px var(--ui-accent),inset 0 0 6.38px rgba(var(--ui-accent-rgb),0.4)}60%{box-shadow:0 0 6.03px var(--ui-accent),inset 0 0 5.8px rgba(var(--ui-accent-rgb),0.4)}70%{box-shadow:0 0 5.53px var(--ui-accent),inset 0 0 5.41px rgba(var(--ui-accent-rgb),0.4)}80%{box-shadow:0 0 5.22px var(--ui-accent),inset 0 0 5.17px rgba(var(--ui-accent-rgb),0.4)}90%{box-shadow:0 0 5.05px var(--ui-accent),inset 0 0 5.04px rgba(var(--ui-accent-rgb),0.4)}100%{box-shadow:0 0 5px var(--ui-accent),inset 0 0 5px rgba(var(--ui-accent-rgb),0.4)}}
+.phases .phase-confirm:disabled{opacity:.45}.phases button.active{background:var(--ui-accent);color:#0e3f5c;box-shadow:0 0 9px var(--ui-accent)}.phases button:disabled{opacity:.6}.hand{display:flex;justify-content:center;align-items:flex-end;gap:5px;min-height:0;padding:6px 18px 0;background:linear-gradient(transparent,#06121ed9)}.hand button{height:100%;aspect-ratio:.685;padding:0;border:0;border-radius:0;background:none;position:relative;max-width:16%}.hand img{height:100%;width:100%;pointer-events:none}.hand button:active{transform:translateY(-8px)}.enemy-hand{position:absolute;top:0;left:32%;width:36%;height:35px;display:flex;justify-content:center;pointer-events:none;z-index:2;opacity:.9}.enemy-hand img{height:100%;margin-right:2px;aspect-ratio:auto .685}/* Dec 12 hand audit: a card back that is still loading keeps its width instead of 0 (the row jumped) */.field-character{position:absolute;width:8%;height:23%;object-fit:contain;pointer-events:none;top:2%;right:0}.field-character.own{top:auto;bottom:2%;left:0;right:auto}.duel-tools{position:absolute;right:4px;bottom:4px;display:flex;gap:4px;z-index:10}.duel-tools button{font-size:11px;padding:5px;background:#142936dd}.action-pop{position:fixed;z-index:30;display:flex;flex-direction:column;gap:4px;background:#132f3af5;border:2px solid transparent;padding:5px;box-shadow:0 5px 18px #000c;border-radius:5px;max-height:75dvh;overflow:auto;min-width:150px}.action-pop button{text-align:left;padding:9px;font-size:13px}.prompt{position:absolute;z-index:20;left:16%;right:10%;top:28%;max-height:60%;overflow:auto;box-shadow:0 4px 30px #000c;background:#132d39f5;border:2px solid #b2c6bb;padding:12px;border-radius:6px}.prompt h3{font-size:15px}.prompt .cardgrid{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));max-height:25dvh;overflow:auto}.prompt .cardbtn img{max-height:90px}.prompt .choices button{font-size:12px;padding:7px}.select-hint{position:absolute;bottom:0;left:15%;right:8%;background:#153b3be6;color:#ffffff;padding:7px;text-align:center;z-index:12;font-size:12px}.float-lp{position:absolute;top:65%;left:47%;font-size:clamp(35px,6vw,70px);font-weight:bold;color:#ff5a5a;text-shadow:3px 3px #000,0 0 20px #ff3434;z-index:24;pointer-events:none;animation:lp 1.6s ease-out forwards}.float-lp.enemy{top:16%}.float-lp.heal{color:#75ff8c;text-shadow:3px 3px #000,0 0 20px #37f483}.phase-banner{position:absolute;left:6%;right:3%;top:46%;background:linear-gradient(90deg,transparent,#245370e8,transparent);text-align:center;padding:15px;font-size:26px;font-weight:bold;letter-spacing:4px;z-index:25;pointer-events:none;animation:phase .9s forwards}@keyframes lp{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}65%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}@keyframes phase{0%{opacity:0;transform:scaleX(.3)}30%,70%{opacity:1;transform:scaleX(1)}100%{opacity:0}}@keyframes rim{0%{box-shadow:0 0 14px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.4)}10%{box-shadow:0 0 13.15px var(--ui-accent),inset 0 0 11.34px rgba(var(--ui-accent-rgb),0.4)}20%{box-shadow:0 0 11.34px var(--ui-accent),inset 0 0 9.93px rgba(var(--ui-accent-rgb),0.4)}30%{box-shadow:0 0 9.38px var(--ui-accent),inset 0 0 8.41px rgba(var(--ui-accent-rgb),0.4)}40%{box-shadow:0 0 7.86px var(--ui-accent),inset 0 0 7.22px rgba(var(--ui-accent-rgb),0.4)}50%{box-shadow:0 0 6.78px var(--ui-accent),inset 0 0 6.38px rgba(var(--ui-accent-rgb),0.4)}60%{box-shadow:0 0 6.03px var(--ui-accent),inset 0 0 5.8px rgba(var(--ui-accent-rgb),0.4)}70%{box-shadow:0 0 5.53px var(--ui-accent),inset 0 0 5.41px rgba(var(--ui-accent-rgb),0.4)}80%{box-shadow:0 0 5.22px var(--ui-accent),inset 0 0 5.17px rgba(var(--ui-accent-rgb),0.4)}90%{box-shadow:0 0 5.05px var(--ui-accent),inset 0 0 5.04px rgba(var(--ui-accent-rgb),0.4)}100%{box-shadow:0 0 5px var(--ui-accent),inset 0 0 5px rgba(var(--ui-accent-rgb),0.4)}}
 /* A selectable pile keeps the field refresh's own pile shadow, which cannot blend into the rim, so its rim has always
    flipped: the pile's look until the ease curve passed half-way (31.5% of each pulse), then the faint rim. The stepped
    rim above would make piles pulse smoothly instead, so they keep that flip, written out (battery, 2026-11-07). */
@@ -115,6 +115,16 @@
 .page:has(.draft-scroll)>.draft-scroll{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:10px 15px 0}
 .page:has(.draft-scroll)>.draft-scroll>.draft-summary,.page:has(.draft-scroll)>.draft-scroll>.draft-tabs{flex:none}
 .page:has(.draft-scroll)>.draft-scroll>.draft-tabs{margin:6px 0}
+/* Mods' deck builder sections (mod-deck-builder.js): they keep their height; the cards scroll. */
+.mod-deck-section{flex:none;max-height:30vh;overflow:auto;margin:6px 0;padding:6px 10px;border:1px solid #537e8b;border-radius:6px;background:rgba(12,32,44,.6)}
+.mod-deck-section>h3{margin:0 0 4px;font-size:13px;color:#bcdff6}
+.mod-deck-section-body{font-size:12px}
+/* Mods' next-opponent screen parts (mod-opponent-select.js): sections, a button row and a replaced screen. */
+.mod-route-section{flex:none;margin:6px 0;padding:6px 10px;border:1px solid #537e8b;border-radius:6px;background:rgba(12,32,44,.6)}
+.mod-route-section>h3{margin:0 0 4px;font-size:13px;color:#bcdff6}
+.mod-route-section-body{font-size:12px}
+.mod-route-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}
+.mod-route-screen{flex:1;min-height:0;overflow:auto}
 .draft-card-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y;padding:0 0 15px}
 .bounty-banner{flex:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 10px;margin:0 0 5px;padding:7px 10px;border:1px solid transparent;border-radius:6px;background:linear-gradient(100deg,#412c13ed,#183644f5 60%,#102630f5);box-shadow:none}
 .bounty-banner>strong{grid-row:span 2;color:#ffffff;font-size:11px;letter-spacing:1px}
@@ -302,6 +312,28 @@ img.price-lp{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle
 .gallery-portrait-art img,.gallery-backdrop-art img{display:block;width:100%;height:100%;object-fit:contain}
 .gallery-backdrop-art img{object-fit:cover}
 .gallery-portrait figcaption,.gallery-backdrop figcaption{font-size:12px;color:#cfe0e6;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Gallery viewer (dev's idea, user 2026-12-09): the tiles are buttons that open the picture big; white / pastel blue only. */
+button.gallery-portrait,button.gallery-backdrop{width:100%;padding:0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:center;align-items:stretch}
+.gallery-portrait-art,.gallery-backdrop-art{display:block;transition:border-color .12s}
+button.gallery-portrait:hover .gallery-portrait-art,button.gallery-backdrop:hover .gallery-backdrop-art,button.gallery-portrait:focus-visible .gallery-portrait-art,button.gallery-backdrop:focus-visible .gallery-backdrop-art{border-color:#bcdff6}
+button.gallery-portrait:focus-visible,button.gallery-backdrop:focus-visible{outline:2px solid #bcdff6;outline-offset:2px}
+.gallery-caption{display:block;font-size:12px;color:#cfe0e6;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal:has(.gallery-viewer){width:min(1100px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+.gallery-viewer{display:flex;flex-direction:column;align-items:center;gap:14px}
+.gallery-viewer-art{display:flex;justify-content:center;max-width:100%}
+.gallery-viewer-portrait .gallery-viewer-art img{display:block;max-width:100%;max-height:68dvh;object-fit:contain}
+.gallery-viewer-backdrop .gallery-viewer-art{width:min(100%,calc(74dvh*16/9));aspect-ratio:16/9;overflow:hidden;border-radius:8px;border:1px solid #2b4b57;background:#04101a}
+.gallery-viewer-backdrop .gallery-viewer-art img,.gallery-viewer-video{display:block;width:100%;height:100%;object-fit:cover}
+.gallery-info{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:8px;border:1px solid #2b4b57;background:#0c222bdd;color:#e6f1f4;font-size:14px;line-height:1.45;text-align:left}
+.gallery-info-who{margin:0}
+.gallery-info h3{margin:12px 0 4px;color:#bcdff6;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.gallery-info ul{margin:0;padding-left:18px}.gallery-info li+li{margin-top:2px}
+.gallery-info-source{display:block;margin-top:12px;color:#9fb6bd;font-size:12px}.gallery-info-source a{color:#bcdff6}
+@media(orientation:landscape){.gallery-viewer-portrait.has-info{flex-direction:row;align-items:flex-start}.gallery-viewer-portrait.has-info .gallery-viewer-art{flex:0 1 44%}.gallery-viewer-portrait.has-info .gallery-viewer-art img{max-height:74dvh}.gallery-viewer-portrait.has-info .gallery-info{flex:1 1 56%;max-height:74dvh;overflow:auto}}
+/* Shop category card lists (dev's idea, user 2026-12-09): the SHOP BOOST row opens the category's cards. */
+.reward.shop-category[role="button"]{cursor:pointer}
+.reward.shop-category:focus-visible{outline:2px solid #bcdff6;outline-offset:2px}
+.reward-view-cards{display:block;margin-top:2px;font-size:10px;font-weight:400;color:#ffffff}
 @media(max-width:420px){.gallery-tabs{padding:10px 10px 0}.gallery-tabs button{flex:1;padding:0 12px}.gallery-voices{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-voice{gap:8px;padding:6px 9px;font-size:13px}}
 
 .duel-reference-pair{display:flex;gap:3px;width:100%}.duel-reference-pair button{flex:1;min-width:0;padding:3px;font-size:10px}.duel-reference-pair .ui-icon{display:none}
@@ -411,22 +443,27 @@ img.price-lp{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle
    sparkle behind an open pack are not seen through the blurred backdrop and pause until it closes. */
 .pack-theatre.opening.game-vector-host{animation:none}
 :root:has(dialog.pack-theatre[open]) :is(.shop-product.shop-ultra,.shop-ultra .product-art){animation-play-state:paused}
-:root:has(dialog.pack-theatre[open]) .shop-ultra .product-art::after{animation-play-state:paused}
+:root:has(dialog.pack-theatre[open]) :is(.shop-ultra .product-art::after,.shop-product.shop-ultra::before){animation-play-state:paused}
 /* Full-screen pack celebration; overlays never intercept controls. */
 .pack-theatre{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}
 .pack-money{position:fixed;inset:0;width:100vw;height:100dvh;object-fit:fill;opacity:.65;background-size:100% 100%;background-repeat:no-repeat;background-position:center top}
 /* flag/Discord Nov 30b (Voda): in portrait the 16:9 money rain keeps its shape and repeats down the screen instead of stretching. */
 @media(orientation:portrait){.pack-money{background-size:100% auto;background-repeat:repeat-y}}
-.pack-pull.turned.ultra{border:3px solid #a5f5ff;background:linear-gradient(135deg,#362462,#143747);box-shadow:0 0 18px #af65ff99,0 0 4px #8afaff;animation:pack-flip .35s ease-out,ultra-border 3s .35s steps(30) infinite}
+.pack-pull.turned.ultra{border:3px solid #a5f5ff;background:linear-gradient(135deg,#362462,#143747);box-shadow:0 0 18px #af65ff99,0 0 4px #8afaff;animation:pack-flip .35s ease-out}
+/* The ultra card's purple pulse (shop stutter on Android, 2026-12-09): the border colour and glow it fades to sit on ::before, whose
+   opacity is the only thing that moves. Animating border-color and box-shadow on the card re-ran style, layout and paint on
+   the main thread on every frame of the reveal screen: about 0.65 of each second at 6x CPU, 0.06 with this. Pseudo-elements
+   are not slowed by animation-speed.js, so 3.6s and .42s are the card's old 3s and .35s on screen (60 ms ticks). */
+.pack-pull.turned.ultra::before{content:'';position:absolute;inset:-3px;border:3px solid #c68cff;border-radius:inherit;box-shadow:0 0 24px #bd7bff66,0 0 8px #99faffaa;pointer-events:none;opacity:0;animation:ultra-border 3.6s .42s steps(30) infinite}
 .pack-pull.turned.ultra:after{animation:pack-foil-loop 3s steps(4) infinite}
 @keyframes pack-foil-loop{0%{background-position:150% 0}4%{background-position:149.231% 0}8%{background-position:146.87% 0}12%{background-position:142.845% 0}16%{background-position:137.096% 0}20%{background-position:129.585% 0}24%{background-position:120.304% 0}28%{background-position:109.286% 0}32%{background-position:96.62% 0}36%{background-position:82.459% 0}40%{background-position:67.029% 0}44%{background-position:50.627% 0}48%{background-position:33.612% 0}52%{background-position:16.388% 0}56%{background-position:-.627% 0}60%{background-position:-17.029% 0}64%{background-position:-32.459% 0}68%{background-position:-46.62% 0}72%{background-position:-59.286% 0}76%{background-position:-70.304% 0}80%{background-position:-79.585% 0}84%{background-position:-87.096% 0}88%{background-position:-92.845% 0}92%{background-position:-96.87% 0}96%{background-position:-99.231% 0}100%{background-position:-100% 0}}
 .pack-pull.ultra b{background:linear-gradient(110deg,#b8feff,#d7adff,#a5f5ff);color:#231139}
 .card-sparkles{position:absolute;inset:15% 10% 35%;pointer-events:none;color:#fff;filter:drop-shadow(0 0 4px #96f4ff);font-size:22px;text-align:left;animation:card-twinkle 2.3s steps(2) infinite}
 .card-sparkles em{position:absolute;right:4%;top:38%;font-size:17px}.card-sparkles strong{position:absolute;left:32%;bottom:0;font-size:12px}
-@keyframes ultra-border{0%,100%{border-color:#a5f5ff}50%{border-color:#c68cff;box-shadow:0 0 24px #bd7bff99,0 0 8px #99faff}}
+@keyframes ultra-border{0%,100%{opacity:0}50%{opacity:1}}
 @keyframes card-twinkle{0%{opacity:.25;transform:scale(.9)}4.3478%{opacity:.307;transform:scale(.91)}8.6957%{opacity:.427;transform:scale(.931)}13.0435%{opacity:.574;transform:scale(.956)}17.3913%{opacity:.701;transform:scale(.978)}21.7391%{opacity:.797;transform:scale(.995)}26.087%{opacity:.867;transform:scale(1.007)}30.4348%{opacity:.918;transform:scale(1.016)}34.7826%{opacity:.954;transform:scale(1.022)}39.1304%{opacity:.978;transform:scale(1.026)}43.4783%{opacity:.993;transform:scale(1.029)}47.8261%{opacity:.999;transform:scale(1.03)}52.1739%{opacity:.98;transform:scale(1.026)}56.5217%{opacity:.89;transform:scale(1.011)}60.8696%{opacity:.749;transform:scale(.986)}65.2174%{opacity:.609;transform:scale(.962)}69.5652%{opacity:.498;transform:scale(.943)}73.913%{opacity:.415;transform:scale(.929)}78.2609%{opacity:.355;transform:scale(.918)}82.6087%{opacity:.312;transform:scale(.911)}86.9565%{opacity:.283;transform:scale(.906)}91.3043%{opacity:.264;transform:scale(.902)}95.6522%{opacity:.253;transform:scale(.901)}100%{opacity:.25;transform:scale(.9)}}
 .shop-balance{background:#10232c88;border-radius:12px;gap:2px}.shop-balance>img{width:30px;height:30px}.shop-buy,.shop-buy:disabled{background:#183f507d;border-radius:14px}
-@media(prefers-reduced-motion:reduce){.card-sparkles{display:none}.pack-pull.turned.ultra{animation:none}}
+@media(prefers-reduced-motion:reduce){.card-sparkles{display:none}.pack-pull.turned.ultra,.pack-pull.turned.ultra::before{animation:none}}
 
 /* Primary deck access beside Buy and Next Duel, above the relic shelf. */
 .shop-edit-deck{position:absolute;z-index:3;bottom:12px;left:50%;transform:translateX(-50%);width:clamp(90px,11vw,150px);min-height:42px;padding:8px 5px;background:var(--ui-accent);color:#142735;border:2px solid transparent;border-radius:10px;font-size:clamp(13px,1.5vw,18px);font-weight:800;box-shadow:0 3px 10px #0008}.shop-edit-deck:hover,.shop-edit-deck:focus-visible{background:var(--ui-accent);outline:2px solid var(--ui-accent);outline-offset:2px}
@@ -442,6 +479,8 @@ img.price-lp{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle
 .selection-actions{display:flex;justify-content:center;gap:10px;flex:none;pointer-events:auto}
 .selection-actions button{min-height:44px;box-shadow:0 3px 12px #0009}
 .collection-relic-art{width:100%;aspect-ratio:76/74;overflow:hidden;border-radius:7px}
+/* An undiscovered fused relic: a dark silhouette with its name (2026-12-07). */
+.relic-tabs{display:inline-flex;gap:6px;flex-wrap:wrap}.relic-tabs button small{opacity:.75}.relic-undiscovered{cursor:default;opacity:.8}.relic-undiscovered .relic-artwork{filter:brightness(0) opacity(.55)}.relic-undiscovered span{color:#ffffffa0}
 /* Deck editing sits directly above Buy in both orientations. */
 .shop-counter .shop-edit-deck{left:0;right:auto;bottom:calc(16px + clamp(57px,7vw,85px));transform:none;width:clamp(80px,9vw,118px);min-height:36px;padding:5px;font-size:clamp(11px,1.3vw,16px)}
 @media(orientation:portrait){.shop-counter .shop-buy,.shop-counter .shop-next{bottom:8px}.shop-counter .shop-edit-deck{left:0;right:auto;bottom:calc(16px + clamp(57px,7vw,85px));width:90px;transform:none}}
@@ -560,6 +599,7 @@ dialog:has(.inspect){width:min(880px,94vw);max-width:94vw}
 .effect-search form{display:flex;flex-direction:column;gap:10px;max-height:82dvh}
 .effect-search header,.effect-search footer,.search-fields{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .effect-search header input{flex:1;min-width:120px}.search-fields select{max-width:130px;min-width:60px}
+.search-fields .stat-filter{width:88px;min-height:34px;padding:4px 8px} /* ATK/DEF range, 50K survey Dec 10 */
 .effect-icon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:5px;overflow:auto;padding:3px}
 .effect-icon-grid button{padding:7px;border:1px solid #456371;border-radius:7px;background:#183642;min-height:42px}
 .effect-icon-grid img{width:26px;height:26px;image-rendering:pixelated;object-fit:contain}
@@ -781,11 +821,13 @@ dialog:has(.inspect) .inspect{min-height:0;overflow:auto;flex:1}
 
 /* Portrait title cards travel vertically, leaving room for the logo and footer. */
 .menu-arrow-vertical{display:none}
+.title{--menu-vh:1vh;--menu-card-ratio:.685}
+@supports(height:1dvh){.title{--menu-vh:1dvh}}
 @media(orientation:portrait){
  .title{padding-top:max(8px,var(--safe-top));padding-bottom:calc(22px + var(--safe-bottom))}
  .title>.game-logo{height:clamp(76px,15dvh,140px);max-width:82vw;margin:4px auto 12px}
  .title .carousel{overflow:hidden;touch-action:pan-x;width:100%;margin:6px 0 12px}
- .title .menu-card{left:50%!important;top:calc(50% + var(--menu-offset)*32%);width:clamp(130px,23dvh,205px);height:auto;max-height:none;animation:none;transform:translate(-50%,-50%);transform-origin:0 0;transition:top .3s,scale .3s,filter .3s}
+ .title .menu-card{left:50%!important;top:calc(50% + var(--menu-offset)*32%);--portrait-card-width:clamp(130px,calc(23 * var(--menu-vh)),205px);width:var(--portrait-card-width);height:auto;max-height:none;animation:none;transform:translate(-50%,-50%);transform-origin:0 0;transition:top .3s,scale .3s,filter .3s}
  .title .menu-card[data-distance="2"]{visibility:hidden;pointer-events:none}
  .title .menu-card h3{font-size:clamp(15px,2.2dvh,20px)}
  .title .menu-card .art{margin:7px 2px}
@@ -823,11 +865,11 @@ dialog:has(.inspect) .inspect{min-height:0;overflow:auto;flex:1}
    The glow steps every 50 ms (200 ms segments, steps(4)), 60 ms on screen after the game's 1.2x slowdown; the sparkle
    is a pseudo-element, which the slowdown leaves at full speed, so it steps every 60 ms itself (120 ms segments,
    steps(2), 2.52 s for 2.5 s). android/test_idle_animations.mjs keeps them on it. */
-.shop-product.shop-ultra{border-color:#fff0a5;box-shadow:0 0 9px #ffd55dbb,inset 0 0 10px #c9903455;animation:ultra-glow 2.8s steps(4) infinite}
+.shop-product.shop-ultra{border-color:#fff0a5;box-shadow:0 0 9px #ffd55dbb,inset 0 0 10px #c9903455;isolation:isolate;overflow:clip;overflow-clip-margin:16px}.shop-product.shop-ultra::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;box-shadow:0 0 15px #ffe998ee,inset 0 0 12px #ffd76366;opacity:0;animation:ultra-glow 3.36s steps(4) infinite}
 .shop-ultra .product-art::after{content:"\2726\2002\00b7\2002\2727";position:absolute;inset:8% 3%;color:#fff5bf;text-shadow:0 0 8px gold;font-size:20px;pointer-events:none;animation:ultra-sparkle 2.52s steps(2) infinite;z-index:2}
-@keyframes ultra-glow{0%{box-shadow:0 0 9px #ffd55dbb,inset 0 0 10px #c9903455}7.1429%{box-shadow:0 0 9.25px rgba(255,214,96,0.742),inset 0 0 10.08px rgba(204,147,54,0.336)}14.2857%{box-shadow:0 0 10.02px rgba(255,217,105,0.767),inset 0 0 10.34px rgba(212,158,61,0.345)}21.4286%{box-shadow:0 0 11.27px rgba(255,222,119,0.809),inset 0 0 10.76px rgba(224,174,72,0.359)}28.5714%{box-shadow:0 0 12.73px rgba(255,227,133,0.858),inset 0 0 11.24px rgba(237,191,83,0.375)}35.7143%{box-shadow:0 0 13.98px rgba(255,230,144,0.899),inset 0 0 11.66px rgba(247,205,92,0.389)}42.8571%{box-shadow:0 0 14.75px rgba(255,232,150,0.925),inset 0 0 11.92px rgba(253,213,97,0.397)}50%{box-shadow:0 0 15px #ffe998ee,inset 0 0 12px #ffd76366}57.1429%{box-shadow:0 0 14.75px rgba(255,232,150,0.925),inset 0 0 11.92px rgba(253,213,97,0.397)}64.2857%{box-shadow:0 0 13.98px rgba(255,230,144,0.899),inset 0 0 11.66px rgba(247,205,92,0.389)}71.4286%{box-shadow:0 0 12.73px rgba(255,227,133,0.858),inset 0 0 11.24px rgba(237,191,83,0.375)}78.5714%{box-shadow:0 0 11.27px rgba(255,222,119,0.809),inset 0 0 10.76px rgba(224,174,72,0.359)}85.7143%{box-shadow:0 0 10.02px rgba(255,217,105,0.767),inset 0 0 10.34px rgba(212,158,61,0.345)}92.8571%{box-shadow:0 0 9.25px rgba(255,214,96,0.742),inset 0 0 10.08px rgba(204,147,54,0.336)}100%{box-shadow:0 0 9px #ffd55dbb,inset 0 0 10px #c9903455}}
+@keyframes ultra-glow{0%{opacity:0.0}7.1429%{opacity:0.034}14.2857%{opacity:0.136}21.4286%{opacity:0.302}28.5714%{opacity:0.498}35.7143%{opacity:0.664}42.8571%{opacity:0.766}50%{opacity:0.8}57.1429%{opacity:0.766}64.2857%{opacity:0.664}71.4286%{opacity:0.498}78.5714%{opacity:0.302}85.7143%{opacity:0.136}92.8571%{opacity:0.034}100%{opacity:0.0}}
 @keyframes ultra-sparkle{0%{opacity:.2;transform:translateY(5px)}4.7619%{opacity:.213;transform:translateY(4.821px)}9.5238%{opacity:.255;transform:translateY(4.261px)}14.2857%{opacity:.327;transform:translateY(3.303px)}19.0476%{opacity:.426;transform:translateY(1.981px)}23.8095%{opacity:.544;transform:translateY(.41px)}28.5714%{opacity:.666;transform:translateY(-1.216px)}33.3333%{opacity:.776;transform:translateY(-2.682px)}38.0952%{opacity:.862;transform:translateY(-3.831px)}42.8571%{opacity:.919;transform:translateY(-4.591px)}47.619%{opacity:.947;transform:translateY(-4.956px)}52.381%{opacity:.947;transform:translateY(-4.956px)}57.1429%{opacity:.919;transform:translateY(-4.591px)}61.9048%{opacity:.862;transform:translateY(-3.831px)}66.6667%{opacity:.776;transform:translateY(-2.682px)}71.4286%{opacity:.666;transform:translateY(-1.216px)}76.1905%{opacity:.544;transform:translateY(.41px)}80.9524%{opacity:.426;transform:translateY(1.981px)}85.7143%{opacity:.327;transform:translateY(3.303px)}90.4762%{opacity:.255;transform:translateY(4.261px)}95.2381%{opacity:.213;transform:translateY(4.821px)}100%{opacity:.2;transform:translateY(5px)}}
-@media(prefers-reduced-motion:reduce){.shop-product.shop-ultra,.shop-ultra .product-art::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.shop-product.shop-ultra,.shop-product.shop-ultra::before,.shop-ultra .product-art::after{animation:none}}
 
 .global-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}.global-stats-grid h2{color:var(--ui-accent)}
 /* Character Stats: one row per character; the names stay in view while the levels scroll sideways on phones. */
@@ -938,6 +980,12 @@ dialog:has(.coin-bonuses)::backdrop{background:#020910d9;backdrop-filter:blur(3p
  .shop-compact .shop-stock .shelf,.shop-compact .shop-layout>aside>.relics,.shop-compact .shop-stock .packs{grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
  .shop-compact .shop-stock .shelf:has(>.shop-product:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}
  .shop-compact .shop-layout>aside>.relics:has(>.shop-product:nth-child(4)){grid-template-columns:repeat(5,minmax(0,1fr))}
+ /* 6+ relic offers (extra-relic shops) stay one full-height row you swipe sideways; two
+    rows made each tile too small to tap past its lock and banish buttons (Discord, Dec 14). */
+ .shop-compact .shop-layout>aside>.relics:has(>.shop-product:nth-child(6)){grid-auto-flow:column;grid-template-columns:none;grid-template-rows:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);grid-auto-columns:calc((100% - 16px)/4.4);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scroll-snap-type:x proximity;scrollbar-width:thin}
+ /* Shop items allow only vertical panning ([data-shop-item] pan-y), which blocked this sideways swipe (Discord Dec 16).
+    Scrolling already cancels a tap or hold in shop-gestures.js. */
+ .shop-compact .shop-layout>aside>.relics:has(>.shop-product:nth-child(6))>.shop-product{scroll-snap-align:start;touch-action:pan-x pan-y}
 }
 
 /* Live level changes, including Waning Star, stay visible on the affected copy. */
@@ -999,7 +1047,7 @@ dialog:has(.coin-bonuses)::backdrop{background:#020910d9;backdrop-filter:blur(3p
 :root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
 :root.no-notch-space{--safe-top:0px;--safe-bottom:0px;--safe-left:0px;--safe-right:0px}
 :root{--screen-top:max(6px,var(--safe-top));--screen-bottom:max(6px,var(--safe-bottom));--screen-left:max(4px,var(--safe-left));--screen-right:max(4px,var(--safe-right))}
-html{width:100%;height:100%;overflow:hidden}body{width:100%;height:100dvh;max-width:100%;padding:var(--screen-top) var(--screen-right) var(--screen-bottom) var(--screen-left)}
+html{width:100%;height:100%;overflow:hidden}body{width:100%;height:100vh;height:100dvh;max-width:100%;padding:var(--screen-top) var(--screen-right) var(--screen-bottom) var(--screen-left)}
 #app{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
 #app>.page,#app>.duel,#app>.title,#app>.loading,#app>.cursed-reward{width:100%;height:100%;max-width:100%;max-height:100%}
 .duel-main,.field-wrap,.inspection,.lpbar{min-width:0}
@@ -1055,10 +1103,13 @@ body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 
 .title .smooth-menu .menu-card{transform-origin:50% 50%;touch-action:none}
 
-/* The enlarged landscape card fits beneath the logo without moving its neighbors. */
-@media(orientation:landscape){.title .smooth-menu .menu-card{height:min(60dvh,400px);max-height:calc(100% - 32px);width:auto;aspect-ratio:.685}}
-
-@media(orientation:landscape) and (min-width:1000px) and (min-height:650px){.title .smooth-menu .menu-card{height:min(68dvh,760px)}}
+/* Give the carousel explicit card dimensions. An auto width can collapse with inline-size containment. */
+@media(orientation:landscape){
+ .title .menu-card{--landscape-card-height:min(calc(60 * var(--menu-vh)),400px);height:var(--landscape-card-height);max-height:calc(100% - 32px);width:calc(var(--landscape-card-height) * var(--menu-card-ratio))}
+}
+@media(orientation:landscape) and (min-width:1000px) and (min-height:650px){
+ .title .menu-card{--landscape-card-height:min(calc(68 * var(--menu-vh)),760px)}
+}
 
 /* Keep the complete character roster in consistent six-column rows. */
 .character-select-page .roster{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:1080px;justify-self:center;margin-inline:auto}
@@ -1230,7 +1281,8 @@ body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 .collector-content:has(>.collector-introduction)>.collector-roster .collector-slot{aspect-ratio:auto;min-height:0}
 }
 
-.collector-surrender-actions{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:12px}
+.collector-surrender-actions,.relic-skip-actions{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:12px}
+.relic-skip-actions>.duel-confirm,.relic-skip-actions>.duel-cancel{flex:none;margin:0}
 .collector-content>.collector-introduction:has(~.collector-roster)>.collector-guide-panel{flex-shrink:0}.collector-surrender-actions>.duel-confirm,.collector-surrender-actions>.duel-cancel{flex:none;margin:0}
 .collector-prize-confirm{width:78px!important;height:78px!important;min-width:78px!important;min-height:78px!important}.collector-prize-confirm .duel-decision-icon{font-size:48px!important}.collector-prize-confirm:not(:disabled){box-shadow:none!important}.collector-prize-confirm:disabled{opacity:.45!important;filter:grayscale(1);box-shadow:none!important}
 .collector-prize-confirm{border-radius:50%!important}.collector-prize-confirm .duel-decision-icon{width:74px!important;height:74px!important}.collector-prize-confirm:not(:disabled) .duel-decision-icon{box-shadow:none}.collector-prize-confirm:disabled .duel-decision-icon{box-shadow:none}
@@ -1245,6 +1297,10 @@ body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 .challenge-level-copy{min-width:0;line-height:1.2}.challenge-level-copy>b{font-size:12px}.level-list .challenge-level-copy small{font-size:10px;margin-top:3px}
 :is(.collector-deck-editor,.collector-prizes) .collector-limit-icon{position:absolute;top:7px;left:7px;z-index:1;display:grid;place-items:center;width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:#b81822;color:#fff;font-size:17px;font-weight:900;font-style:normal;line-height:1;box-shadow:0 1px 5px #000;pointer-events:none}
 :is(.collector-deck-editor,.collector-prizes) .collector-limit-icon.limit-2{background:#c08016}
+/* Mods' Forbidden/Limited/Semi-Limited cards in the run and Tag deck editors (deck-rules.json, deck-minimum.js banMark). */
+.cardbtn .deck-rules-mark{position:absolute;top:7px;left:7px;z-index:1;display:grid;place-items:center;width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:#b81822;color:#fff;font-size:17px;font-weight:900;font-style:normal;line-height:1;box-shadow:0 1px 5px #000;pointer-events:none}
+.cardbtn .deck-rules-mark.limit-0{background:#3b0a10}.cardbtn .deck-rules-mark.limit-2{background:#c08016}
+.cardbtn .deck-rules-mark~.card-mark{top:36px}
 
 .golden-sleeve-stage{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#06121abd}.golden-sleeve-stage img{width:180px;height:220px;object-fit:contain;filter:drop-shadow(0 0 24px #ffd766);animation:goldenCenter 1.4s ease both}@keyframes goldenCenter{0%{opacity:0;transform:scale(.2)}35%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
 
@@ -1256,7 +1312,7 @@ body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 .ios-web .zone img,.ios-web .field-character{filter:none}
 .ios-web .title .smooth-menu .menu-card{animation:none!important;will-change:auto}
 .ios-web .particle,.ios-web .pack-reveal-dust,.ios-web .pack-sparks{display:none}
-.ios-web .shop-product.shop-ultra,.ios-web .pack-pull.turned.ultra{animation:none}
+.ios-web .shop-product.shop-ultra,.ios-web .shop-product.shop-ultra::before,.ios-web .pack-pull.turned.ultra,.ios-web .pack-pull.turned.ultra::before{animation:none}
 .ios-web .pack-theatre.opening{animation:none}
 .ios-web .duel-particles,.ios-web .card-sparkles{display:none}
 .ios-web .shop-ultra .product-art::after,.ios-web .pack-pull.turned.ultra::after,.ios-web .tag-choose-opponent>span::before,.ios-web .pack-open img,.ios-web .victory-rays,.ios-web .level-unlock .unlock-lights,.ios-web .level-unlock .unlock-motes i,.ios-web .collector-result-aura{animation:none!important;will-change:auto}
@@ -1350,6 +1406,9 @@ button.encounter-reveal:disabled{cursor:not-allowed;opacity:.65}
 /* One boss fills the center, independently of the five-choice route grid. */
 .page.boss .routes{display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow:auto;grid-template-columns:none}
 .page.boss .routes .opponent{flex:none;display:flex;flex-direction:column;align-items:stretch;width:min(420px,100%);max-width:420px;min-height:0;height:auto;overflow:visible;padding:14px;gap:8px}
+/* Deck Spyglass adds View deck to the boss card; it goes below Challenge boss so the duel button never drops under the
+   fold on short screens (Discord 2026-12-04, irmohawk: only View deck showed after a boss reroll). */
+.page.boss .routes .opponent>[data-do="peek-deck"]{order:1}
 .page.boss .routes .opponent .encounter-hero{width:100%;height:190px;min-height:190px;max-height:190px;margin:0 0 10px;grid-area:auto}
 .page.boss .routes .opponent .encounter-hero>img{height:100%;max-height:190px}
 .page.boss .routes .opponent .encounter-hero h2{font-size:25px;bottom:-6px}
@@ -1793,7 +1852,8 @@ button:disabled{cursor:not-allowed;filter:saturate(.35);opacity:.55}
 .tag-offline-draft:has(.tag-deck-scroll)>.tag-choose-opponent{position:relative;inset:auto;align-self:flex-end;flex:none;width:100px;height:68px;margin:4px 10px}
 .tag-offline-draft:has(.tag-deck-scroll) .draft-summary{padding-right:0;min-height:0}
 .cardbtn.golden-card{border-color:#ffe183;box-shadow:inset 0 0 0 2px #bd8429,0 0 10px #f9ca6677}
-.cardbtn .golden-sleeve-mark{position:absolute;top:4px;right:4px;z-index:2;background:#382509e8;color:#ffdf80;border:1px solid #ffe183;border-radius:50%;padding:3px 5px;line-height:1;font-size:15px}
+/* The gold border identifies the sleeve; keep its accessible name clear of the stack controls. */
+.cardbtn .golden-sleeve-mark{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;white-space:nowrap;clip-path:inset(50%);pointer-events:none}
 .stat-feedback{pointer-events:none}
 
 .reward-card .reward-reel-strip img,.reward-slot.spinning .reward-card .reward-reel-strip img{position:absolute;top:0;height:100%;max-width:none;object-fit:contain;animation:none;transform:none}
@@ -2051,7 +2111,13 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 .level-badge[data-challenge-level="-1"]{background:linear-gradient(135deg,#6c8192,#2b3948);border-color:#c5d6e3}
 .character-select-page .portrait.selected{outline:2px solid #ff61a5;outline-offset:-2px}
 
-.character-select-page .portrait .relicless-clear-star{position:absolute;top:3px;right:3px;z-index:3;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#071824d9;color:#e5f9ff;font:normal 12px/1 Arial;text-shadow:0 0 4px #74d8ff;box-shadow:0 0 0 1px #d4f4ff70;pointer-events:none}
+/* Portrait corner badges (user, 2026-12-12): sized as a share of the portrait (14%, 8-16px) so they shrink with the roster
+   on small screens. The Level -1 star is drawn as an image (the ★ stays in the markup for its label) since a text glyph
+   cannot follow the portrait's size. The Easy flower sits in the other corner. */
+.character-select-page .portrait .relicless-clear-star,.character-select-page .portrait .easy-clear-flower{position:absolute;top:4%;z-index:3;width:14%;min-width:8px;max-width:16px;height:auto;aspect-ratio:1;border-radius:50%;pointer-events:none}
+.character-select-page .portrait .relicless-clear-star{right:3%;background:#071824d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cfilter id='g' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='1.3'/%3E%3C/filter%3E%3Cpath filter='url%28%23g%29' fill='%2374d8ff' d='M12 3.2l2.65 5.75 6.25.7-4.66 4.28 1.28 6.17L12 16.95l-5.52 3.15 1.28-6.17L3.1 9.65l6.25-.7z'/%3E%3Cpath fill='%23e5f9ff' d='M12 3.2l2.65 5.75 6.25.7-4.66 4.28 1.28 6.17L12 16.95l-5.52 3.15 1.28-6.17L3.1 9.65l6.25-.7z'/%3E%3C/svg%3E") center/80% no-repeat;color:transparent;font:normal 0/0 Arial;overflow:hidden;box-shadow:0 0 0 1px #d4f4ff70}
+/* Easy mode clear (user, 2026-12-12): Fluent Emoji's cherry blossom (MIT, assets/CREDITS.md), the Easy run card's flower. */
+.character-select-page .portrait .easy-clear-flower{left:3%;background:#2a0718d9 url("assets/ui/flower-cherry-blossom.svg") center/80% no-repeat;box-shadow:0 0 0 1px #ffc2e080}
 
 .hand-misprint{max-width:100%;box-sizing:border-box;text-align:center;white-space:normal}
 .collection-card-sources ul{padding-left:1.2em;overflow-wrap:anywhere}
@@ -2149,6 +2215,9 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 .curse-icon.curse-monster_jammer img{filter:hue-rotate(40deg) saturate(1.25)}
 .curse-icon.curse-hand_limiter img{filter:hue-rotate(200deg) saturate(1.25)}
 .curse-icon.curse-effect_reverser img{filter:invert(1) hue-rotate(270deg) saturate(1.25)}
+.curse-icon.curse-time_limit img{filter:hue-rotate(185deg) saturate(1.3)}
+.curse-icon.curse-junk img{filter:hue-rotate(95deg) saturate(1.25)}
+.curse-icon.curse-tribute_payment img{filter:hue-rotate(275deg) saturate(1.25)}
 
 .active-modifier-list{display:grid;gap:10px;max-height:min(70vh,680px);overflow:auto;padding:2px}
 .active-modifier-row{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:12px}
@@ -2181,7 +2250,9 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 :root[data-duel-theme="pixel-art"] .title-completion-bar{border-radius:0;height:12px;background:#00000080;box-shadow:0 0 0 1px #ffffff55}
 :root[data-duel-theme="pixel-art"] .title-completion-bar i{background:repeating-linear-gradient(90deg,#ff4f8b 0 4px,#ffe45c 4px 8px)}
 /* Portrait: the version and completion sit centred at the bottom, with room between them and the footer line. */
-@media(orientation:portrait){#app>.title{padding-bottom:40px}.title-meta{left:50%;transform:translateX(-50%);bottom:max(12px,var(--safe-bottom))}}
+/* The body already pads the safe area (root owns insets), so the row sits 12px up; max(12px,safe-bottom) counted the
+   iPhone home bar twice and lifted it 34px onto the web build's "Download the app" button (Discord Dec 9, Chris). */
+@media(orientation:portrait){#app>.title{padding-bottom:40px}.title-meta{left:50%;transform:translateX(-50%);bottom:12px;white-space:nowrap}}
 
 .title .smooth-menu .menu-card[data-menu-duplicate]{visibility:visible!important}
 .title .smooth-menu .menu-card[data-distance="2"]{visibility:visible!important}
@@ -2309,6 +2380,10 @@ body.toss-animating :is(.selection-dialog,.field-selection,.return-prompt,.react
 .run-card-copy{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:180px;font-size:16px;font-weight:700}
 .run-card-copy svg{width:18px;height:18px}
 .run-card-status{min-height:18px;margin:0;text-align:center;color:#b9d7c4}
+/* Discord Dec 11 (Iceberg): a lost run's Decklist button (run-card.js) gets a row of its own under Copy and Download. */
+.run-card-share .run-card-deck[hidden]{display:none}.run-card-share .run-card-copy.run-card-deck{flex:1 1 100%}
+/* Run end screen "Add to saved decks" (Dec 14): its own row; its name window uses the deck editor's (.cde-name). */
+.run-card-share .run-card-copy.run-save-deck{flex:1 1 100%}.run-deck-name p{margin:0;max-width:340px;font-size:14px;color:#bcdff6}
 
 /* Menu feel: shared press, hover and focus states, then dialog, overlay and toast transitions.
    Compositor-only properties. :where() keeps these below any button's own filter or scale,
@@ -2416,6 +2491,10 @@ body.toss-animating :is(.selection-dialog,.field-selection,.return-prompt,.react
 .pick-chips button.active{border-color:var(--ui-accent);background:var(--ui-accent);color:#1b1407;font-weight:bold}
 .card-pick-results .cardgrid{max-height:min(52vh,480px);overflow-y:auto}
 .card-pick-results .cardbtn.selected,.name-pick-list button.selected{outline:3px solid var(--ui-accent);outline-offset:1px}
+/* 50K survey, Dec 10: the chosen card's text under the list, and the filter button beside the chips. */
+.card-pick-text:not(:empty){max-height:min(22vh,190px);overflow-y:auto;margin-top:8px;padding:8px 10px;border:1px solid #2e4f5b;border-radius:8px;background:#0a1a22;color:#e8f3f1;font-size:14px;line-height:1.4}
+.card-pick-text h4{margin:0 0 4px;font-size:15px}.card-pick-text .card-text{margin:6px 0 0;white-space:pre-line}
+.pick-filter{display:inline-flex;gap:4px;align-items:center}.pick-filter button{min-height:34px;min-width:38px;padding:4px 8px;border:1px solid #2e4f5b;border-radius:999px;background:#10262f;color:#cfe2e7;position:relative}.pick-filter .genre-icon{width:20px;height:20px}
 .pick-more,.pick-empty{margin:8px 0 0;font-size:12px;color:#9fbac3;text-align:center}
 .name-pick-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:min(52vh,480px);overflow-y:auto}
 .name-pick-list button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border:1px solid #2e4f5b;border-radius:8px;background:#10262f;color:#e8f3f1;text-align:left}
@@ -2634,6 +2713,10 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{
 /* Portrait next-opponent rows: the rewards set each row's height, so a View deck button takes room from the portrait instead of the row. */
 @media(orientation:portrait) and (max-width:639px){
  .page:not(.boss) .routes:not(.tag-routes){flex:1;grid-auto-rows:minmax(min-content,1fr);align-content:stretch;gap:6px;padding:6px}
+ /* Discord 2026-12-08 (Chinopa): the portrait rule's five minmax(0,1fr) rows squeezed taller rows (Challenge LVL curses,
+    larger text), so each row spilled over its neighbours and the next row's pack art hid 3-4 curse icons. The rows now
+    grow to their content (still filling the screen when they fit) and the list scrolls when they don't. */
+ .page:not(.boss) .routes:not(.tag-routes){grid-template-rows:none;overflow-y:auto;overscroll-behavior:contain}
  .page:not(.boss) .routes:not(.tag-routes) .opponent{--hero:92px;--pad:6px;--deck:22px;position:relative;grid-template-columns:var(--hero) minmax(0,1fr) 60px;grid-template-rows:auto minmax(0,1fr);gap:0 8px;padding:var(--pad);height:auto;min-height:124px;align-self:center;align-items:center}
  .page:not(.boss) .routes:not(.tag-routes) .opponent .encounter-hero{position:absolute;top:var(--pad);left:var(--pad);overflow:hidden;width:var(--hero)!important;height:calc(100% - var(--pad)*2)!important;min-height:0!important;max-height:none!important}
  .page:not(.boss) .routes:not(.tag-routes) .opponent.can-peek .encounter-hero{height:calc(100% - var(--pad)*2 - var(--deck) - 3px)!important}
@@ -2842,6 +2925,19 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{
    for the cards' name and text fonts (user, 2026-11-08). */
 @font-face{font-family:"YGO Card Name";src:url(assets/fonts/SpectralSC-SemiBold.ttf);font-weight:600;font-display:swap}
 @font-face{font-family:"YGO Card Text";src:url(assets/fonts/Spectral-Medium.ttf);font-weight:500;font-display:swap}
+/* Card pictures (randomized and translated cards; user, 2026-12-10): the card typefaces from the cardmaker.net font
+   topic, listed in assets/fonts/YGO-card-fonts.txt. The card renderers put them first and keep the two Spectral
+   families above as fallback for characters they lack. Weight ranges stop the browser faking bold on them. The
+   Japanese and Korean ones only download when a card in that language is drawn. */
+@font-face{font-family:"YGO Matrix SC";src:url(assets/fonts/YGO-Matrix-SmallCaps.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"YGO Matrix Book";src:url(assets/fonts/YGO-Matrix-Book.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"YGO Stone SC";src:url(assets/fonts/YGO-StoneSerif-SmallCapsBold.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"YGO Stone Italic";src:url(assets/fonts/YGO-StoneSerif-Italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"YGO JA Name";src:url(assets/fonts/YGO-DFLeisho-Name.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"YGO JA Text";src:url(assets/fonts/YGO-Rodin-Text.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"YGO KO Name";src:url(assets/fonts/YGO-Yeasoche-Name.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"YGO KO Type";src:url(assets/fonts/YGO-SDBook-Type.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"YGO KO Text";src:url(assets/fonts/YGO-SDBook-Text.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* Coin reward text behind the window. The layer takes over the backdrop's gradient (juice.js rewardText). */
 #modal.reward-text-stage::backdrop{background:transparent;backdrop-filter:none}
 .reward-text-layer{position:fixed;inset:0;z-index:2147483000;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,#493725,#142331 55%,#06101c)}
@@ -2942,6 +3038,11 @@ body:has(#modal.reward-text-stage) .floating-chain-control{display:none!importan
 .set-row.set-sleeves{flex-direction:column;align-items:stretch;cursor:default}
 .set-sleeves .sleeve-count{color:#ffffff;font-weight:700}
 .set-sleeves .sleeve-sort{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:#cfe0e6;cursor:pointer}.set-sleeves .sleeve-sort input{width:16px;height:16px;margin:0}
+/* Sort list (2026-12-09, sleeve-sort.js), styled like the Achievements sort; white/pastel blue, no gold. */
+.set-sleeves .sleeve-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:6px}.set-sleeves .sleeve-tools .sleeve-sort{margin-top:0}
+.set-sleeves .sleeve-sort-by{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:0;margin:0;padding:0;background:none;font-size:13px;color:#cfe0e6}
+.set-sleeves .sleeve-sort-by select{min-height:36px;max-width:60vw;padding:0 8px;background:var(--ui-bar);color:#e8f3f1;border:1px solid #537e8b;border-radius:5px;font-size:14px;color-scheme:dark;cursor:pointer}
+.set-sleeves .sleeve-sort-by select:focus-visible{outline:2px solid #bcdff6;outline-offset:2px}
 .set-sleeves .sleeve-credit{margin:2px 0 8px;font-size:12px;line-height:1.3;color:#cfe0e6;font-style:italic}
 .sleeve-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;max-height:min(52vh,420px);overflow-y:auto;padding:2px}
 .sleeve-option{position:relative;display:block;min-width:0;margin:0;padding:0;border:2px solid #53798466;border-radius:7px;overflow:hidden;background:#0c222d;cursor:pointer}
@@ -3004,7 +3105,9 @@ html.performance-mode img[src$="sleeves/cards/rainbow.jpg"],html.compatibility-m
 :root[data-duel-theme="clean-tournament"]{--phase-ready:#ffffff}
 :root[data-duel-theme="millennium-stone"]{--phase-ready:#f2d27c}
 :root[data-duel-theme="kaiba-hologram"]{--phase-ready:#5fe0ff}
-:root[data-duel-theme] .duel .phases button:not(:disabled,.active,.phase-confirm){color:#ffffff!important;border-color:transparent!important;box-shadow:none!important;cursor:pointer}
+/* The frame on phases you can move to is a state cue, so it stays after the menu box borders went (Discord 2026-12-02,
+   Tatman2TheResQ: the Shadow Realm look no longer showed which phases are selectable). */
+:root[data-duel-theme] .duel .phases button:not(:disabled,.active,.phase-confirm){color:var(--phase-ready,var(--ui-accent))!important;border-color:var(--phase-ready,var(--ui-accent))!important;box-shadow:inset 0 0 0 1px var(--phase-ready,var(--ui-accent)),0 0 6px -1px var(--phase-ready,var(--ui-accent))!important;cursor:pointer}
 :root[data-duel-theme] .duel .phases button:disabled:not(.active){opacity:.36!important;filter:grayscale(1);box-shadow:none!important;cursor:not-allowed}
 /* Device Stats: Fallen Ultimate Collectors and Opponents tabs (2026-11-03). */
 .device-records{margin-top:24px;border-top:1px solid #6b3c49;padding-top:12px}.device-records #defeated-collectors{margin-top:0;border-top:0;padding-top:0}
@@ -3025,6 +3128,10 @@ html.performance-mode img[src$="sleeves/cards/rainbow.jpg"],html.compatibility-m
 .fusion-material ul{list-style:none;display:grid;gap:6px;margin:8px 0 0;padding:0}
 .fusion-material li{display:flex;align-items:center;gap:8px;font-size:14px;color:#eef3f0}
 .fusion-material li img{width:34px;height:34px;object-fit:cover;border-radius:5px;flex:none}
+/* In a run: the pieces owned ticked, the missing ones dimmed (fusionMaterialMarkup, user 2026-12-15). */
+.fusion-material li.missing img{opacity:.5}
+.fusion-material li i{font-style:normal;font-size:12px;color:#bfe6c8;white-space:nowrap}
+.fusion-material li i::before{content:'\2713\00a0'}
 /* Relic fusion reveal in the shop (2026-11-03, relic-fusion-fx.js). */
 .relic-fusion{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;background:radial-gradient(circle,#2a1d0cf4,#080510fb 70%);color:#f8f0dc;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .relic-fusion-stage,.relic-fusion-result{grid-area:1/1;display:grid;place-items:center}
@@ -3091,10 +3198,16 @@ h3.with-run-strip{display:flex;align-items:center;gap:10px;white-space:nowrap}
  .character-select-page:not(.draft-character-select):not(.tag-offline-select) .starting-relic-art{max-height:68px;max-width:68px}
  .character-select-page:not(.draft-character-select):not(.tag-offline-select) .starting-relic h3{margin:0 0 4px}
 }
-/* Controller cursor (gamepad.js): an invisible box the size of the selection carrying a pointer near its lower right. Absent until a pad is used. */
+/* Controller cursor (gamepad.js): an invisible box the size of the selection carrying a pointer near its lower right. Absent until a pad is used.
+   The pointer is a large arrow, white with a dark outline and a glow in the theme colour, that keeps nudging toward the selection; never a ring or frame (user, Nov 5 and Dec 10). */
 .pad-cursor{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;opacity:0;transition:transform 90ms ease-out,width 90ms ease-out,height 90ms ease-out,opacity 120ms;box-sizing:border-box;margin:0;padding:0;border:0;background:none;contain:layout style}
 .pad-cursor.on{opacity:1}
-.pad-cursor i{position:absolute;right:10%;bottom:-6px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:21px solid var(--ui-accent);transform:rotate(-35deg);transform-origin:50% 0;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.pad-cursor i{position:absolute;right:10%;bottom:-6px;width:20px;height:21px;transform:rotate(-35deg);transform-origin:50% 0;filter:drop-shadow(1px 0 0 #06121a) drop-shadow(-1px 0 0 #06121a) drop-shadow(0 1px 0 #06121a) drop-shadow(0 -1px 0 #06121a) drop-shadow(0 0 3px #ffd400) drop-shadow(0 0 8px #ffd400) drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+/* The small triangle of before Dec 10 (user, Dec 14: "reduce the size ... back to as it was ... just keep the glow and color"):
+   a very pastel bright yellow fill, a dark outline and a yellow glow (user, Dec 14: "yellow glow and bright yellow color inside
+   rather than blue", "very pastel bright yellow fill");
+   no nudge, so it never flips at the window edges. */
+.pad-cursor i::before{content:"";position:absolute;inset:0;background:linear-gradient(#fffbd6,#fff3a0 55%,#ffec80);clip-path:polygon(50% 0,100% 100%,0 100%)}
 .pad-active,.pad-active *{cursor:none}
 @media (prefers-reduced-motion:reduce){.pad-cursor{transition:opacity 120ms}}
 /* Deck editor filter row: thinner controls; in portrait Deselect all ends the first row. */
@@ -3126,6 +3239,16 @@ h3.with-run-strip{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .pad-legend[data-screen="title"]{left:auto;right:10px}
 .pad-legend[data-screen="duel"]{max-width:262px;border-radius:12px}
 .pad-cursor.pad-cursor-center i{left:58%;top:58%;right:auto;bottom:auto;margin-left:-10px}
+/* Controller drop-down list (gamepad.js openPicker, 2026-12-10): a drop-down's choices as buttons the D-pad can walk. */
+.pad-picker{margin:auto;padding:14px;max-width:min(92vw,720px);max-height:86vh;border:1px solid #628994;border-radius:12px;background:#0b1e27f5;color:#ffffff;box-shadow:0 12px 40px rgba(0,0,0,.6);overflow:hidden;flex-direction:column}
+.pad-picker[open]{display:flex}
+.pad-picker::backdrop{background:rgba(2,8,12,.6)}
+.pad-picker h2{margin:0 0 10px;font-size:16px;line-height:1.2}
+.pad-picker-list{display:grid;grid-template-columns:1fr;gap:6px;overflow-y:auto;min-width:min(80vw,240px);padding:2px}
+.pad-picker-wide .pad-picker-list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));min-width:min(86vw,660px)}
+.pad-picker-list button{min-height:38px;margin:0;padding:6px 10px;text-align:start;border:1px solid #3d6170;border-radius:8px;background:#12303c;color:#ffffff;font:inherit;font-size:14px;line-height:1.2;box-shadow:none;transform:none}
+.pad-picker-list button[data-pad-focus]{background:#21495a;border-color:#bcdff6}
+.pad-picker-list button[aria-pressed="true"]{background:#bcdff6;border-color:#bcdff6;color:#142735;font-weight:700}
 /* Keep the coin balance clear of the Settings and close buttons above it (2026-11-05). */
 .page.shop .shop-counter>.shop-balance{margin-top:12px}
 .deck-columns-auto{display:flex;align-items:center;gap:8px;flex:none;cursor:pointer;color:#cfe0e6;font-size:.9em}.set-control input[type=range]:disabled{filter:grayscale(1);opacity:.45;cursor:not-allowed}
@@ -3362,6 +3485,19 @@ html:not([lang^="en"]) .reward-start-label{white-space:normal;font-size:12cqw;li
 @keyframes relic-restock{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 .shop-compact .relic-banish{width:20px;height:20px;right:1px;top:1px}.shop-compact .relic-banish svg{width:11px;height:11px}
 .shop-compact .relic-banish-confirm{padding:4px 8px}.shop-compact .relic-banish-confirm b{font-size:11px}.shop-compact .relic-banish-price{font-size:10px}.shop-compact .shop .product-art .relic-banish-price img,.shop-compact .product-art .relic-banish-price img{width:10px;height:10px}
+/* Tag banish requests (2026-12-10): a waiting request covers the relic's art; the teammate agrees or declines. */
+.shop-product.banish-asked .product-art{outline:2px dashed #e2604f;outline-offset:-2px;border-radius:6px}
+.shop-product.banish-asked .product-art>img.relic-artwork{filter:grayscale(.6) brightness(.5)}
+.relic-banish-request{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:stretch;gap:3px;width:max-content;max-width:94%;padding:5px 6px;border:1px solid #ffc2b8;border-radius:6px;background:#2a0805e6;color:#fff;box-shadow:0 3px 10px #000b;line-height:1.1;text-align:center}
+.relic-banish-request>b{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px}
+.shop .product-art .relic-banish-request>b img,.shop-product .relic-banish-request>b img{position:static;width:18px;height:18px;min-height:0;margin:0;border-radius:50%;object-fit:cover;object-position:top;filter:none}
+.relic-banish-request button{display:flex;flex-direction:column;align-items:center;min-height:0;margin:0;padding:3px 8px;border-radius:5px;font:inherit;font-size:11px;cursor:pointer}
+.relic-banish-request .relic-banish-yes{border:1px solid #ffc2b8;background:#e2604f;color:#2a0805}
+.relic-banish-request .relic-banish-yes b{font-size:12px;text-transform:uppercase}
+.relic-banish-request .relic-banish-yes.fx-cant-afford{background:#6b3b35;color:#ffb3a8;border-color:#a0584f}
+.relic-banish-request .relic-banish-no{border:1px solid #ffffff4d;background:#061418cc;color:#fff}
+@media(hover:hover) and (pointer:fine){.relic-banish-request .relic-banish-yes:hover{background:#ef7a69}.relic-banish-request .relic-banish-no:hover{background:#0d2a31}}
+.shop-compact .relic-banish-request{padding:3px 4px;gap:2px}.shop-compact .relic-banish-request>b{font-size:10px}.shop-compact .relic-banish-request button{padding:2px 5px;font-size:10px}.shop-compact .relic-banish-request .relic-banish-yes b{font-size:10px}
 .shop-product.favourite-pack,.collection-pack.favourite-pack>.cardbtn{border-color:transparent;box-shadow:none}
 .collection-pack{position:relative;display:grid;min-width:0}.collection-pack>.cardbtn{width:100%;height:100%}
 .fav-instock{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 8px;border:1px solid transparent;border-radius:999px;background:#ffe2a31a;color:#ffffff;font-size:.8em;font-weight:700;white-space:nowrap;vertical-align:middle;letter-spacing:0;text-transform:none}
@@ -3382,7 +3518,7 @@ html:not([lang^="en"]) .reward-start-label{white-space:normal;font-size:12cqw;li
 .fav-picker-row img{width:32px;height:32px;object-fit:cover;object-position:top;border-radius:50%;background:#173a46;flex:none}
 .fav-picker input{width:16px;height:16px;margin:0;flex:none;accent-color:var(--ui-accent)}
 .fav-picker-foot button{min-height:0;padding:5px 14px}
-.char-fav-packs{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}.char-fav-pack{width:40px;aspect-ratio:5/7;object-fit:cover;border-radius:3px;box-shadow:0 1px 4px #0008}
+.char-fav-packs{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}.char-packs-actions{max-width:60%}.char-packs-actions .char-fav-packs{max-width:none}.char-fav-pack{width:40px;aspect-ratio:5/7;object-fit:cover;border-radius:3px;box-shadow:0 1px 4px #0008}
 .shop-compact .pack-fav{width:24px;height:24px;font-size:13px;top:2px;right:2px}
 @media(prefers-reduced-motion:reduce){.pack-fav.fav-pop,.pack-fav-toggle.fav-pop{animation:none}}
 /* Button text stays legible in every Duel Look (user, 2026-11-10; measured with a contrast scan of real screens).
@@ -3430,6 +3566,8 @@ dialog:has(>.relic-card)>.modal-head{position:absolute;top:8px;right:8px;left:au
 .relic-card-price img,.relic-card-price svg{width:20px;height:20px;object-fit:contain}
 .relic-card-text{align-self:stretch;padding:12px 14px;border:1px solid transparent;border-radius:10px;background:#0a1b24}
 .relic-card-text>p{margin:0;font-size:16px;line-height:1.5;color:#eef5f3}
+/* The effects a relic gives monsters are "●" lines, one per line like a card's (user, 2026-12-15). */
+.relic-card-text>p,.route-relic-detail p{white-space:pre-line}
 .relic-card-text>.relic-benefit,.relic-card-text>.relic-drawback{font-size:15px;margin:0}
 .relic-card-text>.relic-drawback{margin-top:8px}
 .relic-card>.fusion-material{align-self:stretch;margin-top:0}
@@ -3437,6 +3575,8 @@ dialog:has(>.relic-card)>.modal-head{position:absolute;top:8px;right:8px;left:au
 .relic-card>.sell-owned-relic{margin:2px auto 0;padding:6px 14px;min-height:32px;font-size:13px}
 dialog:has(.relic-ledger){width:min(860px,94vw)}
 .relic-ledger>p{margin:0 0 10px}
+/* Run relics search, kind and sort (50K survey, Dec 10). */
+.relic-ledger-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.relic-ledger-tools input{flex:1 1 160px;min-height:34px;padding:4px 10px;border:1px solid #3f6571;border-radius:8px;background:#0a1a22;color:#e8f3f1}.relic-ledger-tools select{min-height:34px}.relic-icon-grid [hidden]{display:none}
 .relic-ledger-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px);gap:16px;align-items:start}
 .relic-icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;align-content:start}
 .relic-icon-grid>button{position:relative;aspect-ratio:1;min-width:0;min-height:0;padding:5px;border:1px solid #ffffff24;border-radius:10px;background:#0b1d26;overflow:hidden;cursor:pointer}
@@ -3898,11 +4038,17 @@ dialog:has(.lesson-done){overflow:hidden}
 /* Main menu: bell (patch notes) beside Discord, close button at the top right with the language flag beside it (2026-11-16). */
 .title .patch-notes-button{position:absolute;top:max(12px,var(--safe-top));left:calc(max(12px,var(--safe-left)) + 46px);z-index:25;width:38px;height:38px;min-height:0;display:grid;place-items:center;padding:7px;color:#ffffff;background:#111b2ecc;border:0;border-radius:10px}
 .title .patch-notes-button svg{width:100%;height:100%}
+/* 50K survey not sent yet: a small red dot on the bell, the chat badge's red (survey-50k.js syncSurveyBell50k, 2026-12-10).
+   The white rim keeps it apart from the logo's red characters, which reach the bell on phones. */
+.title .patch-notes-button.has-survey::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;background:#d8343a;box-shadow:0 0 0 1.5px #fff;pointer-events:none}
 .title .close-game-button{position:absolute;top:max(12px,var(--safe-top));right:max(12px,var(--safe-right));z-index:25;width:38px;height:38px;min-height:0;display:grid;place-items:center;padding:0;font:400 28px/1 Arial,sans-serif;color:#e8f3f1;background:#111b2ecc;border:1px solid #53798488;border-radius:10px}
 .title .close-game-button:hover,.title .patch-notes-button:hover{background:#1d3b47}
 .title .language-button{right:calc(max(12px,var(--safe-right)) + 46px)}
-/* Patch notes window: the sheets keep their 1400 px layout and are zoomed to fit (patch-notes.js). */
-dialog.patch-notes-modal{width:min(1100px,96vw);max-width:96vw}
+/* Patch notes window: the sheets keep their 1400 px layout and are zoomed to fit (patch-notes.js). The scrollbar keeps
+   its room (community PR, 2026-12-04): the zoom follows the window's inner width, so a scrollbar that came and went
+   changed the zoom, the zoom changed the height, and the height toggled the scrollbar again; on Windows the window
+   shook at some sizes (the launcher's default 1366x820 among them). */
+dialog.patch-notes-modal{width:min(1100px,96vw);max-width:96vw;scrollbar-gutter:stable}
 .patch-notes{display:grid;gap:18px}
 .patch-notes-sheet{width:1400px;border-radius:12px;overflow:hidden}
 /* A locked duelist's unlock condition sits on the Start button (user, 2026-11-16), in plain readable text. */
@@ -3945,14 +4091,18 @@ button.start-run.start-run-unlock:disabled{opacity:1!important;filter:none!impor
 #modal.char-marks-modal .char-marks-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
 #modal.char-marks-modal .char-marks-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
 .char-marks-tools select[data-char-marks-source]{flex:1 1 200px;min-width:0;max-width:340px}
-/* Final Countdown turns left under the turn number (mobile.js finalCountdownChips). */
-.lpbar .turn .final-countdown{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:2px;padding:1px 5px;border-radius:9px;font:800 11px/1.2 Arial,sans-serif;letter-spacing:0;color:#ffffff;background:#3a2a07e6;border:1px solid transparent}
-.lpbar .turn .final-countdown.enemy{color:#ffc0c0;background:#3a0b0be6;border-color:#d0675e}
-.lpbar .turn .final-countdown i{font-style:normal;font-size:10px}
-.lpbar .turn .final-countdown.urgent{animation:final-countdown-pulse .6s ease-in-out 4 alternate}
+/* Final Countdown turns left just under the turn pill (mobile.js finalCountdownChips). Discord Dec 9 (Nori): inside the
+   pill it was cut off by the pill's height (overflow hidden, and the Duel Disk look clips the pill), so the row hangs
+   below the header bar instead, out of the grid, white on dark with the pastel-blue UI edge. */
+.lpbar .final-countdowns{position:absolute;left:50%;top:100%;translate:-50% 0;margin-top:3px;display:flex;gap:4px;z-index:4;pointer-events:none}
+.lpbar .final-countdown{display:flex;align-items:center;justify-content:center;gap:3px;padding:2px 7px;border-radius:10px;font:800 13px/1.15 Arial,sans-serif;letter-spacing:0;white-space:nowrap;color:#ffffff;background:#0b1a2bf0;border:1.5px solid #bcdff6;box-shadow:0 1px 5px #000c}
+.lpbar .final-countdown.enemy{background:#3a0b0bf0}
+.lpbar .final-countdown i{font-style:normal;font-size:11px}
+.lpbar .final-countdown.urgent{animation:final-countdown-pulse .6s ease-in-out 4 alternate}
 @keyframes final-countdown-pulse{from{transform:scale(1)}to{transform:scale(1.12);box-shadow:0 0 10px #ff6b6b}}
-@media (prefers-reduced-motion:reduce){.lpbar .turn .final-countdown.urgent{animation:none}}
-.reduce-motion .lpbar .turn .final-countdown.urgent{animation:none}
+@media (prefers-reduced-motion:reduce){.lpbar .final-countdown.urgent{animation:none}}
+.reduce-motion .lpbar .final-countdown.urgent{animation:none}
+@media(max-height:550px){.lpbar .final-countdown{font-size:12px;padding:1px 6px}}
 /* Final Countdown finale, "Orbit of flames" (exodia-finale.js playCountdown). The stage is contained so its layers never
    repaint the page; flames use the duel's flame images (assets/effects), the burn the blue 5000+ ATK ones. */
 .final-countdown-finale{background:radial-gradient(ellipse at 50% 45%,#16263a,#03060c 72%);contain:strict}
@@ -4231,6 +4381,7 @@ html.performance-mode .shop-product.shop-deck::before,html.compatibility-mode .s
 :root[data-duel-theme="pixel-art"] .character-select-page .portrait[data-completed-level="6"]{box-shadow:inset 0 0 0 2px #fff,3px 3px 0 0 #000a}
 :root[data-duel-theme="pixel-art"] .character-select-page .level-badge[data-challenge-level="6"]{background:linear-gradient(100deg,#ff4f8b 0 12.5%,#ff9f43 0 25%,#ffe45c 0 37.5%,#5cf08f 0 50%,#45c8ff 0 62.5%,#8f6bff 0 75%,#ff5fd2 0 87.5%,#ff4f8b 0) 0 50%/200% 100%;text-shadow:1px 1px 0 #000}
 :root[data-duel-theme="pixel-art"] .character-select-page .portrait .relicless-clear-star{border-radius:0;box-shadow:var(--pix-frame);text-shadow:none}
+:root[data-duel-theme="pixel-art"] .character-select-page .portrait .easy-clear-flower{border-radius:0;box-shadow:var(--pix-frame)}
 /* Georgia's figures are old-style (0 reads as o): badge numbers use a lining serif. */
 :root:is([data-duel-theme="shadow-realm"],[data-duel-theme="millennium-stone"]) .character-select-page .level-badge strong{font-family:"Palatino Linotype","Times New Roman",serif;font-weight:700}
 /* Stacked curses (Nov 20): repeated curses show once with an xN badge in the corner. */
@@ -4268,7 +4419,7 @@ html.performance-mode .shop-product.shop-deck::before,html.compatibility-mode .s
 .cursed-reward>.run-strip{width:min(1100px,100%);margin:0 auto 10px;border:1px solid transparent;border-radius:12px}
 @media(orientation:landscape) and (max-height:500px){.cursed-reward>.run-strip{margin-bottom:5px}}
 /* Drag to attack (attack-drag.js, user 2026-11-21). Outlines and transforms only, so a drag stays cheap on old phones. */
-.duel .zone.can-attack{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.duel .zone.can-attack img{-webkit-user-drag:none}
+.duel .zone.can-attack,.zone.can-attack-next{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.duel .zone.can-attack img,.zone.can-attack-next img{-webkit-user-drag:none}
 .attack-drag-arrow{position:fixed;width:0;height:0;z-index:210;pointer-events:none;transform-origin:0 0}
 .attack-drag-arrow i{position:absolute;left:0;top:-2px;width:1px;height:4px;transform-origin:left center;background:#ff8a4c;opacity:.55}
 .attack-drag-arrow.on-target i{background:var(--ui-accent);opacity:.9}
@@ -4453,27 +4604,56 @@ dialog.survey-modal{width:min(820px,96vw)}
 .survey-banner p{margin:0;font-size:13px}
 @media(max-width:520px){.survey-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.survey-banner{flex-direction:column;align-items:stretch}}
 /* Difficulty before the save slot (user 2026-11-24): Normal is the main choice; Easy is small and quiet, on the left. */
-.difficulty-choice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;align-items:center}
-.difficulty-choice button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;white-space:normal;min-width:0}
-.difficulty-normal{padding:16px 18px;min-height:150px;justify-content:center}
-.difficulty-normal b{font-size:1.45em}
-.difficulty-normal small{font-size:.85em;opacity:.9}
-/* Greyish pastel blue so it reads as a real option, still small next to Normal (user, 2026-11-26, after Chamis on Discord). */
-.difficulty-easy{padding:8px 10px;background:#5f7d96;color:#eef4f9;border:1px solid #8fa9bf;box-shadow:none;font-size:.82em}
-.difficulty-easy:hover,.difficulty-easy:focus-visible{background:#6d8ca6;border-color:#a9c0d3}
-.difficulty-easy b{font-size:1.05em;font-weight:600}
-.difficulty-easy small{font-size:.86em;line-height:1.3}
-.difficulty-easy .difficulty-warn{color:#ffffff}
+/* New-run dialog (user, 2026-12-07): small Easy mode button with its warning underneath, an "or" divider, then the
+   challenge level beside a big "Start a normal run". */
+/* Discord 2026-12-08 (Thronior): on a phone the dialog's padding left less room than 86vw, so "Start a normal run"
+   ran past the dialog's right edge. The choice now stays inside the dialog, and on narrow screens the button wraps. */
+.difficulty-choice{display:grid;gap:14px;width:min(520px,86vw);max-width:100%;min-width:0}
+@media(max-width:520px){.difficulty-normal-row{gap:8px}.difficulty-choice .difficulty-level{padding:10px 8px}.difficulty-choice .difficulty-normal{min-width:0;min-height:96px;padding:10px 8px;font-size:1.05em;overflow-wrap:break-word}}
+.difficulty-easy-row{display:grid;justify-items:center;gap:5px}
+.difficulty-easy{padding:5px 16px;background:#3f6d93;color:#fff;border:0;box-shadow:none;font-weight:700;font-size:.85em}
+.difficulty-easy:hover,.difficulty-easy:focus-visible{background:#4c7ca4}
+.difficulty-warn{font-size:.66em;letter-spacing:.04em;font-weight:700;text-transform:uppercase;color:#ffffffb8;text-align:center}
+.difficulty-or{display:flex;align-items:center;gap:10px;color:#ffffff90;font-size:.75em}
+.difficulty-or::before,.difficulty-or::after{content:"";flex:1;height:1px;background:#ffffff30}
+.difficulty-normal-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:stretch}
+.difficulty-choice .difficulty-level{display:grid;place-items:center;gap:6px;padding:12px 18px;border:0;border-radius:12px;background:#ffffff14;box-shadow:none}
+.difficulty-choice .difficulty-level small{color:#ffffffb0;font-size:.75em}
+.difficulty-choice .difficulty-normal{min-height:120px;border:0;border-radius:12px;background:var(--ui-accent);color:#10202e;font-size:1.25em;font-weight:800;white-space:normal}
+.difficulty-choice .difficulty-normal:hover,.difficulty-choice .difficulty-normal:focus-visible{background:#d3eafa}
+.difficulty-confirm{margin:0 0 14px;max-width:440px;line-height:1.45}
+.difficulty-confirm-actions{display:flex;gap:10px;justify-content:flex-end}
 /* A once-per-Duel relic that already acted this Duel (user 2026-11-24). */
 .active-relic-strip button.used>.relic-artwork{filter:grayscale(1) brightness(.55)}
 .active-relic-strip button.used{opacity:.75}
 html.compatibility-mode .active-relic-strip button.used>.relic-artwork{filter:none;opacity:.45}
+/* A relic the player can activate right now (user 2026-12-08; relic-usable.js): a static pastel-blue ring inside the
+   icon (the strip clips anything outside it) and a small "play" badge, so colour is not the only sign. One short pulse
+   when it turns on; none with Performance Mode, Compatibility Mode or Reduce Motion. No yellow. */
+.active-relic-strip button.usable::after{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--ui-accent),inset 0 0 6px 2px rgba(var(--ui-accent-rgb),.55);pointer-events:none;animation:relic-usable-on .7s ease-out 1}
+@keyframes relic-usable-on{0%{opacity:0}35%{opacity:1;box-shadow:inset 0 0 0 2px var(--ui-accent),inset 0 0 12px 6px rgba(var(--ui-accent-rgb),.95)}}
+.active-relic-strip button>.relic-usable-badge{position:absolute;left:0;bottom:0;z-index:3;width:11px;height:11px;border-radius:0 5px 0 0;background:var(--ui-accent);pointer-events:none}
+.active-relic-strip button>.relic-usable-badge::after{content:'';position:absolute;left:4px;top:2.5px;border-style:solid;border-width:3px 0 3px 5px;border-color:transparent transparent transparent #0c1824}
+html.performance-mode .active-relic-strip button.usable::after,html.compatibility-mode .active-relic-strip button.usable::after{animation:none}
+html.compatibility-mode .active-relic-strip button.usable::after{box-shadow:inset 0 0 0 2px var(--ui-accent)}
+@media(prefers-reduced-motion:reduce){.active-relic-strip button.usable::after{animation:none}}
 /* CPU Stats (2026-11-24): opponents by tier, then one CPU's record against each duelist. */
 .cpu-stats-table th[scope=row] img{width:32px;height:32px;object-fit:cover;object-position:top;border-radius:6px}
 .cpu-stats-name{display:flex;align-items:center;gap:8px;padding:2px 4px;font-weight:700}
 .cpu-stats-head{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.cpu-stats-head img{width:56px;height:56px;object-fit:cover;object-position:top;border-radius:8px}.cpu-stats-head h2{margin:0}
 .cpu-tier-tabs{margin:10px 0 2px}
 /* Sandbox duels (sandbox-setup.js): the relic row in each seat's panel and the relic picker. Static styles only. */
+/* Free Duels' Tag Duel switch and Random button beside Exit / Deck editor (user, 2026-12-09), and the four seat tabs of a
+   Tag Duel in two rows. White and the theme's pastel blue only; one short transform on the knob, nothing animates idle. */
+.cpu-setup>header .sandbox-tag-toggle,.cpu-setup>header .sandbox-random{display:inline-flex;align-items:center;gap:7px}
+.sandbox-switch{position:relative;flex:none;width:30px;height:16px;border-radius:8px;background:#1b2b33;border:1px solid #7f98a3}
+.sandbox-switch::after{content:'';position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#dfe9ee;transition:transform .15s}
+.sandbox-tag-toggle[aria-checked="true"]{border-color:var(--ui-accent,#bcdff6);color:#fff}
+.sandbox-tag-toggle[aria-checked="true"] .sandbox-switch{background:var(--ui-accent,#bcdff6);border-color:var(--ui-accent,#bcdff6)}
+.sandbox-tag-toggle[aria-checked="true"] .sandbox-switch::after{transform:translateX(14px);background:#0b1820}
+.sandbox-random svg{width:16px;height:16px;flex:none}
+@media(prefers-reduced-motion:reduce){.sandbox-switch::after{transition:none}}
+.cpu-side-tabs.cpu-side-tabs-four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .sandbox-relics{flex-shrink:0;text-align:center;padding-top:4px}
 .sandbox-relics h3{font-size:11px;text-transform:uppercase;color:var(--ui-accent);margin:2px}
 .sandbox-relic-button{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:4px 6px}
@@ -4635,6 +4815,24 @@ button.draft-slot{font:inherit;color:inherit;cursor:grab;touch-action:none;user-
 .room-pages{display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px}
 .tag-join-screen .room-pages button,.room-pages button{flex:none;min-height:32px;min-width:44px;padding:2px 10px;font-size:18px}
 .room-list-note{margin:0;font-size:13px;opacity:.85}
+/* Spectating (spectate-ui.js, 2026-12-07): full or playing rooms come after the open ones, with a Watch tag. */
+.room-watch-tag{position:absolute;top:5px;left:6px;padding:1px 6px;border-radius:8px;background:var(--ui-accent);color:#10202c;font-size:10px;font-weight:700;line-height:1.4;letter-spacing:.04em;text-transform:uppercase}
+/* Spectating (spectate-ui.js, 2026-12-07): the between-duels screen and the duel's Watching tag. White and pastel blue, no box borders. */
+.spectate-screen{text-align:center}
+.spectate-players{display:flex;align-items:stretch;justify-content:center;gap:10px;height:min(170px,34vh)}
+.spectate-players .tag-player-portrait{border:0;max-width:170px;background:#ffffff12}
+.spectate-players .tag-player-portrait img{max-height:100%;max-width:100%;object-fit:contain}
+.spectate-players .tag-player-portrait strong{position:absolute;bottom:4px;left:0;right:0;color:#fff;font-size:12px;text-shadow:0 1px 2px #000}
+.spectate-team{display:flex;gap:6px;flex:1;justify-content:center}
+.spectate-away{opacity:.45}
+.spectate-versus{align-self:center;color:var(--ui-accent);font-weight:800}
+.spectate-score b{color:#fff}
+.spectate-notice,.spectate-note{color:var(--ui-accent);font-size:13px}
+.spectate-note{opacity:.8}
+#spectate-badge{position:fixed;top:calc(var(--safe-top) + 4px);left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;padding:3px 4px 3px 10px;border-radius:14px;background:#0c1c2ad9;color:#fff;font-size:12px;font-weight:700}
+#spectate-badge span{color:var(--ui-accent);text-transform:uppercase;letter-spacing:.05em}
+#spectate-badge button{border:0;border-radius:10px;padding:3px 10px;background:var(--ui-accent);color:#10202c;font-weight:700;font-size:12px}
+.hand .hand-hidden{pointer-events:none}
 
 /* Tag character select: the status banner runs under the top-right tools (absolute header), which hid long messages
    such as the Chinese connection advice (Discord 2026-11-27). Keep its text clear of them. */
@@ -4643,6 +4841,10 @@ button.draft-slot{font:inherit;color:inherit;cursor:grab;touch-action:none;user-
 
 /* Booster scouting (2026-11-27): ★ cards in the pack window, and how many the pack holds. */
 .pack-star-count{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:#ffffff;font-size:13px}
+/* The same count beside an opponent's guaranteed pack name (Colonelwheel, Discord Dec 14), in the row's own size. */
+.opponent .reward .pack-star-count{display:inline-flex;margin:0 0 0 6px;font-size:inherit;vertical-align:baseline}
+/* Bottom left: the price sits top left and the ★ toggle top right (Discord Dec 16: the count hid the price). */
+.shop-pack-stars{position:absolute;z-index:4;bottom:6px;left:6px;display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid #ffffff4d;border-radius:999px;background:#061418cc;color:#ffffff;font-size:13px;pointer-events:none} /* ★ cards in a shop pack, 50K survey Dec 10 */
 [data-pack-inspection] .cardbtn{position:relative}
 [data-pack-inspection] .pack-star{pointer-events:none}
 /* Saved decks (deck-slots.js, user 2026-11-27): the floppy icon's window on the deck screen. */
@@ -4684,6 +4886,10 @@ button.fusion-hint:hover b,button.fusion-hint:focus-visible b{text-decoration:un
 .music-opponent img{width:56px;height:56px;object-fit:cover;object-position:top;border-radius:8px}
 .music-opponent span{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .music-opponent.has-pick{outline:2px solid var(--ui-accent);outline-offset:-2px}
+/* Music per Screen (mobile.js screenMusicRoster): one button per screen, its picks below the name. */
+.screen-music-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:min(62dvh,560px);overflow:auto;padding:2px}
+.screen-music{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 10px;text-align:left;line-height:1.2;min-width:0}
+.screen-music small{opacity:.75;overflow-wrap:anywhere}.screen-music.has-pick{outline:2px solid var(--ui-accent);outline-offset:-2px}
 .music-pick-mark{position:absolute;top:4px;right:6px;color:#ffffff;font-size:14px}
 .music-list{display:flex;flex-direction:column;gap:6px;max-height:min(62dvh,560px);overflow:auto;padding:2px}
 .music-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #53798466;border-radius:10px;background:#0d222b}
@@ -4753,6 +4959,14 @@ button.fusion-hint:hover b,button.fusion-hint:focus-visible b{text-decoration:un
 .duel .duel-tools.duel-tools-right>.duel-square-button,.duel .duel-tools.duel-tools-right>.cheat-button{flex:0 0 auto;width:clamp(34px,6.4vmin,46px);min-width:0;height:clamp(34px,6.4vmin,46px);min-height:0;padding:0;display:inline-grid;place-items:center;border-radius:8px}
 .duel .duel-tools.duel-tools-right>.duel-square-button .navigation-icon{display:block;width:62%;height:62%;pointer-events:none}
 .duel .duel-tools.duel-tools-right>.cheat-button{font-size:clamp(17px,3.4vmin,24px)}
+/* Discord Dec 11 (Prunk44, unfolded phone): on wide screens a full hand reached under these corner buttons, so the last
+   card was partly covered. In landscape the hand row stops before the button column (phones in landscape keep their card
+   size: there the cards are sized by the row's height). */
+@media (orientation:landscape){.duel .hand{padding-inline-end:calc(clamp(34px,6.4vmin,46px) + 8px)}}
+/* Dec 11 review (ui2): in portrait the stacked Log button reached up over the last hand card's lower-right corner
+   (412x915, 360x800). There the buttons sit side by side in the strip under the hand (Options keeps the corner), so the
+   cards keep their full width. */
+@media (orientation:portrait){.duel .duel-tools.duel-tools-right{flex-direction:row;align-items:flex-end}}
 .duel .duel-tools.duel-tools-right>.duel-room-code{padding:2px 0;font-size:11px}
 /* Effect chooser (2026-11-29): one Activate opens this list of the card's effects, each with its own text. An action pop. */
 .action-pop.effect-chooser{width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 16px);gap:5px;padding:7px}
@@ -4763,8 +4977,12 @@ button.fusion-hint:hover b,button.fusion-hint:focus-visible b{text-decoration:un
 .effect-chooser .effect-choice span{font-size:12px;line-height:1.3;font-weight:400;opacity:.92}
 .effect-chooser .effect-chooser-cancel{text-align:center}
 /* The core's summoning-procedure question (2026-11-29): one row per condition, with its source and text. */
-.choices.procedure-choices{flex-direction:column;flex-wrap:nowrap;gap:6px}
-.choices.procedure-choices button.effect-choice{flex:none;min-width:0;text-align:left;padding:7px 9px}
+.choices.procedure-choices,.choices.option-choices{flex-direction:column;flex-wrap:nowrap;gap:6px}
+.choices.procedure-choices button.effect-choice,.choices.option-choices button.effect-choice{flex:none;min-width:0;text-align:left;padding:7px 9px}
+/* The core's option question (2026-12-10): Kunai with Chain's "both" lists its two bullets on two lines; the lines before
+   the bullets (who chooses, when) sit above the options. Long texts scroll with the prompt. */
+.choices.option-choices .effect-choice span{white-space:pre-line}
+.prompt .option-context{margin:0;font-size:12px;line-height:1.3;opacity:.92;text-align:left}
 /* Online chat, phase 1 (user, 2026-11-30): one speech-bubble button per room (online-chat.js), placed per screen
    by data-place; the duel draws its own square in the Log/Options stack. Static shadow only, no animation. */
 .online-chat-button{position:fixed;z-index:960;left:calc(var(--screen-left) + 6px);bottom:calc(var(--screen-bottom) + 6px);box-shadow:0 2px 8px #000a}
@@ -4814,6 +5032,16 @@ button.fusion-hint:hover b,button.fusion-hint:focus-visible b{text-decoration:un
 .online-chat-people[hidden]{display:none}
 .online-chat-mute{min-height:30px;padding:3px 9px;font-size:12px;border-radius:14px}
 .online-chat-mute[aria-pressed="true"]{opacity:.75;text-decoration:line-through}
+/* Team chat in 2v2 Draft rooms and spectator chat (user, 2026-12-08): a Team/All switch before the text box (pastel
+   blue while Team is on), a bracketed [Team] / [Spectator] tag before the name, a blue edge on team lines. */
+.online-chat-form .online-chat-channel{min-width:58px;padding:0 10px}
+.online-chat-form .online-chat-channel[hidden]{display:none}
+.online-chat-form .online-chat-channel[aria-pressed="true"]{background:#bcdff6;color:#10283a;border-color:#bcdff6}
+.online-chat-tag{color:#bcdff6;font-weight:700}
+.online-chat-tag::before{content:'['}
+.online-chat-tag::after{content:']'}
+.online-chat-messages li.team{box-shadow:inset 3px 0 0 #bcdff6}
+.online-chat-messages li.spectator{background:#26313b}
 .online-chat-messages li.pending{opacity:.6}
 .online-chat-text{white-space:pre-wrap}
 .online-chat-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -4897,4 +5125,663 @@ button.fusion-hint:hover b,button.fusion-hint:focus-visible b{text-decoration:un
 /* UI decisions 2026-12-01 (developer). A mandatory effect's card choice: its card pops up for 2 seconds, never in the way
    (selection-feedback.js forcedSourceArt). The locked Battle Phase button passes taps to its row, which says why in the
    top-right toast (mobile.js battlePhaseNotice). */
-.phases button[data-phase="8"]:disabled{pointer-events:none}
+.phases button[data-phase="8"]:disabled,.phases button[data-phase="256"]:disabled,.phases button[data-phase="512"]:disabled{pointer-events:none}
+/* Mods (mod-manager.js, 2026-12-01): an icon under the Discord icon opens the Mod Manager. */
+.mods-button{position:absolute;top:calc(max(12px,var(--safe-top)) + 46px);left:max(12px,var(--safe-left));z-index:25;width:38px;height:38px;min-height:0;display:grid;place-items:center;padding:8px;color:#c7cbff;background:#111b2ecc;border:0;border-radius:10px}
+.mods-button svg{width:100%;height:100%}.title .mods-button:hover{background:#1d3b47}
+.mods-count{position:absolute;right:-5px;bottom:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#bcdff6;color:#0c1824;font:700 11px/17px sans-serif;text-align:center}
+.mod-manager{display:grid;gap:10px;max-width:min(720px,92vw);min-width:0;overflow-wrap:anywhere}.mod-manager .actions{display:flex;gap:8px;flex-wrap:wrap}
+.mod-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:min(56vh,520px);overflow:auto}
+.mod-row{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px;border-radius:8px;background:#0c1824cc;border:1px solid #53798466}.mod-row.off{opacity:.62}
+.mod-row p{margin:4px 0}.mod-main{min-width:0}.mod-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:46%}.mod-actions button{min-height:0;padding:5px 9px;font-size:13px}
+.mod-actions .hidden{visibility:hidden}.mod-manager .danger{color:#ffb4b4}
+.mod-options{display:grid;gap:10px;margin:6px 0}.mod-option{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}.mod-option small{grid-column:1/-1}.mod-option select,.mod-option input[type=number]{min-width:110px}
+.mod-row{display:flex;gap:10px;align-items:flex-start}.mod-icon{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#0b1820;border:1px solid #bcdff633}
+.mod-icon.none{display:grid;place-items:center;color:#bcdff6aa}.mod-icon.none svg{width:26px;height:26px}.mod-row .mod-main{flex:1;min-width:0}
+.mod-head{display:flex;gap:10px;align-items:center;margin:0}
+.mod-code{color:#ffb4b4}.mod-status{color:#bcdff6}.mod-note{margin:0;padding:6px 10px;border-radius:6px;background:#122838}.mod-note.warn{background:#3a1f12cc}
+.mod-warning{padding:10px;border-radius:8px;background:#3a1f12cc;border:1px solid #ff9a9a66}.mod-warning p{margin:6px 0 0}
+/* Mod test from the Mod Maker (mod-test.js) */
+.mod-test-wait{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#050b10e6;padding:16px;overflow:auto}
+.mod-test-box{background:#0f1d27;border:1px solid #bcdff655;border-radius:10px;padding:18px;color:#e8f3f7;max-width:min(560px,94vw)}.mod-test-box h2{margin:0;color:#bcdff6}.mod-test-box p{margin:0}
+.mod-test-choice{display:flex;gap:8px;align-items:center}
+.mod-test-banner{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;padding:2px 10px;border-radius:999px;background:#0f1d27cc;color:#bcdff6;font-size:11px;white-space:nowrap;opacity:.85}
+/* Phones (user, Dec 10: the Mods window must not scroll sideways): long words wrap, buttons go under the mod. */
+@media (max-width:640px){.mod-row{flex-wrap:wrap}.mod-actions{max-width:none;flex-basis:100%;justify-content:flex-start;padding-left:0}.mod-actions .hidden{display:none}.mod-actions .mod-status{flex-basis:100%}}
+/* Mods (2026-12-07): more than 36 duelists keep six rows at the usual size in landscape and scroll for the rest;
+   3 or 4 loadouts sit two per row. */
+@media(orientation:landscape){.character-select-page .roster.roster-many{grid-template-rows:none;grid-auto-rows:calc((100% - 35px)/6);align-content:start;overflow-y:auto;overscroll-behavior:contain}}
+.variant-selector.variant-selector-many{grid-template-columns:repeat(2,minmax(0,1fr))}
+.variant-selector.variant-selector-many>small{grid-column:1/-1}
+/* Mods, step 6 (mod-events.js): speech bubbles beside duel portraits, event pictures and mod menus. */
+.duel-emote.duel-speech{font:600 14px/1.25 system-ui,sans-serif;max-width:min(240px,46vw);padding:8px 12px;border-radius:14px;background:#f4fbff;color:#0c1824;box-shadow:0 4px 14px #0008;white-space:normal;text-align:center}
+.duel-emote img{width:clamp(64px,16vmin,120px);height:auto;display:block}.duel-emote-picker button img{width:36px;height:36px;object-fit:contain;display:block}
+.duel-emote-picker button.duel-speech{font-size:12px;max-width:140px;white-space:normal}
+.mod-image{position:fixed;inset:0;z-index:4000;display:grid;place-items:center;background:#0009;cursor:pointer}
+.mod-image img{max-width:min(80vw,720px);max-height:80vh;border-radius:10px;box-shadow:0 8px 30px #000a}
+.mod-menu{display:grid;gap:10px;max-width:min(560px,90vw)}.mod-menu h3{margin:4px 0 0}.mod-menu p{margin:0}
+.mod-menu-image{max-width:100%;max-height:40vh;object-fit:contain;justify-self:center;border-radius:8px}
+/* Shop items that open a mod menu, and menu buttons that trade cards (mod-shop-ui.js menuItems, mod-events.js pickTrade). */
+.shop-product.mod-menu-item{cursor:pointer}.shop-product.mod-menu-item .price-badge{border-color:#bcdff6;color:#bcdff6}
+.mod-trade{display:grid;gap:10px;max-width:min(760px,92vw)}.mod-trade p{margin:0}.mod-trade .cardgrid{max-height:min(56vh,520px);overflow:auto}
+.mod-trade .cardbtn.selected{outline:3px solid #bcdff6;outline-offset:-3px;filter:brightness(1.1)}.mod-trade>button{justify-self:end;min-width:140px}
+/* Device stats → Online (Discord Dec 9): one tile per online mode, no portrait. */
+.online-record-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.online-record small{font-size:12px;opacity:.8}
+.mod-boss-intro{position:absolute;z-index:4;left:50%;bottom:6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;max-width:min(620px,90vw);text-align:center;pointer-events:none;animation:mod-boss-intro .45s ease-out both}.mod-boss-intro img{max-height:28vh;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 18px #bcdff677)}.mod-boss-intro p{margin:0;font:italic clamp(15px,2.4vw,22px) Georgia;color:#fff;text-shadow:0 2px 8px #000}@keyframes mod-boss-intro{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}@media(prefers-reduced-motion:reduce){.mod-boss-intro{animation:none}}
+/* Quick Match (2026-12-10, quick-match.js): the searching window and the third button next to Host and Join. */
+.quick-match{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:min(380px,80vw);text-align:center}.quick-match p{margin:0}
+.quick-match-status{font-size:20px;font-weight:bold;color:#fff}.quick-match-time{font-variant-numeric:tabular-nums;color:#bcdff6;min-height:1.2em}.quick-match-note{color:#bcdff6;min-height:1.2em}
+.quick-match-hint{font-size:12px;opacity:.75;max-width:360px}
+.quick-match-spinner{display:flex;gap:8px;height:18px;align-items:center}.quick-match-spinner i{width:12px;height:12px;border-radius:50%;background:#bcdff6;animation:quick-match-dot 1.2s ease-in-out infinite}.quick-match-spinner i:nth-child(2){animation-delay:.2s}.quick-match-spinner i:nth-child(3){animation-delay:.4s}
+@keyframes quick-match-dot{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.quick-match-spinner i{animation:none;opacity:.7}}
+.quick-match-players{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.quick-match-players:empty{display:none}
+.quick-match-players li{display:flex;flex-direction:column;align-items:center;gap:2px;width:96px;padding:6px;border:2px solid #91b6ba;border-radius:10px;background:#102832bb}.quick-match-players li.quick-match-you{border-color:#bcdff6}
+.quick-match-players img{width:72px;height:72px;object-fit:contain}.quick-match-players strong{font-size:13px;overflow-wrap:anywhere}.quick-match-players small{font-size:11px;color:#bcdff6}
+.quick-match[data-state="found"] .quick-match-players li{animation:quick-match-in .35s ease-out both}@keyframes quick-match-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.quick-match-buttons{display:flex;gap:10px;justify-content:center}.quick-match-buttons button{min-width:120px;min-height:40px}
+.collector-home .quick-match-button{grid-column:1/-1}
+/* Watch CPU duel and Run History replays on the duel screen (watch-duel.js, user Dec 10): the playback bar. */
+#watch-bar{position:fixed;top:calc(var(--safe-top) + 4px);left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;max-width:calc(100vw - 12px);padding:4px 6px;border-radius:12px;background:#0c1c2ad9;color:#fff;font-size:11px;font-weight:700}
+#watch-bar .watch-status{color:var(--ui-accent);padding:0 4px;white-space:nowrap}
+#watch-bar .watch-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#watch-bar button,#watch-bar select{border:0;border-radius:9px;padding:3px 8px;background:#ffffff24;color:#fff;font:inherit;min-height:22px}
+#watch-bar button:disabled{opacity:.45}
+#watch-bar .replay-modifiers{display:flex;gap:3px;max-width:100%;overflow-x:auto}
+#watch-bar .replay-modifiers button{padding:0;width:26px;height:26px;background:none}
+#watch-bar .replay-modifiers img{width:100%;height:100%;object-fit:contain}
+.duel-room-code:empty{display:none}
+#watch-bar.docked{top:auto;bottom:calc(var(--safe-bottom,0px) + 10px);left:var(--watch-left);transform:none;width:var(--watch-width);max-width:none;box-sizing:border-box}
+#watch-bar select{background:#1d3442}#watch-bar option{background:#0c1c2a;color:#fff}
+/* Watch CPU duel tournaments (cpu-tournament.js, user Dec 10): size choice, a two-sided portrait bracket with lines on the
+   fire background (embers, vector-backgrounds.js), the duelist picker, the VS intro, win animations and the champion
+   screen. Animations move only transform and opacity. */
+.cpu-tournament{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;padding:10px 12px;gap:8px;box-sizing:border-box;overflow:hidden}
+.cpu-tournament>header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cpu-tournament>header h2{margin:0 auto 0 4px;font-size:20px;text-shadow:0 2px 6px #000}
+.cpu-tournament .t-status{margin:0;color:#bcdff6;text-shadow:0 1px 4px #000}.cpu-tournament .t-winner-text{color:#ffd35a;font-weight:800}
+.t-actions{display:flex;gap:8px;flex-wrap:wrap}.t-actions button:disabled{opacity:.45;cursor:not-allowed}
+.t-sizes{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 26px;border-radius:14px;background:#08121bcc}.t-sizes p{margin:0;font-size:18px}.t-sizes button{min-width:220px;font-size:18px;padding:12px 18px}.t-sizes small{opacity:.75}
+.t-bracket{--face:64px;flex:1;min-height:0;overflow:auto;display:flex}
+.t-size-16{--face:48px}.t-size-32{--face:38px}
+.t-tree{position:relative;display:flex;align-items:stretch;gap:calc(var(--face)*.55);margin:auto;padding:6px 10px 10px;min-height:100%;box-sizing:border-box}
+.t-lines{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.t-lines path{fill:none;stroke:#bcdff655;stroke-width:2;stroke-linejoin:round}.t-lines path.lit{stroke:#bcdff6;stroke-width:2.5;filter:drop-shadow(0 0 3px #bcdff6)}
+.t-lines path.fresh{stroke-dasharray:1;animation:t-draw .9s .35s ease-out both}
+@keyframes t-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.t-col{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+.t-col h3{margin:0 0 4px;font-size:11px;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em;color:#bcdff6;text-shadow:0 1px 3px #000}
+.t-col .t-matches{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:calc(var(--face)*.22)}
+.t-match{display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:10px;background:#08121bb3;border:1px solid #bcdff633}
+.t-match.current{border-color:#bcdff6;animation:t-pulse 1.6s steps(16) infinite}
+@keyframes t-pulse{50%{box-shadow:0 0 14px 2px #bcdff6aa}}
+.t-face{position:relative;display:grid;place-items:center;width:var(--face);height:var(--face);padding:0;border:2px solid #bcdff655;border-radius:9px;background:#0c1c2a;overflow:hidden;color:#bcdff6;font:inherit}
+.t-face img{width:100%;height:100%;object-fit:cover;object-position:top}
+.t-face b{font-size:calc(var(--face)*.42);line-height:1}.t-face.empty{border-style:dashed;cursor:pointer}.t-face.later{opacity:.5}
+button.t-face:hover{border-color:#bcdff6;transform:scale(1.06)}
+.t-face.won{border-color:#bcdff6;box-shadow:0 0 8px #bcdff6aa}.t-face.lost img{filter:grayscale(1) brightness(.45)}.t-face.lost{border-color:#ffffff22}
+.t-face.fresh-won{animation:t-winflash .9s ease-out both}
+@keyframes t-winflash{0%{transform:scale(1)}35%{transform:scale(1.22);box-shadow:0 0 22px 6px #bcdff6}100%{transform:scale(1)}}
+.t-face.fall{animation:t-fall .8s ease-in both}
+@keyframes t-fall{0%{transform:none}20%{transform:translateX(-4px) rotate(-4deg)}40%{transform:translateX(4px) rotate(4deg)}60%{transform:translateX(-2px)}100%{transform:translateY(3px) scale(.92)}}
+.t-face.arrive{animation:t-arrive .7s 1.05s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes t-arrive{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.t-center .t-matches{justify-content:center;gap:8px}
+.t-match.t-final{flex-direction:row;align-items:center;gap:8px;padding:6px 8px}.t-final .t-face{width:calc(var(--face)*1.25);height:calc(var(--face)*1.25)}
+.t-vs{font-size:16px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 8px #bcdff6}
+.t-crown{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:calc(var(--face)*.4)}
+.t-crown small{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#bcdff6;text-shadow:0 1px 3px #000}.t-crown.has-champion small{color:#ffd35a}
+.t-crown .t-face{width:calc(var(--face)*1.6);height:calc(var(--face)*1.6);border-radius:12px}
+.t-crown.has-champion .t-face{border-color:#fff;box-shadow:0 0 18px 4px #bcdff6cc}
+.t-picker{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:10px;background:#000a}
+/* Discord/flag Dec 11: max-height:100% of the picker's auto-sized grid row never held the box, so on phones it grew past the screen and the duelist grid could not scroll. */
+.t-picker-box{display:flex;flex-direction:column;gap:8px;width:min(900px,100%);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);box-sizing:border-box;padding:10px;border:1px solid #2e4f5b;border-radius:12px;background:#0f2230}
+.t-picker-box header{display:flex;align-items:center;gap:8px}.t-picker-box header h3{margin:0 auto 0 0}.t-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.t-picker-grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.t-pick{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:1px solid transparent;border-radius:8px;background:#ffffff0d;color:#fff;font:inherit}
+.t-pick img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:6px}.t-pick.selected{border-color:#bcdff6}
+.t-pick span{font-size:11px;line-height:1.15;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* VS intro before each duel. */
+.t-intro{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:4vw;background:#000c;overflow:hidden;animation:t-fade .25s both}
+.t-intro-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:t-flash .5s .55s both;pointer-events:none}
+@keyframes t-flash{0%{opacity:0}20%{opacity:.75}100%{opacity:0}}
+.t-intro-side{display:flex;flex-direction:column;align-items:center;gap:8px}.t-intro-side img{width:min(30vw,34vh);aspect-ratio:1;object-fit:cover;object-position:top;border:3px solid #bcdff6;border-radius:16px;box-shadow:0 0 28px #bcdff688}
+.t-intro-side strong{font-size:clamp(15px,2.4vw,24px);text-shadow:0 2px 6px #000}
+.t-intro-side.a{animation:t-in-left .55s cubic-bezier(.2,.9,.3,1.2) both}.t-intro-side.b{animation:t-in-right .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes t-in-left{from{transform:translateX(-70vw) rotate(-8deg)}to{transform:none}}@keyframes t-in-right{from{transform:translateX(70vw) rotate(8deg)}to{transform:none}}
+.t-intro-vs{z-index:1;font-size:clamp(40px,8vw,86px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 18px #bcdff6,0 4px 0 #000;animation:t-slam .45s .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes t-slam{from{opacity:0;transform:scale(3.2)}to{opacity:1;transform:none}}
+.t-intro-round{position:absolute;bottom:12%;left:0;right:0;margin:0;text-align:center;font-size:clamp(14px,2vw,20px);text-transform:uppercase;letter-spacing:.2em;color:#bcdff6;animation:t-fade .4s .8s both}
+@keyframes t-fade{from{opacity:0}to{opacity:1}}
+/* Champion screen. */
+.t-champion-screen{position:absolute;inset:0;z-index:25;display:grid;place-items:center;overflow:hidden;background:#000d;animation:t-reveal .6s 1.6s both}
+.t-champion-screen.again{animation-delay:0s}
+@keyframes t-reveal{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+.t-rays{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(#bcdff62e 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:t-spin 24s linear infinite}
+@keyframes t-spin{to{transform:rotate(1turn)}}
+.t-sparks{position:absolute;left:50%;top:44%}.t-sparks i{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:#ffd35a;box-shadow:0 0 10px #ffd35a;opacity:0;animation:t-spark 2.4s var(--d) ease-out infinite;transform:rotate(var(--a))}
+@keyframes t-spark{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-34vmin) scale(1)}}
+.t-champ-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px}
+.t-champ-card>small{font-size:clamp(14px,2vw,20px);text-transform:uppercase;letter-spacing:.25em;color:#ffd35a;text-shadow:0 0 10px #000;animation:t-fade .5s 2s both}
+.t-champ-portrait{width:min(42vw,40vh);aspect-ratio:1;border:3px solid #fff;border-radius:18px;overflow:hidden;box-shadow:0 0 40px 8px #bcdff6aa;animation:t-rise .9s 1.7s cubic-bezier(.2,1.4,.4,1) both}
+.t-champ-portrait img{width:100%;height:100%;object-fit:cover;object-position:top}
+@keyframes t-rise{from{opacity:0;transform:translateY(40px) scale(.6)}to{opacity:1;transform:none}}
+.t-champ-card h2{margin:6px 0 0;font-size:clamp(22px,3.6vw,40px);color:#ffd35a;text-shadow:0 3px 0 #000,0 0 16px #000;animation:t-slam .5s 2.2s cubic-bezier(.3,1.8,.5,1) both}
+.t-champ-card p{margin:0;color:#bcdff6;animation:t-fade .5s 2.4s both}
+.t-champ-buttons{display:flex;gap:8px;margin-top:8px;animation:t-fade .5s 2.6s both}
+.t-champion-screen.again *{animation-delay:0s!important}.t-champion-screen.again .t-sparks i{animation-delay:var(--d)!important}
+@media(max-width:560px){.cpu-tournament{padding:8px}.cpu-tournament>header h2{font-size:15px;white-space:normal}.t-bracket{--face:46px}.t-size-16{--face:38px}.t-size-32{--face:32px}}
+@media(prefers-reduced-motion:reduce){.cpu-tournament *{animation-duration:.01s!important;animation-iteration-count:1!important}}
+/* Tournament settings (user, Dec 12): the gear in the header, the rules line, best-of scores, the double-elimination
+   grand final and losers' bracket (plain columns, no lines), and the settings window. White and pastel blue only. */
+.cpu-tournament>header .t-gear{min-width:40px;min-height:40px;padding:6px;color:#fff}
+.t-rules{margin:0;font-size:12px;color:#bcdff6;text-shadow:0 1px 3px #000}.t-rules i{font-style:normal;white-space:nowrap}
+.t-sizes .t-rules{text-align:center;max-width:260px;font-size:13px}
+.t-status-score{margin-left:6px;padding:0 6px;border:1px solid #bcdff6;border-radius:8px;color:#fff;font-variant-numeric:tabular-nums}
+/* Free Duels tournaments (sandbox-setup.js, user Dec 13): the player's own face has a pastel blue ring and a small "You"
+   tag; the note under the size buttons; "You are out" in the status line. */
+.t-face.t-you{border-color:#bcdff6;box-shadow:0 0 0 2px #bcdff655}.t-you-tag{position:absolute;left:0;right:0;bottom:0;padding:1px 0;background:#08121bdd;color:#bcdff6;font:700 calc(var(--face)*.2)/1.1 inherit;font-style:normal;text-align:center;text-transform:uppercase;letter-spacing:.04em}
+.t-uc-tag{position:absolute;top:2px;right:2px;padding:1px 3px;border-radius:4px;background:#352250;color:#fff;font:700 calc(var(--face)*.17)/1.1 Arial,sans-serif;font-style:normal;letter-spacing:.3px;pointer-events:none;text-shadow:0 1px 2px #000}
+.t-crown .t-you-tag,.t-final .t-you-tag{font-size:calc(var(--face)*.24)}.t-face.lost .t-you-tag{opacity:.6}
+.t-sizes .t-player-note{max-width:260px;font-size:13px;text-align:center;color:#bcdff6;opacity:.9}.t-status .t-out{font-weight:700;color:#fff}
+/* Tag tournaments (Dec 14): the size screen's Tag Duel switch, a team's two portraits side by side, the picker's seat switch. */
+.t-sizes .t-tag-toggle{display:inline-flex;align-items:center;gap:9px;min-width:0;font-size:16px;padding:8px 16px}
+.t-team{display:flex;width:100%;height:100%}.t-team>span{position:relative;flex:1;min-width:0;overflow:hidden}.t-team>span+span{border-left:1px solid #bcdff655}.t-team img{width:100%;height:100%;object-fit:cover;object-position:top}
+.t-intro-team .t-team{gap:8px;width:auto;height:auto}.t-intro-team .t-team>span{overflow:visible}.t-intro-team .t-team>span+span{border:0}.t-intro-side.t-intro-team img{width:min(17vw,22vh)}
+.t-champ-portrait.t-champ-team{width:min(60vw,46vh);aspect-ratio:2/1}
+.t-seat-switch{display:inline-flex;gap:4px;margin:0 auto 0 10px}.t-seat-switch button{padding:4px 10px;font-size:13px}.t-seat-switch button.active{background:#bcdff6;color:#08121b;border-color:#bcdff6}
+.t-match{position:relative}
+.t-score{position:absolute;top:-7px;right:-7px;z-index:2;padding:0 5px;border:1px solid #bcdff6;border-radius:8px;background:#0c1c2a;color:#fff;font:700 10px/16px sans-serif;font-style:normal;pointer-events:none}
+.t-intro-round b{font-weight:inherit}
+.t-bracket.t-double{flex-direction:column;gap:12px}.t-double>.t-tree,.t-double>.t-losers{flex-shrink:0}.t-double .t-tree{margin:0 auto;min-height:0}
+.t-gf{margin-bottom:4px}
+.t-losers{margin:0 auto;padding:8px 10px 12px;border-top:1px solid #bcdff633}
+.t-losers-title{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#bcdff6;text-shadow:0 1px 3px #000}
+.t-lcols{display:flex;align-items:stretch;gap:calc(var(--face)*.4)}
+.t-losers .t-face{width:calc(var(--face)*.8);height:calc(var(--face)*.8)}
+.t-settings{width:min(520px,78vw);display:flex;flex-direction:column}
+.t-settings .t-settings-note{margin:0 0 4px;font-size:13px;color:#bcdff6}
+.t-settings .set-row{padding:10px 0}.t-settings .set-text b{font-size:14px}.t-settings .set-text small{font-size:12px}
+.t-settings .set-row select{flex:none;max-width:56%}
+.t-set-lp{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:55%}.t-set-lp select{max-width:100%!important}
+.t-set-lp input{width:110px;min-height:38px;padding:0 8px;border-radius:7px;background:#0c222d;color:#f2f6f3;border:1px solid #537984}
+.t-settings.locked .set-row{cursor:default;opacity:.7}
+/* Secret-type rarities a mod names (Secret, Ghost, Starlight, Collector's...; pack-opening.js shineOf, Dec 10): the Ultra
+   look and effects with their own pink-and-cyan frame and label. Static colours only (cheap on low-end phones). */
+.pack-pull.turned.secret{border-color:#ffc2f4;box-shadow:0 0 22px #ff8ae699,0 0 6px #9afcffcc}
+.pack-pull.turned.secret::before{border-color:#9afcff}
+.pack-pull.secret b,.secret>.pack-summary-rarity{background:linear-gradient(100deg,#ffd0f6,#c4f8ff 50%,#e3ccff);color:#2b1236}
+.pack-summary-card.secret{border-color:#ffc2f4;box-shadow:0 0 10px #ff8ae677}
+/* Watch CPU duel / Free Duels: Exit is a cross at the far right of the header (user, 2026-12-11) */
+.cpu-setup>header .cpu-exit{width:36px;padding:0;display:inline-grid;place-items:center;font:400 24px/1 Arial,sans-serif}
+/* Credits window, Settings › About and Tutorial (user, 2026-12-11): one folding group per section, pastel blue titles */
+.credits{line-height:1.45}
+.credits>details.credits-group{margin:8px 0;padding:10px 14px;background:#0c222d99;border-radius:10px}
+.credits-group>summary{cursor:pointer;font-weight:700;color:#bcdff6}
+.credits-group[open]>summary{margin-bottom:6px}
+.credits-group ul{margin:6px 0 2px;padding-left:20px}
+.credits-group li{margin:4px 0}
+.credits-group p{margin:6px 0}
+.credits-group a{color:#bcdff6}
+.credits>p.muted{margin-top:12px}
+.credits>h2{margin:0 0 8px;font-size:1.5em;line-height:1.2;color:#fff}
+.credits>p:first-of-type{margin-top:0}
+/* A run timeline's duel with "shop": false (run_timeline.py, mobile.js renderClosedShop): no shop, only the way on. */
+.closed-shop{margin:clamp(24px,8vh,90px) auto 0;max-width:min(520px,86vw);padding:18px 22px;border:1px solid #bcdff655;border-radius:10px;background:#0b1a2acc;color:#fff;text-align:center;font-size:clamp(14px,1.6vw,18px);line-height:1.4}
+.closed-shop h3{margin:0 0 6px;color:#bcdff6;font-size:1.15em}
+/* Near-square portrait screens (open foldables, Discord Dec 13: 2256x2504): the field filled the screen and the hand
+   row stayed 100px, so hand cards were tiny. From 4:5 up to square the hand row grows with the screen width (14vw, up to
+   180px) and the field gives up that height. Phones (narrower) and landscape screens keep their layout. */
+@media(orientation:portrait) and (min-aspect-ratio:4/5){
+ .duel-main{grid-template-rows:28px minmax(0,1fr) clamp(100px,14vw,180px)}
+}
+/* A large UI Scale on a small screen (Discord Dec 13, Omni Banishment): the duel prompts shrank until their header and
+   cards were gone, the confirm and decline buttons wrapped onto two rows, and the Chain button could sit on the decline
+   cross (mobile.js syncModalChain). A short landscape duel area lets the window cover the space it kept free below
+   (portrait keeps it for Log and Options), one row of cards stays (the window scrolls to it) and ✓ and ✕ sit side by
+   side; at ordinary sizes the first value of each max() wins. */
+.duel .duel-main .selection-dialog{max-height:max(calc(88% - 8px),min(88%,240px))}
+@media(orientation:portrait){.duel .duel-main .selection-dialog{max-height:calc(100% - 50px)}}
+@media(orientation:landscape) and (max-height:500px){.duel .duel-main .selection-dialog{max-height:max(calc(100% - 50px),min(98%,240px))}}
+.duel .selection-dialog>.selection-actions>button:is(.duel-confirm,.duel-cancel){max-width:calc(50% - 4px)}
+.duel .selection-dialog>.prompt>.cardgrid{min-height:64px}
+/* The row around ✓ and ✕ spans the window: taps on its empty part reach what lies under it (Log and Options on
+   a phone in landscape), as in field selections. */
+.duel .selection-dialog>.selection-actions{pointer-events:none}.duel .selection-dialog>.selection-actions>button{pointer-events:auto}
+/* A field selection grows up from the foot of the field; when it would be taller than the duel area its panel scrolls
+   (heading first) instead of the heading going up under the LP bar. */
+.duel .field-selection{max-height:calc(100% - 4px)}.duel .field-selection>.field-selection-panel{flex:0 1 auto;min-height:0;overflow-y:auto}
+/* Prompts without a selection (Activate effect?, Confirm effect): their ✓ and ✕ stay at the foot of the window while
+   the rest scrolls. */
+.duel .duel-main>.prompt>.choices:has(>:is(.duel-confirm,.duel-cancel)){position:sticky;bottom:-12px;margin-bottom:-12px;padding-bottom:12px;background:#132d39}
+/* The duel area measures itself (in zoomed pixels, so UI Scale counts); when it is shorter than 300px the prompt header
+   is compact (the relic name without its "Relic effect" label), View field sits beside the heading, ✓ and ✕ sit
+   close together in the middle and a prompt without a selection moves up and grows. The Chain button keeps off them in
+   mobile.js (syncModalChain). */
+.duel:not(.cpu-watch)>.duel-main{container:duel-area/size}
+@container duel-area (max-height:300px){
+ .duel :is(.selection-dialog>.selection-actions,.field-selection>.selection-actions,.duel-main>.prompt>.choices)>button:is(.duel-confirm,.duel-cancel){flex:0 0 56px;min-width:0}
+ .duel .duel-main>.prompt>.choices:has(>.duel-cancel){justify-content:center}
+ .duel .duel-main>.prompt{top:4%;max-height:92%}
+ .prompt>.view-field-button{flex:none;min-height:0;padding:2px 8px;font-size:11px}
+ .selection-dialog>.prompt{padding:5px;gap:3px}
+ .selection-dialog>.prompt:not(:has(>.prompt-card))>.view-field-button{position:absolute;top:5px;right:5px;z-index:1}
+ .selection-dialog>.prompt:not(:has(>.prompt-card,>.prompt-relic))>h3{padding-right:80px}
+ :is(.prompt,.field-selection-panel) .prompt-relic{margin:0}:is(.prompt,.field-selection-panel) .prompt-relic img{width:20px;height:20px}
+ :is(.prompt,.field-selection-panel) .prompt-relic small{display:none}
+ /* Portrait: a selection window also covers the LP bar and the strip kept for Log and Options, with ✓ and ✕ at the left,
+    clear of them; a field selection also reaches over the LP bar, so its heading stays in view above its scrolling
+    cards; a prompt without a selection stops above Log and Options. */
+ @media(orientation:portrait){
+  .duel .duel-main .selection-dialog{top:-28px;max-height:calc(100% + 28px)}
+  .duel .duel-main .field-selection:not(.field-hint){top:-28px;max-height:none;justify-content:flex-end;gap:3px}
+  .duel :is(.selection-dialog,.field-selection)>.selection-actions{justify-content:flex-start}
+  .duel .duel-main :is(.selection-dialog>.selection-actions,.field-selection>.selection-actions,.duel-main>.prompt>.choices)>button:is(.duel-confirm,.duel-cancel){flex-basis:44px}
+  .duel .duel-main>.prompt{max-height:calc(96% - 54px)}
+ }
+}
+/* === Deck builder rework (user, 2026-12-15; deck-bar.js) ==================================================
+   One layout for every Duel Look. Top bar: seven filter boxes, clear search / clear all, the search box over the deck
+   count, then LP and the menu buttons with the Next duel arrow under them. Row under it: ★ All, Deck status, Sort and the
+   Attribute/Type counts; in the split view that row sits over the Collection and the Deck pane starts beside it.
+   Colours come from each Look's own button variables. Flat fills and borders only: nothing here adds a filter or a
+   shadow to the scrolling card grids. */
+:root{--deck-box:48px;--deck-box-gap:clamp(6px,1.4vw,20px);--deck-row:30px}
+@media(max-width:1100px){:root{--deck-box:44px;--deck-box-gap:7px}}
+@media(max-height:500px){:root{--deck-box:38px;--deck-box-gap:5px;--deck-row:28px}}
+/* The boxes */
+.deck-bar{display:flex;align-items:center;gap:var(--deck-box-gap);min-width:0}
+.deck-bar-box{position:relative;flex:0 1 var(--deck-box);width:var(--deck-box);height:auto;aspect-ratio:1;min-width:0;min-height:0;padding:0;display:grid;place-items:center;overflow:hidden;background:var(--btn-bg,#183f50);border:1px solid var(--btn-line,#537e8b);color:var(--btn-text,#ffffff);border-radius:var(--btn-radius,5px);box-shadow:var(--btn-shadow,none);font-weight:800;line-height:1}
+button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
+.deck-bar-text{font-size:calc(var(--deck-box)*.4);letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap}
+.deck-bar-text.small{font-size:calc(var(--deck-box)*.31)}
+.deck-bar-text.letter{font-size:calc(var(--deck-box)*.58)}
+.deck-bar-text.tiny{font-size:calc(var(--deck-box)*.24)}
+.deck-bar-icon{width:76%;height:76%;object-fit:contain;pointer-events:none}
+.deck-bar-icon.off{filter:grayscale(1);opacity:.5}
+.deck-bar-effects .deck-bar-icon{width:100%;height:100%;image-rendering:pixelated}
+.deck-bar-effects small{position:absolute;right:1px;top:1px;min-width:15px;padding:1px 3px;border-radius:8px;background:var(--ui-active);color:#ffffff;font-size:10px;line-height:13px;text-align:center}
+.deck-bar-star{position:absolute;left:50%;top:5%;width:58%;height:auto;translate:-50% 0;pointer-events:none}
+.deck-bar-text.level{position:relative;align-self:end;margin-bottom:9%;font-size:calc(var(--deck-box)*.3);text-shadow:0 0 2px var(--deck-level-halo,#000),0 0 2px var(--deck-level-halo,#000)}
+.deck-bar-text.level.small{font-size:calc(var(--deck-box)*.26)}.deck-bar-text.level.tiny{font-size:calc(var(--deck-box)*.21)}
+/* A card in its frame colour, and a Spell/Trap frame carrying its property symbol */
+.frame-face{position:relative;display:block;width:50%;aspect-ratio:59/86;border-radius:3px;background:#d27a3a;box-shadow:inset 0 0 0 1.5px #0009}
+.frame-face::after{content:"";position:absolute;left:14%;right:14%;top:20%;height:42%;border-radius:1px;background:#0a1c24cc}
+.frame-face.f-normal{background:#d9b96c}.frame-face.f-effect{background:#d27a3a}.frame-face.f-ritual{background:#5f8fd6}.frame-face.f-fusion{background:#9a5fd0}
+.frame-face.f-synchro{background:#e9e9e9}.frame-face.f-xyz{background:#2b2b2b}.frame-face.f-link{background:#2c62b8}
+.frame-face.f-spell{background:#2fa86a}.frame-face.f-trap{background:#cc3f93}
+.frame-face.f-monster{background:linear-gradient(135deg,#d9b96c 50%,#d27a3a 50%)}
+.frame-face.with-symbol::after{display:none}
+.frame-face.with-symbol svg{position:absolute;left:8%;top:50%;width:84%;height:auto;translate:0 -50%;color:#ffffff}
+/* Clear search over clear all */
+.deck-bar-clear{display:flex;flex:none;flex-direction:column;gap:4px}
+.deck-bar-mini{width:calc(var(--deck-box)*.66);height:calc(var(--deck-box)/2 - 2px);min-width:0;min-height:0;padding:0;display:grid;place-items:center;background:var(--btn-bg,#183f50);border:1px solid var(--btn-line,#537e8b);color:var(--btn-text,#ffffff);border-radius:var(--btn-radius,5px);font-size:max(10px,calc(var(--deck-box)*.25));font-weight:800;line-height:1;letter-spacing:0;opacity:.6}
+.deck-bar-mini.on{opacity:1}
+.deck-bar-mini svg{width:auto;height:62%;aspect-ratio:1}
+@media(pointer:coarse){.deck-bar-mini{width:calc(var(--deck-box)*.76)}}
+/* The search box */
+.deck-bar-search{min-width:0;width:100%;height:28px;margin:0;padding:0 8px;border:1px solid var(--btn-line,#537e8b);border-radius:var(--btn-radius,5px);background:#07141bcc;color:#ffffff;font-size:16px;font-weight:700;outline-offset:1px}
+.deck-bar-search::placeholder{color:#ffffffa6;opacity:1}
+.deck-bar-search::-webkit-search-cancel-button{display:none}
+/* The split view's sort row sits at z-index 7, over the card marks (5) and under the top bar (8), so the ★ All menu
+   is never drawn under the card stars (Discord Dec 16). */
+/* Solo's top bar */
+#app .page.deck-rework>header{display:grid;grid-template-columns:auto auto minmax(90px,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"boxes clear search tools" "boxes clear count arrow";align-items:center;gap:3px 10px;min-height:0;padding:6px 12px 5px;position:relative;z-index:8;overflow:visible}
+#app .page.deck-rework>header>h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#app .deck-rework>header>.deck-bar{grid-area:boxes}
+#app .deck-rework>header>.deck-bar-clear{grid-area:clear}
+#app .deck-rework>header>.deck-bar-find{display:contents}
+#app .deck-rework>header .deck-bar-search{grid-area:search}
+#app .deck-rework>header .draft-count{grid-area:2/3/3/5;padding-right:96px;margin:0;min-width:0;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .deck-rework>header>.tools{grid-area:tools;align-self:start;gap:5px}
+#app .deck-rework>header>.tools>button{width:auto;height:30px;min-width:34px;min-height:30px;padding:0 8px;font-size:12px}
+#app .deck-rework>header>.tools>button:has(svg,img){width:34px;padding:0}
+#app .deck-rework>header>.tools>button :is(.navigation-icon,.ui-icon){width:20px;height:20px}
+#app .deck-rework>header .route-lp.deck-lp{display:inline-flex;flex:none;flex-direction:row;flex-wrap:nowrap;align-items:baseline;justify-content:flex-start;gap:4px;width:auto;min-width:max-content;max-width:none;font-size:17px;margin-right:2px;white-space:nowrap}
+/* The type tabs, kept for the shoulder buttons: in the page but never shown, never focused, never tapped. */
+.deck-tab-steps{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.deck-rework .deck-extra-count{font-size:0}.deck-rework .deck-extra-count .deck-kind{font-size:13px}
+.deck-copy-limit::before{content:"· "}.deck-copy-limit.usual{display:none}
+/* Next duel: a real arrow (every Look), hanging from the top bar into the row below */
+.deck-count-arrow>span{clip-path:polygon(0 30.500%,38% 30.500%,38% 0,100% 50%,38% 100%,38% 69.500%,0 69.500%)}
+#app .deck-rework>header>.deck-count-arrow{grid-area:arrow;position:relative;inset:auto;justify-self:end;align-self:start;flex:none;width:86px;height:56px;margin:6px 0 -48px;z-index:9}
+#app .deck-rework>header>.deck-count-arrow .tag-next-label{left:5px}
+#app .deck-rework>header>.deck-count-arrow .tag-next-label strong{font-size:16px}
+/* The row under the bar */
+#app .deck-rework .draft-scroll{padding-top:6px}
+#app .deck-rework .deck-sort-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px;padding-right:96px;min-height:var(--deck-row)}
+#app .deck-sort-row>select,#app .deck-sort-row>button,#app .deck-sort-row .mark-all>summary{height:var(--deck-row);min-height:var(--deck-row);margin-left:0}
+#app .deck-sort-row>select{padding-block:0}
+#app .deck-sort-row>.deck-deselect{min-width:var(--deck-row)}
+.deck-sort-row>.deck-traits-line{flex:1 1 0;min-width:0;margin:0;flex-wrap:nowrap;overflow:hidden;font-size:13px;gap:4px 10px}
+.deck-sort-row>.deck-traits-line:empty{display:none}
+.deck-sort-row>.deck-traits-line .deck-traits{flex-wrap:nowrap}
+.deck-notes{flex:none;margin:0 0 6px;font-size:12px}.deck-notes p{margin:0}
+/* Split view: the row sits over the Collection, the Deck pane starts level with it */
+#app .deck-rework .draft-card-scroll.deck-split{gap:10px}
+#app .deck-rework .deck-sort-row.split{position:relative;z-index:7;flex-wrap:nowrap;height:var(--deck-row);margin:0 0 calc(-1*var(--deck-row)) calc((100% - 10px)*var(--split-deck)/(var(--split-deck) + var(--split-rest)) + 10px)}
+#app .deck-rework .deck-sort-row.split>.deck-deselect{display:none}
+#app .deck-rework .deck-split>.collection-pane{margin-top:calc(var(--deck-row) + 6px)}
+/* Pane headings: name and count in one weight, Clear deck at the Deck heading's end */
+.deck-split-pane>h3{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:17px;font-weight:800;letter-spacing:0}
+.deck-split-pane>h3 span{margin-left:0;color:inherit;font-weight:800}
+.deck-pane-clear{flex:none;width:26px;height:26px;min-height:0;margin-left:auto;padding:0;display:grid;place-items:center;background:none;border:0;border-radius:4px;color:inherit}
+.deck-pane-clear svg{width:19px;height:19px}
+.deck-split-pane>h3>.deck-extra-toggle{margin-left:auto}
+/* Tag, Draft Duels and Ultimate Collector: the same boxes and search box on one row over their Deck status / Sort row */
+.deck-quick-types{display:flex;flex:none;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.deck-quick-types>button{min-height:28px;padding:3px 8px;font-size:12px;line-height:1.2}
+.deck-rework .deck-quick-types{padding-inline-end:92px}
+.deck-rework .deck-sort-row>.deck-quick-types{flex-wrap:nowrap;margin:0;padding:0}
+.deck-sort-row>.deck-quick-types>button{height:var(--deck-row);min-height:var(--deck-row)}
+.deck-bar-row{display:flex;flex:none;align-items:center;gap:8px;margin:4px 0 6px;min-width:0}
+.deck-bar-row>.deck-bar-search{flex:1 1 120px;width:auto;height:30px}
+:where(.deck-bar-row)+.deck-filter-row>.deck-filter-break{display:none}
+:where(.deck-bar-row)+.deck-filter-row>[data-draft-deck]{margin-left:0}
+/* The grids the boxes open */
+.deck-bar-grid{width:min(560px,94vw)}
+.deck-bar-grid header{justify-content:space-between}
+.deck-bar-grid header strong{font-size:16px}
+.deck-bar-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;overflow:auto;padding:3px}
+.deck-bar-option{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:0;padding:6px 3px;background:transparent;border:1px solid transparent;border-radius:7px;color:inherit;font-size:11px;font-weight:700;line-height:1.15}
+.deck-bar-option .deck-bar-box{--deck-box:48px;flex:none}
+.deck-bar-option[aria-pressed=true]{border-color:var(--ui-accent);background:var(--ui-active)}
+.deck-bar-option.none{opacity:.42}
+.deck-bar-option.plain{padding:3px}
+.deck-bar-option-name{max-width:100%;overflow-wrap:anywhere;text-align:center}
+.deck-bar-grid-letter .deck-bar-options,.deck-bar-grid-level .deck-bar-options{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+/* My decks editor (cpu-deck-editor.js): search box over the boxes, in its half-width pane */
+.cde .cde-search.deck-bar-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 6px;margin:0 0 6px;--deck-box:40px;--deck-box-gap:5px}
+.cde .deck-bar-row>.deck-bar{grid-column:1/-1;grid-row:2}
+.cde .deck-bar-row>.deck-bar-clear{flex-direction:row-reverse}
+.cde button.deck-bar-box{padding:0;min-height:0;flex:1 1 0;width:auto;max-width:48px}
+.cde button.deck-bar-mini{width:30px;height:30px;min-height:0;padding:0;font-size:11px}
+.cde input.deck-bar-search{height:30px;padding:0 8px;font-size:16px}
+/* Phones held upright (user's sketch, Dec 15): LP and the menu buttons; clear all, clear search and the search box; the
+   seven boxes, with the arrow beside those two rows; the counts; then ★ All, Deck status and Sort. */
+@media(max-width:700px) and (orientation:portrait){
+ :root{--deck-box:40px;--deck-box-gap:4px;--deck-row:32px}
+ #app .page.deck-rework>header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto;grid-template-areas:"tools tools tools" "clear search arrow" "boxes boxes arrow" "count count count";gap:5px 6px;padding:5px 8px}
+ #app .deck-rework>header>.tools{width:100%;justify-content:flex-end;flex-wrap:nowrap}
+ #app .deck-rework>header>.tools>.deck-lp{margin-right:auto}
+ #app .deck-rework>header>.tools>button,#app .deck-rework>header>.tools>button:has(svg,img){height:38px;min-height:38px;min-width:38px}
+ #app .deck-rework>header>.tools>button:has(svg,img){width:38px}
+ #app .deck-rework>header>.deck-bar-clear{flex-direction:row-reverse}
+ #app .deck-rework>header .deck-bar-mini{width:30px;height:30px}
+ #app .deck-rework>header .deck-bar-search{height:30px}
+ #app .deck-rework>header>.deck-bar .deck-bar-box{flex:1 1 0;width:auto;max-width:48px}
+ #app .deck-rework>header>.deck-count-arrow{align-self:center;width:80px;height:58px;margin:0}
+ #app .deck-rework>header .draft-count{grid-area:count;white-space:normal;line-height:1.35;padding:3px 8px;border:1px solid var(--btn-line,#537e8b);border-radius:var(--btn-radius,5px);background:#07141b99}
+ .deck-rework .deck-sort-row>.deck-traits-line:not(:empty){padding:3px 8px;border:1px solid var(--btn-line,#537e8b);border-radius:var(--btn-radius,5px);background:#07141b99}
+ #app .deck-rework .deck-sort-row{padding-right:0}
+ #app .deck-rework .deck-sort-row>select{flex:1 1 0;min-width:0}
+ .deck-sort-row>.deck-traits-line{order:-1;flex:1 1 100%;flex-wrap:wrap}
+ .deck-sort-row>.deck-traits-line .deck-traits{flex-wrap:wrap}
+ .deck-bar-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 6px}
+ /* Tag, Draft Duels and Ultimate Collector editors (user, Dec 15: "remove the whole dark blue section here on mobile
+    portrait mode, no need to explain the controls"; the count is already in the arrow): the count text and the hint
+    go, the arrow sits beside the search and box rows, and what else the block held (relics, the Collector's Main /
+    Side / Fusion counts) follows those rows. */
+ .draft-scroll>.draft-summary:has(.deck-count-arrow){display:contents}
+ .draft-scroll>.draft-summary:has(.deck-count-arrow) :is(.draft-inspect-help,.draft-count){display:none}
+ .collector-deck-scroll>.draft-summary:has(.deck-count-arrow) .draft-count{display:block;margin:0 0 4px;padding:3px 8px;border:1px solid var(--btn-line,#537e8b);border-radius:var(--btn-radius,5px);background:#07141b99;font-size:12px}
+ .draft-scroll:has(>.draft-summary>.deck-count-arrow)>[role=status]{order:-5}
+ .draft-scroll>.draft-summary>.deck-count-arrow{order:-4;position:relative;inset:auto;align-self:flex-end;flex:none;width:80px;height:58px;margin:8px 0 -66px;z-index:7}
+ .draft-scroll:has(>.draft-summary>.deck-count-arrow)>.deck-bar-row{order:-3;margin:0 86px 6px 0;min-height:72px;align-content:center}
+ .draft-scroll>.draft-summary:has(.deck-count-arrow)>div{order:-2}
+ .draft-scroll>.draft-summary>.deck-count-arrow strong{font-size:15px}
+ .deck-bar-row>.deck-bar{grid-column:1/-1;grid-row:2}
+ .deck-bar-row>.deck-bar .deck-bar-box{flex:1 1 0;width:auto;max-width:48px}
+ .deck-bar-row>.deck-bar-clear{flex-direction:row-reverse}
+ .deck-bar-row .deck-bar-mini{width:30px;height:30px}
+ :where(.deck-bar-row)+.deck-filter-row>.deck-deselect{order:4;margin-left:0}
+}
+/* Phones on their side: slimmer bar so the cards keep the height */
+@media(max-height:500px){
+ #app .page.deck-rework>header{padding:3px 10px 3px;gap:2px 7px}
+ #app .deck-rework>header .deck-bar-search{height:24px;font-size:16px}
+ #app .deck-rework>header .draft-count{font-size:11px;line-height:16px;padding-right:84px}
+ #app .deck-rework>header>.tools>button{height:26px;min-height:26px!important;padding:0 6px}
+ #app .deck-rework>header .route-lp.deck-lp{font-size:14px}
+ #app .deck-rework>header>.deck-count-arrow{width:74px;height:46px;margin:4px 0 -38px}
+ #app .deck-rework>header>.deck-count-arrow .tag-next-label strong{font-size:14px}
+ #app .deck-rework .draft-scroll{padding-top:3px!important}
+ #app .deck-rework .deck-sort-row{margin-bottom:4px;padding-right:84px}
+ .deck-split-pane>h3{padding:2px 8px;font-size:14px}
+ .deck-bar-row{margin:2px 0 4px}
+}
+/* Draft Duels and Ultimate Collector editors on wide screens and phones held sideways (user, Dec 15: "make it look like
+   it does on the desktop deck editor just without being split (unless the settings are set to split view)"): the page's
+   own buttons float at the top right, the filter bar takes the row beside them, the count sits under the search box
+   and the arrow hangs under the buttons, as in solo. --deck-tools is the buttons' width (deck-editor-view.js measures it).
+   Only the card area scrolls, and the arrow moves up with it (scrollDeckArrow in deck-bar.js). */
+@media(min-width:701px),(orientation:landscape){
+ .draft-deck-page{position:relative}
+ #app .draft-deck-page>header{position:absolute;top:max(6px,var(--safe-top,0px));right:max(12px,var(--safe-right,0px));left:auto;z-index:8;width:auto;min-height:0;padding:0;margin:0;gap:5px;flex-wrap:nowrap;background:none;border:0;box-shadow:none}
+ #app .draft-deck-page>header>h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+ #app .draft-deck-page>header .tools{flex-wrap:nowrap;gap:5px}
+ #app .draft-deck-page>header button{width:auto;height:30px;min-width:34px;min-height:30px!important;padding:0 9px;font-size:12px}
+ #app .draft-deck-page>header button:has(svg,img){width:34px;padding:0}
+ .draft-deck-page>.draft-scroll{padding-top:6px!important}
+ .draft-deck-page .draft-scroll>.draft-summary:has(.deck-count-arrow){display:contents}
+ .draft-deck-page .draft-inspect-help{display:none}
+ .draft-deck-page .draft-scroll:has(>.draft-summary>.deck-count-arrow)>[role=status]{order:-5}
+ .draft-deck-page .draft-scroll:has(>.draft-summary>.deck-count-arrow)>.deck-bar-row{order:-4;align-items:flex-start;gap:10px;margin:0 calc(var(--deck-tools,96px) + 10px) 0 0;min-height:var(--deck-box)}
+ .draft-deck-page .draft-scroll>.draft-summary:has(.deck-count-arrow)>div{order:-3;min-width:0;min-height:calc(var(--deck-box) - 32px);margin:calc(32px - var(--deck-box)) 100px 4px calc(var(--deck-box)*7.66 + var(--deck-box-gap)*6 + 20px)}
+ .draft-deck-page .draft-summary .draft-count{margin:0;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .draft-deck-page .draft-scroll>.draft-summary>.deck-count-arrow{position:absolute;inset:calc(max(6px,var(--safe-top,0px)) + 42px) max(12px,var(--safe-right,0px)) auto auto;width:86px;height:56px;margin:0;z-index:7}
+ .draft-deck-page .draft-summary>.deck-count-arrow .tag-next-label strong{font-size:16px}
+ .draft-deck-page .draft-scroll>.deck-filter-row{margin:0 0 6px;padding-right:96px;min-height:var(--deck-row)}
+}
+/* Tag's deck tab keeps its page header (players, trades, chat); the arrow sits beside the filter row, the counts under it. */
+.tag-deck-scroll>.draft-summary .draft-inspect-help:empty{display:none}
+.draft-scroll.tag-deck-scroll>.draft-summary:has(.deck-count-arrow) .draft-inspect-help:not(:empty){display:block;margin:0 0 4px;font-size:12px;font-weight:700}
+@media(min-width:701px),(orientation:landscape){
+ .tag-deck-scroll>.draft-summary:has(.deck-count-arrow){display:contents}
+ .tag-deck-scroll:has(>.draft-summary>.deck-count-arrow)>.deck-bar-row{order:-3;margin-right:96px;min-height:var(--deck-box)}
+ .tag-deck-scroll>.draft-summary:has(.deck-count-arrow)>div{order:-2;min-width:0;margin-right:96px}
+ .tag-deck-scroll>.draft-summary .draft-count{margin:0 0 4px;font-size:13px;line-height:18px}
+ .tag-deck-scroll>.draft-summary>.tag-choose-opponent.deck-count-arrow{order:-4;position:relative;inset:auto;align-self:flex-end;flex:none;width:86px;height:56px;margin:6px 0 -62px;z-index:7}
+ .tag-deck-scroll>.draft-summary>.deck-count-arrow .tag-next-label strong{font-size:16px}
+}
+@media(pointer:coarse) and (min-width:701px),(pointer:coarse) and (orientation:landscape){
+ .draft-deck-page .draft-scroll>.draft-summary:has(.deck-count-arrow)>div{margin-left:calc(var(--deck-box)*7.76 + var(--deck-box-gap)*6 + 20px)}
+}
+@media(max-height:500px){
+ #app .draft-deck-page>header button{height:26px;min-height:26px!important;padding:0 7px}
+ .draft-deck-page .draft-scroll>.draft-summary>.deck-count-arrow{top:calc(max(6px,var(--safe-top,0px)) + 37px);width:74px;height:46px}
+ .draft-deck-page .draft-summary>.deck-count-arrow .tag-next-label strong{font-size:14px}
+ .draft-deck-page .draft-summary .draft-count{font-size:11px;line-height:15px}
+ .draft-deck-page .draft-scroll>.draft-summary:has(.deck-count-arrow)>div{min-height:calc(var(--deck-box) - 27px);margin-top:calc(27px - var(--deck-box));margin-right:84px;margin-bottom:3px}
+ .draft-deck-page .draft-scroll>.deck-filter-row{padding-right:84px;margin-bottom:4px}
+ .draft-deck-page .deck-bar-row .deck-bar-search{height:24px}
+}
+/* === end deck builder rework === */
+/* The supplied frames sit behind the existing artwork and the translated menu title. */
+.title .menu-card.menu-frame{
+ --menu-frame:url('assets/menu/frame-monster.webp');
+ --menu-card-ratio:.803442; /* 887 × 1104 frame artwork */
+ border:0;padding:0;overflow:visible;
+ background:none;
+ box-shadow:none;
+}
+@media(orientation:portrait){.title .menu-card.menu-frame{height:calc(var(--portrait-card-width) / var(--menu-card-ratio))}}
+.title .menu-card.menu-frame.spell{--menu-frame:url('assets/menu/frame-spell.webp')}
+.title .menu-card.menu-frame.trap{--menu-frame:url('assets/menu/frame-trap.webp')}
+.title .menu-frame-skin{
+ position:absolute;inset:0;pointer-events:none;
+ filter:drop-shadow(0 0 7px #63baffcc) drop-shadow(0 0 17px #328cff9c);
+}
+.title .menu-frame-skin::before{
+ content:"";position:absolute;inset:0;
+ background:var(--menu-frame) center/100% 100% no-repeat;
+ clip-path:inset(4.4% 5.55% 3.28% 5.04% round 6px);
+}
+.title .menu-card.menu-frame:focus-visible{outline:2px solid #a7d8ff;outline-offset:3px}
+.title .menu-card.menu-frame .art{
+ position:absolute;inset:10.85% 13.45% 27.8% 12.02%;margin:0;border:0;border-radius:0;
+ width:auto;height:auto;min-height:0;max-height:none;overflow:hidden;background:#0d222e;
+}
+.title .menu-card.menu-frame h3{
+ position:absolute;inset:77% 11.6% 9.3%;margin:0;padding:0 2%;
+ display:grid;place-items:center;align-content:center;min-height:0;
+ border:0;border-radius:0;background:transparent;box-shadow:none;text-shadow:none;
+ color:#1e191a;text-align:center;line-height:1;font-size:clamp(14px,2.1vw,38px);font-size:clamp(12px,12cqw,38px);
+}
+/* === Paper Duel Look (user, 2026-12-15) =====================================================================
+   The deck builder mockup's own look: white paper boxes with thick black lines and bold black text on a scratched
+   blackboard. Two small tiling textures (assets/ui/paper: board.webp 6 KB, paper.webp 1.5 KB), flat fills only. */
+:root[data-duel-theme="paper"]{--ui-accent:#ffffff;--ui-accent-rgb:255,255,255;--ui-active:#231f20;
+ --paper:#dfdfdf url(assets/ui/paper/paper.webp);--board:#565656 url(assets/ui/paper/board.webp);--ink:#231f20;
+ --btn-bg:var(--paper);--btn-line:#231f20;--btn-text:#111111;--btn-radius:0;--btn-active-bg:#231f20;--btn-active-line:#231f20;--btn-active-text:#ffffff;--btn-primary-bg:var(--paper);--btn-primary-text:#111111;--btn-press:brightness(.82);
+ --btn-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1h10L6 7z' fill='%23111111'/%3E%3C/svg%3E");
+ --completion-a:#ffffff;--completion-b:#9c9c9c;--completion-text:#ffffff;--phase-ready:#ffffff;--deck-level-halo:#ffffff;
+ --cs-tint:#4a4a4ae0;--cs-texture:none;
+ --cs-panel-bg:#3a3a3a;--cs-panel-line:#ffffff;--cs-panel-top:2px solid #ffffff;--cs-panel-radius:0;--cs-panel-shadow:none;
+ --cs-tile-line:#ffffff66;--cs-tile-radius:0;--cs-tile-shadow:none;--cs-tile-clip:none;
+ --cs-sel-line:#ffffff;--cs-sel-shadow:none;
+ --cs-strip:#231f20d0;--cs-name-font:Arial,sans-serif;--cs-name-weight:800;--cs-name-color:#fff;
+ --cs-name-stroke:0 transparent;--cs-name-shadow:none;--cs-name-case:none;--cs-name-spacing:0;
+ --cs-hero-line:2px solid #ffffff;--cs-hero-radius:0;--cs-hero-shadow:none;
+ --cs-title-font:Arial,sans-serif;--cs-title-color:#fff;--cs-title-shadow:none;--cs-title-spacing:0;
+ --cs-accent:#fff;--cs-text:#e2e2e2;
+ --cs-badge-line:2px solid #231f20;--cs-badge-radius:0;--cs-badge-shadow:none;--cs-badge-clip:none;--cs-badge-font:Arial,sans-serif;
+ --cs-start-font:Arial,sans-serif;--cs-start-spacing:1px;--cs-start-clip:none;--cs-start-shadow:none;
+ --cs-scroll:#d0d0d0 #3a3a3a;
+ --lv-m1:#6a6a6a;--lv0:#24745a;--lv1:#2a6aa6;--lv2:#6c4a9e;--lv3:#a33b56;--lv4:#a85f22;--lv5:#d9a53a}
+:root[data-duel-theme="paper"] .character-select-page .bg-stage::after{background:var(--cs-tint)}
+/* The blackboard: every screen that has no moving backdrop of its own, and the deck editors always. */
+:root[data-duel-theme="paper"] .page:not(.game-vector-host):not(.duel){background:var(--board)!important}
+:root[data-duel-theme="paper"] .page>header{background:none;border-bottom-color:transparent;box-shadow:none}
+:root[data-duel-theme="paper"] .page>header h2{color:#ffffff;font-weight:800}
+/* Buttons and drop-downs: thick black line, bold black text */
+:root[data-duel-theme="paper"] :is(button:not([class]),button[class=""],button.primary,button.active,button.navigation-icon-button,button.deck-deselect,button.effect-search-clear,button.start-run):not(.cardbtn):not(:has(>img)):not(.phases *):not(.hand *){border-width:2px!important;font-weight:800}
+:root[data-duel-theme="paper"] select{border-width:2px!important;font-weight:800}
+:root[data-duel-theme="paper"] select option{background:#ffffff;color:#111111}
+:root[data-duel-theme="paper"] .page>header .tools>button.navigation-icon-button{border-radius:5px!important}
+:root[data-duel-theme="paper"] .mark-all>summary{background:var(--paper);border:2px solid var(--ink);border-radius:0;color:#111111;font-weight:800}
+/* Deck builder */
+:root[data-duel-theme="paper"] :is(.deck-bar-box,.deck-bar-mini){border-width:2px;border-color:var(--ink);opacity:1}
+:root[data-duel-theme="paper"] .deck-bar-mini{color:#000000}
+:root[data-duel-theme="paper"] button.deck-bar-box.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:root[data-duel-theme="paper"] .deck-bar-effects small{background:var(--ink)}
+:root[data-duel-theme="paper"] .deck-bar-text.level{color:#111111}
+:root[data-duel-theme="paper"] .deck-bar-search{height:30px;background:var(--paper);border:2px solid var(--ink);border-radius:0;color:#111111;font-weight:800;font-size:17px}
+:root[data-duel-theme="paper"] .deck-bar-search::placeholder{color:#111111}
+:root[data-duel-theme="paper"] .deck-lp,:root[data-duel-theme="paper"] .deck-lp *{color:#ffffff!important;font-weight:800;text-shadow:none}
+:root[data-duel-theme="paper"] .deck-rework>header .draft-count{color:#ffffff;font-weight:800}
+:root[data-duel-theme="paper"] :is(.draft-count,.deck-traits-line) :is(.deck-kind,.deck-trait){padding:0 4px;background:var(--paper);border:1.5px solid var(--ink);color:#111111}
+:root[data-duel-theme="paper"] :is(.draft-count,.deck-traits-line) :is(.deck-kind,.deck-trait) b{color:#111111}
+:root[data-duel-theme="paper"] .deck-traits-line{color:#ffffff;font-weight:800}
+:root[data-duel-theme="paper"] .deck-split-pane{background:var(--paper);border:2px solid var(--ink);border-radius:0;color:#111111}
+:root[data-duel-theme="paper"] .deck-split-pane>h3{padding-block:3px;border-bottom:0;color:#111111;font-size:20px}
+:root[data-duel-theme="paper"] .deck-split-pane>h3 span{color:#111111}
+:root[data-duel-theme="paper"] .deck-split-pane :is(p,.muted){color:#333333}
+:root[data-duel-theme="paper"] .deck-split-pane .deck-extra-toggle{background:var(--paper);border:2px solid var(--ink);border-radius:0;color:#111111;font-weight:800}
+:root[data-duel-theme="paper"] .deck-split-pane .new-card-marker{color:#111111;text-shadow:none}
+:root[data-duel-theme="paper"] .deck-split-scroll{scrollbar-color:#231f20 transparent}
+:root[data-duel-theme="paper"] .deck-notes{color:#ffffff}
+/* Next duel: a white arrow with a black outline (the black arrow under a slightly smaller paper one) */
+:root[data-duel-theme="paper"] .deck-count-arrow{filter:none}
+:root[data-duel-theme="paper"] .deck-count-arrow>span,:root[data-duel-theme="paper"] .deck-count-arrow:hover>span,:root[data-duel-theme="paper"] .deck-count-arrow:focus-visible>span,:root[data-duel-theme="paper"] .deck-count-arrow.needs-fill>span,:root[data-duel-theme="paper"] .deck-count-arrow:disabled>span{background:var(--ink);color:#111111}
+:root[data-duel-theme="paper"] .deck-count-arrow>span::before,:root[data-duel-theme="paper"] .deck-count-arrow.needs-fill>span::before,:root[data-duel-theme="paper"] .deck-count-arrow:disabled>span::before{content:"";display:block;position:absolute;inset:0;z-index:0;background:var(--paper);transform:none;animation:none;opacity:1;clip-path:polygon(2px calc(30.5% + 2px),calc(38% + 2px) calc(30.5% + 2px),calc(38% + 2px) 3.6px,calc(100% - 4.5px) 50%,calc(38% + 2px) calc(100% - 3.6px),calc(38% + 2px) calc(69.5% - 2px),2px calc(69.5% - 2px))}
+:root[data-duel-theme="paper"] .deck-count-arrow:is(.needs-fill,:disabled)>span::before{background:#cfcfcf}
+:root[data-duel-theme="paper"] .deck-count-arrow .tag-next-label strong{font-weight:800}
+:root[data-duel-theme="paper"] .deck-rework>header .draft-count,:root[data-duel-theme="paper"] .deck-rework .deck-sort-row>.deck-traits-line:not(:empty){border-color:#ffffff;background:#231f2066}
+@media(max-height:500px){
+ :root[data-duel-theme="paper"] .deck-split-pane>h3{font-size:15px;padding-block:1px}
+ :root[data-duel-theme="paper"] :is(.draft-count,.deck-traits-line) :is(.deck-kind,.deck-trait){padding:0 2px;border-width:1px}
+ :root[data-duel-theme="paper"] .deck-bar-search{height:24px;font-size:16px}
+}
+/* Windows: paper sheets */
+:root[data-duel-theme="paper"] dialog.effect-search{background:var(--paper);border:2px solid var(--ink);border-radius:0;color:#111111}
+:root[data-duel-theme="paper"] dialog.effect-search :is(strong,b,label,span,p,small,legend,h2,h3){color:#111111}
+:root[data-duel-theme="paper"] dialog.effect-search :is(input:not([type=checkbox]):not([type=radio]),textarea){background:#ffffff;border:2px solid var(--ink);border-radius:0;color:#111111}
+:root[data-duel-theme="paper"] .deck-bar-option{color:#111111;border-radius:0}
+:root[data-duel-theme="paper"] .deck-bar-option[aria-pressed=true]{border:2px solid var(--ink);background:#231f2022}
+/* Duels: chalk on the blackboard */
+:root[data-duel-theme="paper"] .duel{background:var(--board)!important}
+:root[data-duel-theme="paper"] .duel .lpbar{background:transparent!important}
+:root[data-duel-theme="paper"] .duel .life,:root[data-duel-theme="paper"] .duel .life.enemy{background:#2f2f2f!important;border:2px solid #ffffff!important;border-radius:0!important;box-shadow:none!important}
+:root[data-duel-theme="paper"] .duel .life-meter{background:#ffffff!important;opacity:.22}
+:root[data-duel-theme="paper"] .duel .life strong{color:#ffffff!important;text-shadow:none!important;font-weight:800}
+:root[data-duel-theme="paper"] .duel .turn{background:#2f2f2f!important;border:2px solid #ffffff!important;border-radius:0!important;color:#ffffff!important}
+:root[data-duel-theme="paper"] .duel .phases button{background:var(--paper)!important;color:#111111!important;border:2px solid #231f20!important;border-radius:0!important;opacity:1!important;font-weight:800}
+:root[data-duel-theme="paper"] .duel .phases button.active{background:#231f20!important;color:#ffffff!important;border-color:#ffffff!important;box-shadow:none!important}
+:root[data-duel-theme="paper"] .duel .phases button:disabled:not(.active){color:#8a8a8a!important}
+:root[data-duel-theme="paper"] .duel .zone{background:#ffffff12!important;border:2px solid #ffffffc0!important;border-radius:0!important;box-shadow:none!important}
+:root[data-duel-theme="paper"] .duel .zone .power{background:#231f20e6!important;color:#ffffff!important}
+:root[data-duel-theme="paper"] .duel .inspection{background:#2f2f2f!important;border-right:2px solid #ffffff!important}
+:root[data-duel-theme="paper"] .duel .inspection h3{color:#ffffff!important}
+/* A light coat of blackboard over the field's animated background, which shows through (user, Dec 15). */
+:root[data-duel-theme="paper"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:var(--board);opacity:.3;pointer-events:none}
+:root[data-duel-theme="paper"] .duel.has-field>.game-vector-background>.bg-stage::after{display:none}
+
+/* My decks editor: blackboard page, paper deck button, white chalk for the small print. */
+:root[data-duel-theme="paper"] .cde{background:var(--board)}
+:root[data-duel-theme="paper"] .cde>header{background:transparent}
+:root[data-duel-theme="paper"] .cde .cde-selected-deck{background:var(--paper);border:2px solid var(--ink);border-radius:0;color:#111}
+:root[data-duel-theme="paper"] .cde .cde-selected-deck small{color:#333}
+:root[data-duel-theme="paper"] .cde small,:root[data-duel-theme="paper"] .cde footer summary,:root[data-duel-theme="paper"] .cde-search+* label,:root[data-duel-theme="paper"] .cde-deck>h3,:root[data-duel-theme="paper"] .cde-deck h3{color:#f2f2f2}
+:root[data-duel-theme="paper"] .cde select,:root[data-duel-theme="paper"] .cde input{background:var(--paper);color:#111;border:2px solid var(--ink);border-radius:0;font-weight:800}
+:root[data-duel-theme="paper"] .cde footer{border-color:#f2f2f2}
+/* Draft Duels and Ultimate Collector editors: chalk-white count text on the blackboard. */
+:root[data-duel-theme="paper"] .draft-deck-page .draft-summary :is(p,.draft-count){color:#ffffff;font-weight:800}
+:root[data-duel-theme="paper"] .draft-deck-page>header{background:none}
+/* Paper everywhere (user, Dec 16: "use black outlines and the white paper texture in boxes more, not just in the
+   deckbuilder but as the prevailing theme"). Windows, route cards, shop shelves, reward choices and setting groups
+   become paper sheets with a 2 px black line and black text on the blackboard. Pictures, cards and the duel field
+   keep their own colours. */
+:root[data-duel-theme="paper"]{--paper-box:var(--paper);--paper-line:2px solid var(--ink);--paper-text:#111111;--paper-soft:#3a3a3a}
+/* Windows */
+:root[data-duel-theme="paper"] :is(#modal,dialog.window,.modal-box){background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;box-shadow:6px 6px 0 #000a!important;color:var(--paper-text)}
+:root[data-duel-theme="paper"] #modal :is(.modal-head,.modal-foot){background:transparent!important;border-color:var(--ink)!important;box-shadow:none!important}
+:root[data-duel-theme="paper"] #modal :is(h1,h2,h3,h4,h5,p,li,dt,dd,th,td,legend,label,summary,figcaption,.muted,small:not(.cardbtn *)){color:var(--paper-text)!important;text-shadow:none!important}
+:root[data-duel-theme="paper"] #modal :is(small,.muted,.hint){color:var(--paper-soft)!important}
+:root[data-duel-theme="paper"] #modal hr{border-color:var(--ink)}
+/* Inside windows: every box is paper (no dark fill), the bigger ones get the black line, all text is ink.
+   Kept: buttons (their own paper look), inputs, pictures, cards, badges, art, icons, bars and meters. */
+:root[data-duel-theme="paper"] :is(#modal,.settings-pane) :is(div,section,article,aside,details,summary,fieldset,header,footer,nav,ul,ol,li,dl,table,thead,tbody,tr,th,td,figure,label,p,span,small,b,strong,em,i,h1,h2,h3,h4,h5,code,pre,blockquote,output,dt,dd,var,kbd,mark,abbr,time,data,q,s,u,sup,sub,legend,caption):not(button):not(button *):not(input):not(select):not(img):not(svg):not(svg *):not(canvas):not(.cardbtn):not(.cardbtn *):not([class*="badge"]):not([class*="badge"] *):not([class*="art"]):not([class*="icon"]):not([class*="portrait"]):not([class*="sprite"]):not([class*="swatch"]):not([class*="bar"]):not([class*="meter"]):not([class*="pip"]):not([class*="dot"]):not([class*="thumb"]):not([class*="track"]):not([class*="fill"]):not(.pack-pull):not(.pack-pull *){background-color:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;color:var(--paper-text)!important;border-color:var(--ink)!important;border-radius:0!important}
+:root[data-duel-theme="paper"] :is(#modal,.settings-pane) :is(details,fieldset,article,section[class],[class*="detail"],[class*="panel"],[class*="-box"],[class*="-card"]:not([class*="-card-"])):not(button):not(button *):not(input):not(select):not(img):not(svg):not(svg *):not(canvas):not(.cardbtn):not(.cardbtn *):not([class*="badge"]):not([class*="badge"] *):not([class*="art"]):not([class*="icon"]):not([class*="portrait"]):not([class*="sprite"]):not([class*="swatch"]):not([class*="bar"]):not([class*="meter"]):not([class*="pip"]):not([class*="dot"]):not([class*="thumb"]):not([class*="track"]):not([class*="fill"]):not(.pack-pull):not(.pack-pull *){border:var(--paper-line)!important;border-radius:0!important}
+:root[data-duel-theme="paper"] :is(#modal,.settings-pane) :is(small,.muted,.hint,[class*="note"]):not(button):not(button *):not(input):not(select):not(img):not(svg):not(svg *):not(canvas):not(.cardbtn):not(.cardbtn *):not([class*="badge"]):not([class*="badge"] *):not([class*="art"]):not([class*="icon"]):not([class*="portrait"]):not([class*="sprite"]):not([class*="swatch"]):not([class*="bar"]):not([class*="meter"]):not([class*="pip"]):not([class*="dot"]):not([class*="thumb"]):not([class*="track"]):not([class*="fill"]):not(.pack-pull):not(.pack-pull *){color:var(--paper-soft)!important}
+:root[data-duel-theme="paper"] :is(#modal,.settings-pane) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.switch),textarea){background:#ffffff!important;border:var(--paper-line)!important;border-radius:0!important;color:var(--paper-text)!important;box-shadow:none!important}
+/* Animated window backgrounds (victory rays and the like) would cover the sheet: paper windows show paper. */
+:root[data-duel-theme="paper"] #modal>.game-vector-background{display:none!important}
+:root[data-duel-theme="paper"] #modal .reward-tally-lines>.row{padding-inline:8px}
+/* Shop: shelves and item tiles are paper boxes with ink lines. Prices and coins stay gold, darker so they read on paper. */
+:root[data-duel-theme="paper"] .shop-layout .shelf{background:var(--paper)!important;border:var(--paper-line)!important;border-bottom:8px solid var(--ink)!important;border-radius:0!important;box-shadow:4px 4px 0 #000a!important}
+:root[data-duel-theme="paper"] .shop-layout .shop-product{background:#ffffff!important;border:var(--paper-line)!important;border-radius:0!important;color:var(--paper-text)!important;box-shadow:none!important}
+:root[data-duel-theme="paper"] .shop-layout :is(.shop-product,.shelf) :is(b,strong,span,small,p,h2,h3,h4,em,label):not([class*="badge"]):not([class*="badge"] *):not(.cardbtn *){color:var(--paper-text)!important;text-shadow:none!important}
+:root[data-duel-theme="paper"] :is(.shop-buy,.shop-reroll-counter,.shop-edit-deck,.shop-buy-all,.shop-reference-buttons>button,.shop-tour-button){background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;box-shadow:3px 3px 0 #000a!important;color:var(--paper-text)!important;text-shadow:none!important}
+:root[data-duel-theme="paper"] :is(.shop-buy,.shop-reroll-counter) b{color:var(--paper-text)!important;text-shadow:none!important}
+:root[data-duel-theme="paper"] :is(.shop-buy,.shop-reroll-counter)>span{color:#7a5a00!important;text-shadow:none!important}
+:root[data-duel-theme="paper"] .shop-layout :is(.relic-lock,.relic-banish,.shop-pack-fav){background:var(--paper)!important;border:2px solid var(--ink)!important;border-radius:0!important;color:var(--ink)!important;box-shadow:none!important}
+:root[data-duel-theme="paper"] .shop-layout :is(.relic-lock,.relic-banish,.shop-pack-fav)[aria-pressed=true]{background:var(--ink)!important;color:#ffffff!important}
+/* The card spin window's shortcut icons. */
+:root[data-duel-theme="paper"] #modal .reward-shortcut{background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;box-shadow:3px 3px 0 #000a!important}
+/* Settings: the pane is a paper sheet; switches are paper with an ink knob, sliders ink. */
+:root[data-duel-theme="paper"] .settings-pane{background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;box-shadow:6px 6px 0 #000a!important;color:var(--paper-text)}
+:root[data-duel-theme="paper"] .settings-footer{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+:root[data-duel-theme="paper"] input.switch{background:#ffffff;border:2px solid var(--ink);border-radius:0}
+:root[data-duel-theme="paper"] input.switch::after{top:1px;left:1px;border-radius:0;background:var(--ink)}
+:root[data-duel-theme="paper"] input.switch:checked{background:var(--ink);border-color:var(--ink)}
+:root[data-duel-theme="paper"] input.switch:checked::after{background:#ffffff}
+:root[data-duel-theme="paper"] input[type=range]{accent-color:var(--ink)}
+/* Text buttons with a small icon in front (How to Play) skip the shared button rule; paper too. */
+:root[data-duel-theme="paper"] :is(button:not([class]),button[class=""]):has(>img.ui-icon):not(.phases *):not(.hand *){background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;color:var(--paper-text)!important;font-weight:800}
+:root[data-duel-theme="paper"] .settings-language-button{background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;color:var(--paper-text)!important;font-weight:800}
+/* Route map */
+:root[data-duel-theme="paper"] .run-strip{background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;box-shadow:none!important;color:var(--paper-text)}
+:root[data-duel-theme="paper"] .run-strip :is(.run-strip-label,.run-strip-count){color:var(--paper-text)!important;text-shadow:none!important}
+:root[data-duel-theme="paper"] .routes .opponent{background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;box-shadow:4px 4px 0 #0009!important;color:var(--paper-text)}
+:root[data-duel-theme="paper"] .routes .opponent :is(h3,h4,p,b,strong,span,small,em,.muted){color:var(--paper-text)!important;text-shadow:none!important}
+:root[data-duel-theme="paper"] .routes .opponent .reward{background:transparent!important;border-radius:0!important}
+:root[data-duel-theme="paper"] .routes .opponent .encounter-reveal{background:var(--ink)!important;background-image:none!important;border:2px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important}
+:root[data-duel-theme="paper"] .routes .opponent .encounter-reveal :is(span,b,strong,small,em){color:#ffffff!important}
+/* Floating panels sit outside the shared modal. */
+:root[data-duel-theme="paper"] :is(.mouse-details,.lesson-coach,#toast){
+ background:var(--paper);border:var(--paper-line);border-radius:0;
+ box-shadow:4px 4px 0 #000a;color:var(--paper-text);
+}
+:root[data-duel-theme="paper"] :is(.mouse-details,.lesson-coach,#toast) :is(h3,p,strong,.muted){color:var(--paper-text);text-shadow:none}
+:root[data-duel-theme="paper"] .lesson-coach :is(.lesson-note,.lesson-why,.lesson-next small,.lesson-exit){color:var(--paper-soft)}
+:root[data-duel-theme="paper"] .lesson-coach .lesson-exit:focus-visible{outline:2px solid var(--ink)}
+/* === end Paper Duel Look === */

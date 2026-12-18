@@ -10,8 +10,10 @@ const ON_KEY='ygo-deck-stacks';
 // and copied over the first time.
 let settingsOf=()=>null,saveSettings=()=>{};
 export function bindStackSettings(get,save){settingsOf=get;saveSettings=save}
-const browserValue=()=>{try{return localStorage.getItem(ON_KEY)==='1'}catch{return false}};
-export function stacksOn(){const s=settingsOf();if(typeof s?.deckStacks==='boolean')return s.deckStacks;const on=browserValue();if(s&&typeof s==='object'&&on){s.deckStacks=true;saveSettings()}return on}
+// On by default (Discord Dec 15, Ago: "can it be enabled by default"; user: "i should probably turn it on by default"):
+// only a player who switched it off (deckStacks false, or the old browser value '0') sees every copy on its own tile.
+const browserValue=()=>{try{return localStorage.getItem(ON_KEY)}catch{return null}};
+export function stacksOn(){const s=settingsOf();if(typeof s?.deckStacks==='boolean')return s.deckStacks;const old=browserValue();if(s&&typeof s==='object'&&old==='1'){s.deckStacks=true;saveSettings()}return old!=='0'}
 export function setStacks(on){try{localStorage.setItem(ON_KEY,on?'1':'0')}catch{}const s=settingsOf();if(s&&typeof s==='object'){s.deckStacks=!!on;saveSettings()}}
 
 const keyOf=(run,i)=>run.card_mods&&run.card_mods[i]!==undefined?`${run.pool[i]}#${i}`:String(run.pool[i]);
@@ -63,7 +65,8 @@ export function tapIntent(el,attr='pick'){return {op:el?.dataset?.stackOp||'togg
 export function applyTaps(run,selected,taps,limit=null){
  const sel=[...selected],toggles=[];let blocked=0;
  const has=i=>sel.includes(i),flip=i=>{const at=sel.indexOf(i);if(at>=0)sel.splice(at,1);else sel.push(i);toggles.push(i)};
- const full=i=>limit!=null&&sel.reduce((n,j)=>n+(run.pool[j]===run.pool[i]),0)>=limit;
+ // A function limit (a mod's banlist, deck-minimum.js tapLimit) gives each card's own limit.
+ const full=i=>{const most=typeof limit==='function'?limit(run.pool[i]):limit;return most!=null&&sel.reduce((n,j)=>n+(run.pool[j]===run.pool[i]),0)>=most};
  for(const {op,index:i} of taps){
   if(!Number.isInteger(i)||i<0||i>=run.pool.length)continue;
   if(op==='toggle'){if(!has(i)&&full(i)){blocked++;continue}flip(i);continue}

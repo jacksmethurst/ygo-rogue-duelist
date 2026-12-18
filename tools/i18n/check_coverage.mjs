@@ -1,4 +1,4 @@
-// Fails when a duel option string or a hover text has no translation in one of the 8 languages (2026-11-18: a Chinese
+// Fails when a duel option string or a hover text has no translation in one of the game languages (2026-11-18: a Chinese
 // player on itch.io saw Yu-Jo Friendship's and Poison of the Old Man's options in English).
 // Option strings: every effect string of every card in the game (content.json cards and tokens: SELECT_OPTION buttons,
 // Yes/No questions, selection hints), the engine's fixed choice labels (engine.js is not scanned by the extractor) and
@@ -10,7 +10,7 @@
 // Usage: runtime/ai/node.exe tools/i18n/check_coverage.mjs [--list]   (--list prints every checked string)
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),web=path.join(root,'android/web');
-const LANGS=['de','es','fr','it','ja','ko','pt','zh'];
+const LANGS=['de','es','fr','it','ja','ko','pt','zh','zh-tw','ar','tr'];
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
 const LETTER=/[A-Za-z]/;
@@ -137,7 +137,7 @@ for(const [s,where,parts] of DYNAMIC)if(!hover.has(s))hover.set(s,parts?{where,p
 // champion, loop) with the imports stubbed and a recording canvas, and check every string it draws.
 const canvasText=new Map();
 {
- const src=read('android/web/run-card.js').replace(/^import .*$/gm,'').replace(/^/,"const replayVersion='0.0.0',tr=s=>s,currentLocale=()=>'en-US',saveDeckImage=async()=>'',curseIconFile=k=>k;\n");
+ const src=read('android/web/run-card.js').replace(/^import .*$/gm,'').replace(/^/,"const replayVersion='0.0.0',tr=s=>s,currentLocale=()=>'en-US',saveDeckImage=async()=>'',curseIconFile=k=>k,runLengthOf=()=>15,isBossDuel=n=>n>0&&n%3===0;\n");
  const runCard=await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
  let where='';const noop=()=>{},grad={addColorStop:noop};
  const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>grad,createRadialGradient:()=>grad,fillText:s=>{if(!canvasText.has(String(s)))canvasText.set(String(s),where)}},
@@ -216,7 +216,7 @@ Object.defineProperty(globalThis,'navigator',{configurable:true,value:{languages
 globalThis.MutationObserver=class{observe(){}disconnect(){}};
 globalThis.NodeFilter={SHOW_TEXT:4};
 globalThis.document={documentElement:{lang:''},body:null,title:'',createTreeWalker(){return {nextNode(){return null}}}};
-globalThis.fetch=async p=>{const m=/i18n\/([a-z]{2})\.json/.exec(String(p));return m?{ok:true,json:async()=>JSON.parse(read(`android/web/i18n/${m[1]}.json`))}:{ok:false,status:404}};
+globalThis.fetch=async p=>{const m=/i18n\/([a-z]{2}(?:-[a-z]{2})?)\.json/.exec(String(p));return m?{ok:true,json:async()=>JSON.parse(read(`android/web/i18n/${m[1]}.json`))}:{ok:false,status:404}};
 const i18n=await import(`data:text/javascript;base64,${Buffer.from(read('android/web/i18n.js')).toString('base64')}`);
 
 const groups={'option strings (card effects)':cardStrings,'engine choice labels':new Map([...engineLabels].map(s=>[s,'engine.js choices()'])),
@@ -253,7 +253,7 @@ const counts=Object.fromEntries(Object.entries(groups).map(([g,m])=>[g,m.size]))
 for(const p of luaProblems)console.log('RANDOMIZER PROMPT	'+p);
 if(problems.length||luaProblems.length){
  const byString=new Map();for(const p of problems){const k=`${p.group}\t${p.s}\t${p.where}`;byString.set(k,[...(byString.get(k)||[]),p.lang])}
- for(const [k,langs] of byString)console.log(`MISSING [${langs.length===8?'all':langs.join(',')}]\t${k}`);
+ for(const [k,langs] of byString)console.log(`MISSING [${langs.length===LANGS.length?'all':langs.join(',')}]\t${k}`);
  console.log(`${byString.size} strings lack a translation (${problems.length} language entries), ${luaProblems.length} randomizer prompts have no text. Checked:`,counts);
  process.exit(1);
 }

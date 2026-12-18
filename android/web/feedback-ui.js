@@ -1,6 +1,10 @@
+import {runLength,isBossRound} from './run-shape.js';
 // Ritual Scar / Grand Ritual Altar count Ritual Summons across Duels. The run's count only grows when a Duel ends, so the
 // current Duel's own summons are added while it runs (DrogarMythos, 2026-11-26: the card said -300 while it had -200).
 let liveRitualSummons=0;
+// Copycat Mirror (relics_dec10_b): its copy counts as one more relic, read through Magic Mirror's copy field (with Magic
+// Mirror also owned, that relic already counts it).
+const withCopycat=(run,keys)=>keys.includes('copycat_mirror')&&!keys.includes('magic_mirror')&&run.mirror_copy?[...keys,'magic_mirror']:keys;
 export const setLiveRitualSummons=n=>{liveRitualSummons=Number(n)||0};
 export const ritualScarCount=run=>(run?.ritual_scar_count||0)+liveRitualSummons;
 // Name Changer's archetypes (one per copy): monsters count as them for archetype relics, as in the duel (Nistua,
@@ -26,7 +30,7 @@ export function effectiveAttributes(c,run,index){
  const surgery=new Set();
  // Attribute Mutation and Genetic Override (fused relics): every Attribute.
  if((run.artifacts||[]).some(a=>a==='attribute_mutation'||a==='genetic_override'))return Object.values(attributes);
- for(const raw of run.artifacts||[]){const id=raw==='magic_mirror'?run.mirror_copy:raw;if(/^attribute_(light|dark|fire|water|wind|earth)$/.test(id||''))surgery.add(id.slice(10).toUpperCase());}
+ for(const raw of withCopycat(run,run.artifacts||[])){const id=raw==='magic_mirror'?run.mirror_copy:raw;if(/^attribute_(light|dark|fire|water|wind|earth)$/.test(id||''))surgery.add(id.slice(10).toUpperCase());}
  if(surgery.size)return [...surgery];
  const base=attributes[run.card_mods?.[index]?.[3]]||c.attribute;
  return base?[base]:[];
@@ -99,7 +103,7 @@ export function misprintBadges(c,run,index){
 export const STAT_CURSES=['frailty','hunger','brittle','mirror_stats','relic_seal'];
 export function bossStatCurses(run){
  const plan=run?.next_boss,round=run?.round||0;
- if(!plan||run.history_mode==='tag'||run.encore_active||run.stage==='duel'||run.challenge_level===-1||round>=9||(round+1)%3)return [];
+ if(!plan||run.history_mode==='tag'||run.encore_active||run.stage==='duel'||run.challenge_level===-1||round>=runLength(run)||!isBossRound(run,round))return [];
  if(plan.loop!==(run.loop||0)||plan.round!==round||!Array.isArray(plan.curses))return [];
  return plan.curses.filter(k=>STAT_CURSES.includes(k));
 }
@@ -110,9 +114,9 @@ export function bossCurseNote(run,icon){
 }
 
 export function deckStats(card,run,index,info){let c=modifiedCard(card,run,index),a=c.atk,d=c.defense;if(run.challenge_level===-1){a=card.atk;d=card.defense;if(run.artifacts?.includes('sword_and_shield'))[a,d]=[d,a];return [a,d]}// From Level 6 curses stay for the whole run, so the deck editor shows them too (doubled, as in passives.py).
- const sticky=[...(run.challenge_level>=6?(run.persistent_curses||run.curses||[]):[]),...bossStatCurses(run)],curses=k=>sticky.filter(x=>x===k).length;const usable=curses('relic_seal')?unsealedArtifacts(run):run.artifacts||[],swords=usable.filter(k=>k==='sword_and_shield'||(k==='magic_mirror'&&run.mirror_copy==='sword_and_shield')).length;if((swords+curses('mirror_stats'))%2)[a,d]=[d,a];const t=c.data.type,l=c.level,cardAttributes=effectiveAttributes(card,run,index),inSet=x=>!!c.data.setcodes?.some(code=>(Number(code)&0xfff)===x)||!!(t&1)&&nameChanges(run).has(x);
+ const sticky=[...(run.challenge_level>=6?(run.persistent_curses||run.curses||[]):[]),...bossStatCurses(run)],curses=k=>sticky.filter(x=>x===k).length;const usable=curses('relic_seal')?unsealedArtifacts(run):run.artifacts||[],swords=withCopycat(run,usable).filter(k=>k==='sword_and_shield'||(k==='magic_mirror'&&run.mirror_copy==='sword_and_shield')).length;if((swords+curses('mirror_stats'))%2)[a,d]=[d,a];const t=c.data.type,l=c.level,cardAttributes=effectiveAttributes(card,run,index),inSet=x=>!!c.data.setcodes?.some(code=>(Number(code)&0xfff)===x)||!!(t&1)&&nameChanges(run).has(x);
 
- for(const raw of usable){const id=raw==='magic_mirror'?run.mirror_copy:raw,r=info[id];if(!r)continue;const k=r.effect,n=Number(r.amount)||0,f=r.filter||'';const matches=!f||f.split('/').includes(c.race)||cardAttributes.includes(f)||(c.race==='Beast-Warrior'&&['Warrior','Beast'].includes(f));
+ for(const raw of withCopycat(run,usable)){const id=raw==='magic_mirror'?run.mirror_copy:raw,r=info[id];if(!r)continue;const k=r.effect,n=Number(r.amount)||0,f=r.filter||'';const matches=!f||f.split('/').includes(c.race)||cardAttributes.includes(f)||(c.race==='Beast-Warrior'&&['Warrior','Beast'].includes(f));
 
  if(k==='atk'&&r.parameters?.dark_magician&&(t&1)&&(c.name.includes('Dark Magician')||nameChanges(run).has(0x10a2)))a+=Number(r.parameters.dark_magician)||0;// Magician Staff (2026-11-16)
  if(k==='atk'&&matches)a+=n;else if(k==='def')d+=n;else if(k==='both'&&matches){a+=n;d+=n;}else if(k==='normal'&&(t&16)||k==='tribute'&&l>=5||k==='small'&&l<=3)a+=n;
@@ -158,6 +162,16 @@ export function deckStats(card,run,index,info){let c=modifiedCard(card,run,index
  // Archetype and card-type bonuses (Discord, 2026-11-14: Spirit Sanctuary's +500 was missing from the editor).
  else if(k==='fused_spirit_sanctuary'&&(t&0x200))a+=500;
  else if(k==='fused_chaos_orb'&&cardAttributes.some(x=>x==='LIGHT'||x==='DARK'))a+=400;
+ // relics_dec9.py (2026-12-09).
+ else if(k==='fused_dark_rulers_court'&&c.race==='Fiend')a+=600;
+ else if(k==='fused_banner_of_the_vanguard'&&(c.race==='Warrior'||c.race==='Beast-Warrior'))a+=500;
+ else if(k==='fused_inferno_crown'&&cardAttributes.includes('FIRE')){a+=400;d+=400;}
+ else if(k==='fused_maelstrom'&&cardAttributes.includes('WATER')){a+=400;d+=400;}
+ else if(k==='fused_cyclone_crown'&&cardAttributes.includes('WIND'))a+=400;
+ else if(k==='fused_gaias_bulwark'&&cardAttributes.includes('EARTH')){a+=400;d+=400;}
+ else if(k==='fused_wildfire'&&(c.race==='Pyro'||cardAttributes.includes('FIRE'))){if(c.race==='Pyro')a+=600;if(cardAttributes.includes('FIRE')){a+=200;d+=200;}}
+ // relics_dec9b.py (2026-12-09).
+ else if(k==='fused_apex_predator'&&(c.race==='Beast'||c.race==='Beast-Warrior'))a+=500;
  else if(k==='fused_harpie_nest'&&inSet(0x64)||k==='fused_amazoness_village'&&inSet(0x4)||k==='fused_zaloog_hideout'&&(inSet(0x1a)||card.id===76922029))a+=800;
  else if(k==='fused_necrovalley_throne'&&inSet(0x2e)){a+=800;d+=800;}
  else if(k==='fused_level_up_chain'&&inSet(0x41)||k==='fused_gadget_gadget'&&inSet(0x51))a+=500;
@@ -167,6 +181,8 @@ export function deckStats(card,run,index,info){let c=modifiedCard(card,run,index
  // 2026-11-25: neither showed outside the field, so a fused Insect Swarm looked weaker than Chitin Carapace's +800 DEF).
  else if(k==='fused_insect_swarm'&&c.race==='Insect'){a+=800;d+=800;}
  else if(k==='fused_eternal_garden'&&c.race==='Plant')a+=800;
+ // Rex Raptor's fused relics (2026-12-08); Cold Blood's +300 needs a Field Spell, so it waits for the Duel.
+ else if(k==='fused_pack_of_tyrants'&&c.race==='Dinosaur'||k==='fused_perfect_adaptation'&&c.race==='Reptile')a+=600;
  // Nov 29 fused relics: their lasting bonuses (Storm Conduit's base +600 only; field-count and LP bonuses wait for the Duel).
  else if(k==='fused_machine_kings_coating'&&c.race==='Machine'||k==='fused_storm_conduit'&&c.race==='Thunder'||k==='fused_ocean_dominion'&&['Aqua','Fish','Sea Serpent'].includes(c.race))a+=600;
  else if(k==='fused_living_monolith'&&c.race==='Rock'){a+=600;d+=600;}

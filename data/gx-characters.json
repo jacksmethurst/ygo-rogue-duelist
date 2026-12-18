@@ -2,7 +2,7 @@
   "_notes": "GX era duelists (2026-12-18). IDs are permanent save slots and must never be reused or reordered.",
   "characters": [
     {
-      "id": 151,
+      "id": 250,
       "name": "Jaden Yuki",
       "pack": "DRAFT-JADEN-YUKI",
       "sprite": "gx-jaden-yuki.png",
@@ -24,10 +24,10 @@
         "EN-TAEV",
         "EN-EOJ"
       ],
-      "background": "character-backgrounds/151.jpg"
+      "background": "character-backgrounds/250.jpg"
     },
     {
-      "id": 152,
+      "id": 251,
       "name": "Syrus Truesdale",
       "pack": "DRAFT-SYRUS-TRUESDALE",
       "sprite": "gx-syrus-truesdale.png",
@@ -49,10 +49,10 @@
         "EN-CRV",
         "EN-POTD"
       ],
-      "background": "character-backgrounds/152.jpg"
+      "background": "character-backgrounds/251.jpg"
     },
     {
-      "id": 153,
+      "id": 252,
       "name": "Chazz Princeton",
       "pack": "DRAFT-CHAZZ-PRINCETON",
       "sprite": "gx-chazz-princeton.png",
@@ -74,10 +74,10 @@
         "EN-EEN",
         "EN-TAEV"
       ],
-      "background": "character-backgrounds/153.jpg"
+      "background": "character-backgrounds/252.jpg"
     },
     {
-      "id": 154,
+      "id": 253,
       "name": "Alexis Rhodes",
       "pack": "DRAFT-ALEXIS-RHODES",
       "sprite": "gx-alexis-rhodes.png",
@@ -99,10 +99,10 @@
         "EN-EEN",
         "EN-EOJ"
       ],
-      "background": "character-backgrounds/154.jpg"
+      "background": "character-backgrounds/253.jpg"
     },
     {
-      "id": 155,
+      "id": 254,
       "name": "Zane Truesdale",
       "pack": "DRAFT-ZANE-TRUESDALE",
       "sprite": "gx-zane-truesdale.png",
@@ -124,10 +124,10 @@
         "EN-CDIP",
         "EN-SOI"
       ],
-      "background": "character-backgrounds/155.jpg"
+      "background": "character-backgrounds/254.jpg"
     },
     {
-      "id": 156,
+      "id": 255,
       "name": "Bastion Misawa",
       "pack": "DRAFT-BASTION-MISAWA",
       "sprite": "gx-bastion-misawa.png",
@@ -149,10 +149,10 @@
         "EN-CRV",
         "EN-EEN"
       ],
-      "background": "character-backgrounds/156.jpg"
+      "background": "character-backgrounds/255.jpg"
     },
     {
-      "id": 157,
+      "id": 256,
       "name": "Dr. Crowler",
       "pack": "DRAFT-DR-CROWLER",
       "sprite": "gx-dr-crowler.png",
@@ -174,10 +174,10 @@
         "EN-SOI",
         "EN-TLM"
       ],
-      "background": "character-backgrounds/157.jpg"
+      "background": "character-backgrounds/256.jpg"
     },
     {
-      "id": 158,
+      "id": 257,
       "name": "Camula",
       "pack": "DRAFT-CAMULA",
       "sprite": "gx-camula.png",
@@ -199,10 +199,10 @@
         "EN-TAEV",
         "EN-PTDN"
       ],
-      "background": "character-backgrounds/158.jpg"
+      "background": "character-backgrounds/257.jpg"
     },
     {
-      "id": 159,
+      "id": 258,
       "name": "Kagemaru",
       "pack": "DRAFT-KAGEMARU",
       "sprite": "gx-kagemaru.png",
@@ -224,10 +224,10 @@
         "EN-SOI",
         "EN-PTDN"
       ],
-      "background": "character-backgrounds/159.jpg"
+      "background": "character-backgrounds/258.jpg"
     },
     {
-      "id": 160,
+      "id": 259,
       "name": "Aster Phoenix",
       "pack": "DRAFT-ASTER-PHOENIX",
       "sprite": "gx-aster-phoenix.png",
@@ -249,10 +249,10 @@
         "EN-EOJ",
         "EN-POTD"
       ],
-      "background": "character-backgrounds/160.jpg"
+      "background": "character-backgrounds/259.jpg"
     },
     {
-      "id": 161,
+      "id": 260,
       "name": "Sartorius",
       "pack": "DRAFT-SARTORIUS",
       "sprite": "gx-sartorius.png",
@@ -274,10 +274,10 @@
         "EN-LODT",
         "EN-GLAS"
       ],
-      "background": "character-backgrounds/161.jpg"
+      "background": "character-backgrounds/260.jpg"
     },
     {
-      "id": 162,
+      "id": 261,
       "name": "Jesse Anderson",
       "pack": "DRAFT-JESSE-ANDERSON",
       "sprite": "gx-jesse-anderson.png",
@@ -299,7 +299,7 @@
         "EN-FOTB",
         "EN-PTDN"
       ],
-      "background": "character-backgrounds/162.jpg"
+      "background": "character-backgrounds/261.jpg"
     }
   ]
 }

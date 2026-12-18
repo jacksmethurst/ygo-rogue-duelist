@@ -92,7 +92,7 @@
     "mage": {
       "name": "Magician Staff",
       "price": 70,
-      "description": "Spellcaster monsters you control gain 300 ATK. \"Dark Magician\" monsters you control gain 300 more ATK.",
+      "description": "Spellcaster and \"Dark Magician\" monsters you control gain 300 ATK. \"Dark Magician\" monsters you control gain 300 more ATK.",
       "art": "Mage Power",
       "effect": "atk",
       "amount": 300,
@@ -147,7 +147,7 @@
       "parameters": {}
     },
     "fossil": {
-      "name": "Amber Fossil",
+      "name": "Scales and Claws",
       "price": 70,
       "description": "Dinosaur and Reptile monsters you control gain 300 ATK.",
       "art": "Two-Headed King Rex",
@@ -413,7 +413,7 @@
     "interest": {
       "name": "Golden Scale",
       "price": 90,
-      "description": "After each victory, earn additional coins equal to 30% of your held coins, rounded down (max. 90).",
+      "description": "After each victory, earn additional coins equal to 30% of your held coins, rounded down.",
       "art": "Multiply",
       "effect": "interest",
       "amount": 30,
@@ -456,7 +456,7 @@
     },
     "solo": {
       "name": "Lone Champion",
-      "price": 100,
+      "price": 70,
       "description": "While you control exactly 1 monster, it gains 200 ATK.",
       "art": "The A. Forces",
       "effect": "solo",
@@ -516,7 +516,7 @@
       }
     },
     "desperate": {
-      "name": "Underdog's Banner",
+      "name": "Underdog's Emblem",
       "price": 90,
       "description": "While your LP are lower than your opponent's and you control fewer monsters than they do, monsters you control gain 900 ATK.",
       "art": "Megamorph",
@@ -595,7 +595,7 @@
     "golden_sleeve": {
       "name": "Golden Card Sleeve",
       "price": 90,
-      "description": "Designate 1 card in the deck editor. If you win a Duel, earn 10 additional coins for each time you Summoned, Set, or activated a card with that name during that Duel (max. 5 times).",
+      "description": "Designate 1 card in the deck editor. If you win a Duel, earn 10 additional coins for each time you Summoned, Set, or activated a card with that name during that Duel.",
       "art": "Goddess with the Third Eye",
       "effect": "golden",
       "amount": 10,
@@ -893,7 +893,7 @@
     "final_hour": {
       "name": "Final Hour",
       "price": 150,
-      "description": "When acquired, add 1 \"Final Countdown\" to your card pool. At the start of each Duel, add 1 \"Final Countdown\" to your hand.",
+      "description": "When acquired, add 1 \"Final Countdown\" to your card pool. At the start of each Duel, add 1 \"Final Countdown\" from your Deck to your hand.",
       "art": "Final Countdown",
       "effect": "countdown",
       "amount": 1,

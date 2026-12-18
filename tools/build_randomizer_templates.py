@@ -25,6 +25,19 @@ SPECIFIC={'names','codes','code','name','payoff_name','board_name','board','boar
 CATS=('conds','costs','acts','limits')
 MIN_USES=1   # every mapped block (user, Nov 19: use the recreation's blocks in the randomizer)
 
+def _entry(lua,i):
+ """The Lua table entry that starts at index i (just after its opening brace), up to its matching closing brace."""
+ depth,j=1,i
+ while j<len(lua) and depth:
+  ch=lua[j]
+  if ch=='{':depth+=1
+  elif ch=='}':depth-=1
+  elif ch in '"\'':j=lua.find(ch,j+1)
+  elif lua.startswith('--',j):j=lua.find('\n',j)-1
+  if j<0:j=len(lua)+1;break   # an unclosed string or a last-line comment: read to the end
+  j+=1
+ return lua[i:j-1]
+
 def lua_facts(keys):
  """Mandatory triggers and GY timings, read from each block's Lua definition (one table entry or R.X.key=...)."""
  lua=(ROOT/'data/randomizer/randomizer.lua').read_text(encoding='utf8');out={}
@@ -32,7 +45,9 @@ def lua_facts(keys):
   m=re.search(r'(?:^|\n)\s*(?:R\.\w+\.)?'+re.escape(k)+r'\s*=\s*\{(.{0,700})',lua,re.S)
   if not m:continue
   body=m.group(1);facts={}
-  if re.search(r'forced\s*=\s*true',body.split('\n\t},')[0]):facts['forced']=True
+  # forced from the entry itself, to its closing brace: a one-line entry ("sinister_serpent_standby={...},") read on into
+  # the next entry's forced=true, so ~40 optional timings were dealt without "You can" (user, Dec 13: "Yes, fix them")
+  if re.search(r'\bforced\s*=\s*true\b',_entry(lua,m.start(1))):facts['forced']=True
   if 'LOCATION_GRAVE' in body.split('\n\t},')[0] and 'IsLocation' in body:facts['gy']=True
   if facts:out[k]=facts
  return out
@@ -40,7 +55,23 @@ def lua_facts(keys):
 KIND_TAGS=('spirit','toon','union')
 # Blocks that are a whole effect, not a piece: the Lua builds them on their own (R.Rule), or their text is a whole
 # sentence with its own trigger ("when this card inflicts Battle Damage, ..."). They stay with their card, whole.
-LUA_RULES=set(re.findall(r'^R\.Rule\.(\w+)=',(ROOT/'data/randomizer/randomizer.lua').read_text(encoding='utf8'),re.M))
+def _lua_rules(lua):
+ """Every R.Rule block: the "R.Rule.name=" lines and the "name={reg=" entries of the R.Rule={...} table (the table's
+ 120 were missed until Dec 14, and 7 of them were dealt as loose actions: "Once per turn: You can Tribute 1 monster;
+ Special Summon this card from your hand by banishing 1 LIGHT and 1 DARK monster", which the engine made a rule)."""
+ out=set(re.findall(r'^R\.Rule\.(\w+)=',lua,re.M))
+ i=lua.index('R.Rule={')+len('R.Rule=');d=0;j=i
+ for j in range(i,len(lua)):
+  if lua[j]=='{':d+=1
+  elif lua[j]=='}':
+   d-=1
+   if d==0:break
+ d=0
+ for m in re.finditer(r'\{|\}|(?m:^\t(\w+)=\{)',lua[i:j]):
+  if m.group(1) and d==1:out.add(m.group(1))
+  d+=1 if m.group(0).endswith('{') else -1
+ return out
+LUA_RULES=_lua_rules((ROOT/'data/randomizer/randomizer.lua').read_text(encoding='utf8'))
 RACE_LIST=re.compile('(?:(?:'+'|'.join(re.escape(r) for r in sorted(R.RACES,key=len,reverse=True))+r')(?:, and |, | and | or |, or )?)+ monsters')
 SHUFFLED_RULES={'archetype_no_standby_cost','archetype_destroyed_search'}   # Lua rules built to stand alone: dealt like any piece
 SENTENCE=re.compile(r'^(Once|When|If|During|While|At|Each|You cannot|This card)\b|^(when|if|once|while|you cannot)\b')
@@ -64,7 +95,12 @@ SETUP_ONLY={'wave_motion_counter','breaker_place_counter','hannibal_counter_setu
  'blast_with_chain_destroyed',
  # "When this card leaves the field, destroy the monster it Special Summoned" without the effect that Special Summons
  # it (500-card review, Nov 24)
- 'ninjitsu_transform_leave_destroy'}
+ 'ninjitsu_transform_leave_destroy',
+ # Dec 7 splits: Tiki Curse's "If another Trap Monster battles" stays with its Trap Monster Summon; counters and
+ # marks only its own card places (Spell Counters on a draw or a resolved Spell, "place 1 counter on this card",
+ # Revival Jam's mark) and the conditions that read them
+ 'trap_monster_battle_destroy','place_counter_self','spell_counter_on_opp_draw','spell_counter_on_spell_resolve',
+ 'marked_for_revival','self_spell_counters'}
 READS_COST=re.compile(r'for this effect|for the cost|that many|the (?:discarded|Tributed|banished|sent|paid)\b|as many',re.I)
 DCATS=('conds','costs','acts','limits','others')
 # Archetypes (user, Nov 19): a piece that names an archetype ("Archfiend monster", "'Gravekeeper's' monster", or an
@@ -174,6 +210,12 @@ def build_deck(cards,named):
    if pinned:
     if all(ok(cat,p) for cat in DCATS for p in e.get(cat,[])):sh['an'].append({x:[markar(x,mark(p)) for p in e.get(x,[])] for x in DCATS}|{'kind':e['kind'],'whole':True})
     else:excluded['effect of a card with a setup piece, naming a real card']+=1
+    continue
+   # a die whose results name its card's own actions (Dec 7 splits: Dicephoon's "1: You take 1000 damage. 2-4: ...")
+   # stays whole with them: dealt alone its bands named actions the card was not dealt
+   if any(p.get('k')=='dice_branch' and p.get('bands') for p in e.get('others',[])):
+    if all(ok(cat,p) for cat in DCATS for p in e.get(cat,[])):sh['an'].append({x:[markar(x,mark(p)) for p in e.get(x,[])] for x in DCATS}|{'kind':e['kind'],'whole':True})
+    else:excluded['whole effect naming a real card or turned off']+=1
     continue
    if any(p['k'] not in SHUFFLED_RULES and (p['k'] in LUA_RULES or SENTENCE.match(R.ACTS.get(p['k'],R.AURAS.get(p['k'],{})).get('text',''))) for p in e['acts']):
     if all(ok(cat,p) for cat in DCATS for p in e.get(cat,[])):
@@ -307,7 +349,7 @@ def main():
  # real one is varied more often (user, Nov 24: "a lot of the effects are just fully copied blocks from other cards")
  deck['real_sigs']=sorted({R.effect_sig(e) for c in split_cards for e in c.get('effects',[]) if e.get('acts')})
  out=dict(_note='Generated by tools/build_randomizer_templates.py from the real-card recreation. Do not edit by hand.',
-  cards=len(full),templates=templates,lua=lua_facts(templates),deck=deck,
+  cards=len(full),templates=templates,lua=lua_facts(sorted(set(templates)|{k for k,m in R.CONDS.items() if m.get('kind')=='event'})),deck=deck,
   wording=json.loads((ROOT/'data/randomizer-wording.json').read_text(encoding='utf8')) if (ROOT/'data/randomizer-wording.json').exists() else {},
   counts={s:{c:dict(v.most_common()) for c,v in cats.items()} for s,cats in sorted(counts.items())},structure=dict(sorted(structure.items())))
  path=ROOT/'data/randomizer-templates.json'

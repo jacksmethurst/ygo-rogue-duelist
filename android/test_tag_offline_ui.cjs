@@ -6,7 +6,7 @@ const {chromium}=require('../tools/require-module.cjs').requireModule('playwrigh
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
 const web=process.argv.find(a=>a.startsWith('--web='))?.slice(6)||'http://127.0.0.1:4298';
 const sizes={phone:{width:924,height:416},desktop:{width:1280,height:720},portrait:{width:412,height:860}};
-const fixtures=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tag-ui-')),'views.json');
+const fixtures=path.join(require('../tools/temp_folders.mjs').ownTempDir('tag-ui-'),'views.json');
 execFileSync(path.resolve('python/python.exe'),['tools/tag_ui_fixtures.py',fixtures],{stdio:'inherit'});
 const views=JSON.parse(fs.readFileSync(fixtures,'utf8'));
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
@@ -47,7 +47,8 @@ const views=JSON.parse(fs.readFileSync(fixtures,'utf8'));
    if(size.width>size.height)assert(row.every(([,,bottom])=>bottom<=size.height+1),name+': packs on screen '+extra+' '+JSON.stringify(row));
   }
   await show(views['shop-host-waiting']);
-  assert.equal(await page.locator('.packs .shop-pack-fav').count(),0,name+': pack favourites removed');
+  // Favourite packs (2026-11-10): every pack offer has a star outside its tap area; starring moves it first and counts it in the heading.
+  {const packs=await page.locator('.packs .shop-product').evaluateAll(p=>p.filter(x=>x.querySelector('.shop-pack-fav')).length);assert(packs>=1,name+': pack star');const chosen=await page.locator('.shop-product.chosen').count(),last=page.locator('.packs .shop-pack-fav').last(),id=await last.getAttribute('data-pack');await last.click();await page.waitForFunction(id=>document.querySelector('.packs .shop-pack-fav')?.dataset.pack===id&&/Favourites in stock: 1/.test(document.querySelector('.fav-instock')?.textContent||''),id);assert.equal(await page.locator('.shop-product.chosen').count(),chosen,name+': starring never selects');await page.locator('.packs .shop-pack-fav').first().click();await page.waitForFunction(()=>!document.querySelector('.fav-instock'))}
   for(const selector of ['.shop-stock','.relics','.shop-buy','.shop-next','.shop-edit-deck','.tag-shop-turn'])await inside(selector,size);
   await show(views['shop-guest-partner-ready']);assert(await page.locator('.shop-buy.tag-partner-locked').isVisible(),name+': teammate ready on Buy');assert(await page.locator('.shop-next').isEnabled());
   // The deck editor over the shop leads back to it.

@@ -16,13 +16,13 @@ const ROMAJI={
 };
 // Names that are words rather than names, per Latin-alphabet language.
 const WORDS={
- 'Paradox Brothers':{en:'Meikyu Brothers',de:'Meikyu-Brüder',es:'Hermanos Meikyu',fr:'Frères Meikyu',it:'Fratelli Meikyu',pt:'Irmãos Meikyu'},
- 'Lumis and Umbra':{en:'Masks of Light and Darkness',de:'Masken von Licht und Dunkelheit',es:'Máscaras de Luz y Oscuridad',fr:'Masques de Lumière et de Ténèbres',it:'Maschere di Luce e Oscurità',pt:'Máscaras da Luz e da Escuridão'},
- "Weevil's helper":{en:"Haga's Henchman",de:'Hagas Handlanger',es:'Secuaz de Haga',fr:'Sbire de Haga',it:'Scagnozzo di Haga',pt:'Capanga de Haga'},
- 'PaniK':{en:'Player Killer of Darkness',de:'Spielerkiller der Dunkelheit',es:'Asesino de Jugadores de la Oscuridad',fr:'Tueur de joueurs des Ténèbres',it:'Assassino di giocatori dell’Oscurità',pt:'Assassino de Jogadores das Trevas'},
- 'Princess Adena':{en:'Princess Mary',de:'Prinzessin Mary',es:'Princesa Mary',fr:'Princesse Mary',it:'Principessa Mary',pt:'Princesa Mary'},
- 'Strings':{en:'Pantomimer',de:'Pantomime',es:'Pantomimo',fr:'Pantomime',it:'Mimo',pt:'Mímico'},
- 'Seeker':{en:'Rare Hunter',de:'Rare Hunter',es:'Rare Hunter',fr:'Rare Hunter',it:'Rare Hunter',pt:'Rare Hunter'},
+ 'Paradox Brothers':{en:'Meikyu Brothers',de:'Meikyu-Brüder',es:'Hermanos Meikyu',fr:'Frères Meikyu',it:'Fratelli Meikyu',pt:'Irmãos Meikyu',tr:'Meikyu Kardeşler'},
+ 'Lumis and Umbra':{en:'Masks of Light and Darkness',de:'Masken von Licht und Dunkelheit',es:'Máscaras de Luz y Oscuridad',fr:'Masques de Lumière et de Ténèbres',it:'Maschere di Luce e Oscurità',pt:'Máscaras da Luz e da Escuridão',tr:'Işık ve Karanlığın Maskeleri'},
+ "Weevil's helper":{en:"Haga's Henchman",de:'Hagas Handlanger',es:'Secuaz de Haga',fr:'Sbire de Haga',it:'Scagnozzo di Haga',pt:'Capanga de Haga',tr:"Haga'nın Adamı"},
+ 'PaniK':{en:'Player Killer of Darkness',de:'Spielerkiller der Dunkelheit',es:'Asesino de Jugadores de la Oscuridad',fr:'Tueur de joueurs des Ténèbres',it:'Assassino di giocatori dell’Oscurità',pt:'Assassino de Jogadores das Trevas',tr:'Karanlığın Oyuncu Katili'},
+ 'Princess Adena':{en:'Princess Mary',de:'Prinzessin Mary',es:'Princesa Mary',fr:'Princesse Mary',it:'Principessa Mary',pt:'Princesa Mary',tr:'Prenses Mary'},
+ 'Strings':{en:'Pantomimer',de:'Pantomime',es:'Pantomimo',fr:'Pantomime',it:'Mimo',pt:'Mímico',tr:'Pandomimci'},
+ 'Seeker':{en:'Rare Hunter',de:'Rare Hunter',es:'Rare Hunter',fr:'Rare Hunter',it:'Rare Hunter',pt:'Rare Hunter',tr:'Rare Hunter'},
 };
 const KOREAN={
  'Yami Yugi':'어둠의 유우기','Yugi Muto':'무토 유우기','Joey Wheeler':'죠노우치 카츠야','Mai Valentine':'쿠쟈쿠 마이',
@@ -33,12 +33,13 @@ const KOREAN={
  "Weevil's helper":'하가의 부하','Sid':'타카이도 키요시','Crump':'오타키 슈조','Nezbitt':'오타 소이치로','Gansley':'오시타 코노스케',
  'Johnson':'오오카 치쿠젠',
 };
-const CHINESE={'Mokuba Kaiba':'海马木马'};
+const CHINESE={'Mokuba Kaiba':'海马木马'},TRADITIONAL={'Mokuba Kaiba':'海馬木馬'};
 const LATIN=new Set(['en','de','es','fr','it','pt']);
 // English character name → the original Japanese name in this language (empty when the language already shows it).
 export function japaneseNames(lang){
  if(lang==='ko')return new Map(Object.entries(KOREAN));
  if(lang==='zh')return new Map(Object.entries(CHINESE));
+ if(lang==='zh-tw')return new Map(Object.entries(TRADITIONAL));
  if(!LATIN.has(lang))return new Map();
  return new Map([...Object.entries(ROMAJI),...Object.entries(WORDS).map(([en,by])=>[en,by[lang]||by.en])]);
 }

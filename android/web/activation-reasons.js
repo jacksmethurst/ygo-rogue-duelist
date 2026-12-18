@@ -6,7 +6,7 @@
 // Monster effects are left out: whether a monster even has an effect you could activate now is not knowable cheaply.
 
 const TYPE_SPELL=0x2,TYPE_TRAP=0x4,TYPE_QUICKPLAY=0x10000,TYPE_FIELD=0x80000,TYPE_COUNTER=0x100000;
-const STATUS_SET_TURN=0x10,PHASE_MAIN1=0x4,PHASE_MAIN2=0x200;
+const STATUS_SET_TURN=0x10,PHASE_MAIN1=0x4,PHASE_MAIN2=0x100;
 
 export const ACTIVATION_REASONS={
  trapInHand:'Traps must be Set before they can be activated.',
@@ -87,4 +87,33 @@ function activationCost(info,spell){
  const top=costs.filter(c=>lp<c[1]).sort((a,b)=>b[1]-a[1])[0];
  if(!top)return '';
  return (spell?COST.spell:COST.trap).replace('{0}',top[0]).replace('{1}',top[1]).replace('{2}',lp);
+}
+
+// flag Dec 9 (c26c782639, "Can't attack and can find no effect for why"): during your Battle Phase, a monster of yours
+// the engine lists no attack for gets a greyed Attack that explains why. Read-only, like the greyed Activate. Only
+// reasons the state proves are named: Defense Position, and a relic of yours that forbids direct attacks (Anime Rule #2)
+// while your opponent controls no monsters. {0} is the relic.
+export const ATTACK_REASONS={
+ defense:'Monsters in Defense Position can’t attack.',
+ noDirect:'{0}: monsters you control can’t attack directly, and your opponent controls no monsters.',
+ generic:'This monster can’t attack right now. It may have attacked already this turn, or a card, relic or curse stops it.',
+ // flag Dec 15 (09948721, 2647fbb2): Shield Bash lets Defense Position monsters attack and stops Attack Position ones, so the
+ // Defense Position reason above was wrong for it, and the Attack Position monsters got only the generic one. {0} is the card or relic.
+ attackPosition:'{0}: monsters in Attack Position can’t attack. Defense Position monsters can.',
+ blockers:' A card your opponent controls may be stopping it: {0}.',
+};
+// info: {loc, seq, position, pending, opponentMonsters, modifiers, relicName, relicText, M, L}
+export function attackBlock(info){
+ const {loc,seq,pending:m,M,L}=info;
+ if(loc!==L.MZONE||m?.player!==0||m.type!==M.SELECT_BATTLECMD||m.attacks?.some(c=>own(c,loc,seq)))return '';
+ const relics=info.modifiers?.activeRelics?.[0]||[],find=re=>relics.find(k=>re.test(info.relicText?.(k)||''));
+ const defenseAttacks=find(/Defense Position monsters you control can attack/i);
+ if(Number(info.position)&0x3){const key=find(/Attack Position monsters you control cannot attack/i);if(key)return ATTACK_REASONS.attackPosition.replace('{0}',info.relicName?.(key)||key)}
+ else if(!defenseAttacks)return ATTACK_REASONS.defense;
+ if(!info.opponentMonsters){
+  const key=find(/cannot attack directly/i);
+  if(key)return ATTACK_REASONS.noDirect.replace('{0}',info.relicName?.(key)||key);
+ }
+ // info.blockers: names of the opponent's face-up cards that stop attacks ("cannot declare an attack"), which mobile.js lists.
+ return ATTACK_REASONS.generic+(info.blockers?.length?ATTACK_REASONS.blockers.replace('{0}',info.blockers.join(', ')):'');
 }

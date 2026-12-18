@@ -34,7 +34,7 @@ BACKROW_REMOVAL=frozenset({
 BACKROW_REMOVAL |= {'Fuh-Rin-Ka-Zan','Infernal Flame Emperor','Ocean Dragon Lord - Neo-Daedalus',
  "Van'Dalgyon the Dark Dragon Lord"}
 
-def removes_backrow(card):return card['name'] in BACKROW_REMOVAL
+def removes_backrow(card):return random_removal(card.get('desc'))[1] if is_randomized(card) else card['name'] in BACKROW_REMOVAL
 
 NEGATION={'Magic Jammer','Seven Tools of the Bandit','Solemn Judgment'}
 DRAW={'Pot of Greed','Graceful Charity','Upstart Goblin','Jar of Greed','Reckless Greed','Card Destruction','Morphing Jar','Cyber Jar','Fiber Jar','Heart of the Underdog','Reload','Monster Recovery','Dragged Down into the Grave','White Magical Hat','Don Zaloog','Airknight Parshath','Sasuke Samurai',"Robbin' Goblin","Robbin' Zombie","Gravekeeper's Vassal"}
@@ -49,7 +49,10 @@ WARRIOR_SUPPORT={'Reinforcement of the Army','Command Knight','The A. Forces','M
 OJAMA_SUPPORT={'Heart of the Underdog','Human-Wave Tactics','The Law of the Normal','Triangle Power','Stumbling','Final Attack Orders','Non-Spellcasting Area','Cost Down','Giant Rat','Mother Grizzly','Flying Kamakiri #1','Shining Angel','Mystic Tomato','UFO Turtle','Pyramid Turtle'}
 DM_SUPPORT={'Dark Magic Curtain','Dark Magic Attack','Thousand Knives','Diffusion Wave-Motion','Magical Dimension','Apprentice Magician','Old Vindictive Magician','Skilled White Magician',"Magician's Valkyria",'Chaos Command Magician','Magical Marionette','Mage Power','Axe of Despair','Book of Secret Arts'}
 # Toon Briefcase, Toon Mask and Comic Hand: later Toon support added to Pegasus' pack (user, 2026-11-23).
-TOON_SUPPORT={'Toon Table of Contents','Toon Briefcase','Toon Mask','Comic Hand','Jinzo','Royal Decree','Trap Jammer','Seven Tools of the Bandit','Magic Jammer','Solemn Judgment','Mystical Space Typhoon','Dust Tornado','Heavy Storm','Giant Trunade'}
+# Discord Dec 10 (Nori): the generic staples that sat here from the first source (Jinzo, Royal Decree, Trap Jammer, Seven
+# Tools of the Bandit, Magic Jammer, Solemn Judgment, Mystical Space Typhoon, Dust Tornado, Heavy Storm, Giant Trunade)
+# made the Toon category look like Pegasus' pack; it now holds Toon cards and their own support only.
+TOON_SUPPORT={'Toon Table of Contents','Toon Briefcase','Toon Mask','Comic Hand'}
 GRAVE_SUPPORT={'Necrovalley','Royal Tribute','Rite of Spirit','Soul Release','Disappear','Kycoo the Ghost Destroyer','D.D. Warrior Lady','D.D. Assailant','Soul Absorption','A Cat of Ill Omen'}
 DICE={'Second Coin Toss','Dice Re-Roll','Dice Jar','Skull Dice','Graceful Dice'}
 MAGICIAN_SUPPORT={"Magician's Circle",'Magical Dimension','Pitch-Black Power Stone','Royal Magical Library','Mage Power'}
@@ -76,14 +79,17 @@ EXODIA_SET={'Exodia the Forbidden One','Exodia Necross','Contract with Exodia','
 CONTROL_EXTRA={'Autonomous Action Unit','Lava Golem','Soul Exchange'}
 # One shared theme list is rolled for every opponent on the encounter screen.
 
-LABELS={'lowlevel':'Level 2 and lower monsters','midlevel':'Level 3-4 monsters','highlevel':'Level 5-6 monsters','toplevel':'Level 7+ monsters','spirit':'Spirit monsters','union':'Union monsters','fusion':'Fusion monsters and Fusion Spells','equip':'Equip Spells and equip Traps','gambling':'Gambling cards','field':'Field Spells','normal_trap':'Normal Traps','draw':'Card draw','burn':'Burn damage','heal':'Life point recovery','stall':'Defensive stalls','pierce':'Piercing damage','harpie':'Harpie cards','gravekeeper':'Gravekeeper cards','darkmagician':'Dark Magician cards','exodia':'Exodia pieces','darkscorpion':'Dark Scorpion cards','guardian':'Guardian monsters and equipment','goblin':'Goblin cards','magician':'Magician cards','dragon':'Dragon monsters','warrior':'Warrior monsters','zombie':'Zombie monsters','machine':'Machine monsters','jar':'Jars and pots','hole':'Staple Traps','book':'Book cards','sword':'Sword cards','shield':'Shield cards','cyber':'Cyber cards','chaos':'Chaos cards','archfiend':'Archfiend cards','insect':'Insect monsters','aqua':'Aqua monsters','FIRE':'FIRE monsters','WATER':'WATER monsters','EARTH':'EARTH monsters','WIND':'WIND monsters','LIGHT':'LIGHT monsters','DARK':'DARK monsters','toon':'Toon monsters','amazoness':'Amazoness monsters','negation':'Negation cards','destruction':'Destruction cards','graveyard':'Graveyard cards','bounce':'Hand return cards','control':'Monster control cards','banish':'Banish cards','discard':'Discard cards','summon':'Summoning cards','normal_spell':'Normal Spells','ritual':'Ritual Monsters and Ritual Spells','normal':'Normal Monsters','effect':'Effect Monsters','flip':'Flip Effect Monsters','continuous':'Continuous Spells and Traps','quick_counter':'Quick-Play Spells and Counter Traps'}
+LABELS={'lowlevel':'Level 2 and lower monsters','midlevel':'Level 3-4 monsters','highlevel':'Level 5-6 monsters','toplevel':'Level 7+ monsters','spirit':'Spirit monsters','union':'Union monsters','fusion':'Fusion monsters and Fusion Spells','equip':'Equip Spells and equip Traps','gambling':'Gambling cards','field':'Field Spells','normal_trap':'Normal Traps','draw':'Card draw','burn':'Burn damage','heal':'Life point recovery','stall':'Defensive stalls','pierce':'Piercing damage','harpie':'Harpie cards','gravekeeper':'Gravekeeper cards','darkmagician':'Dark Magician cards','exodia':'Exodia pieces','darkscorpion':'Dark Scorpion cards','guardian':'Guardian monsters and equipment','goblin':'Goblin cards','magician':'Magician cards','dragon':'Dragon monsters','warrior':'Warrior monsters','zombie':'Zombie monsters','machine':'Machine monsters','jar':'Jars and pots','hole':'Staple Traps','book':'Book cards','sword':'Sword cards','shield':'Shield cards','cyber':'Cyber cards','chaos':'Chaos cards','archfiend':'Archfiend cards','insect':'Insect monsters','aqua':'Aqua monsters','FIRE':'FIRE monsters','WATER':'WATER monsters','EARTH':'EARTH monsters','WIND':'WIND monsters','LIGHT':'LIGHT monsters','DARK':'DARK monsters','toon':'Toon cards','amazoness':'Amazoness monsters','negation':'Negation cards','destruction':'Destruction cards','graveyard':'Graveyard cards','bounce':'Hand return cards','control':'Monster control cards','banish':'Banish cards','discard':'Discard cards','summon':'Summoning cards','normal_spell':'Normal Spells','ritual':'Ritual Monsters and Ritual Spells','normal':'Normal Monsters','effect':'Effect Monsters','flip':'Flip Effect Monsters','continuous':'Continuous Spells and Traps','quick_counter':'Quick-Play Spells and Counter Traps'}
 
 
 # Every monster Type/Attribute represented in the card database can be rolled,
 # except Divine-Beast: it is retired because DIVINE already covers the same Gods.
 MONSTER_TYPES=('Aqua','Beast','Beast-Warrior','Dinosaur','Dragon','Fairy','Fiend','Fish','Insect','Machine','Plant','Pyro','Reptile','Rock','Sea Serpent','Spellcaster','Thunder','Warrior','Winged Beast','Zombie')
 ATTRIBUTES=('LIGHT','DARK','EARTH','WIND','WATER','FIRE','DIVINE')
-LABELS.update({key:key+' monsters' for key in MONSTER_TYPES+ATTRIBUTES})
+# "X cards", not "X monsters" (user, Dec 10, like "Toon cards"): every Type/Attribute shelf also holds the Spells and Traps
+# that support it (supports/matches below). Only the labels changed; the keys saved runs keep are the same, and
+# normalize_reward gives old saves the new label.
+LABELS.update({key:key+' cards' for key in MONSTER_TYPES+ATTRIBUTES})
 # Type/Attribute categories also accept any card whose text names that Type or
 # Attribute (longest name wins, so "Winged Beast" never counts as "Beast").
 _MENTION_PATTERN=re.compile(r'(?<![A-Za-z-])('+'|'.join(re.escape(n) for n in sorted(MONSTER_TYPES+ATTRIBUTES,key=len,reverse=True))+r')(?![A-Za-z])')
@@ -126,7 +132,7 @@ RETIRED_THEMES={'sword':'equip','shield':'stall','book':'Spellcaster',
 RETIRED_THEMES.update({key.lower():key for key in MONSTER_TYPES if key.lower() in LABELS and key.lower()!=key})
 for _key in RETIRED_THEMES:LABELS.pop(_key,None)
 # Divine-Beast keeps a label for race coverage, but is never offered as a reward.
-LABELS['Divine-Beast']='Divine-Beast monsters'
+LABELS['Divine-Beast']='Divine-Beast cards'
 NON_REWARD_KEYS=frozenset({'Divine-Beast'})
 
 def normalize_reward(reward):
@@ -281,14 +287,21 @@ CORE_WORDS={'harpie':('Harpie',),'darkscorpion':('Dark Scorpion',),'amazoness':(
  'toon':('Toon',),'jar':('Jar','Pot'),'blueeyes':('Blue-Eyes',),'chaos':('Chaos','Black Luster'),'ojama':('Ojama',)}
 CORE_PATTERNS={key:re.compile(r'\b(?:'+'|'.join(re.escape(w) for w in words)+r')\b') for key,words in CORE_WORDS.items()}
 CORE_QUOTED={key:re.compile(r'"(?:'+'|'.join(re.escape(w) for w in words)+r')\b') for key,words in CORE_WORDS.items()}
-CORE_EXTRA={'darkscorpion':{'Don Zaloog'},'exodia':EXODIA_SET|{'Exxod, Master of The Guard'},'toon':{'Comic Hand'},'guardian':GUARDIAN_ARCHETYPE}
+# Arsenal Summoner searches the Guardians (relic audit, user 2026-12-07); Guardian Arsenal already counted it.
+CORE_EXTRA={'darkscorpion':{'Don Zaloog'},'exodia':EXODIA_SET|{'Exxod, Master of The Guard'},'toon':{'Comic Hand'},'guardian':GUARDIAN_ARCHETYPE|{'Arsenal Summoner'}}
+# Official archetype set codes that add members whose English names lack the word (relic audit, user 2026-12-07): the "Chaos"
+# archetype (0xcf) also holds Kamionwizard, Morphing Jar #2, Yellow Luster Shield, Black Magic Ritual and Chaosrider Gustaph
+# by their OCG names.
+CORE_SETS={'chaos':(0xcf,)}
+def _in_core_set(card,key):
+ return any((int(x)&0xfff)==(code&0xfff) and (int(x)&code)==code for code in CORE_SETS.get(key,()) for x in card.get('data',{}).get('setcodes',[]))
 # Gryphon Wing names "Harpie's Feather Duster" only to stop it.
 CORE_EXCLUDE={'harpie':{'Gryphon Wing'}}
 CORE_KEYS=frozenset(CORE_WORDS)|frozenset(CORE_EXTRA)
 _core_cache={}
 def is_core(card,key):
  key=RETIRED_THEMES.get(key,key)
- if key not in CORE_KEYS:return False
+ if key not in CORE_KEYS or is_randomized(card):return False
  name=card['name'];memo=(card.get('id'),name,key)
  if memo in _core_cache:return _core_cache[memo]
  if name in CORE_EXCLUDE.get(key,()):out=False
@@ -297,7 +310,7 @@ def is_core(card,key):
   from archetype_relics import GUARDIAN_EQUIPS
   out=name in GUARDIAN_EQUIPS
  elif key=='toon' and card['data']['type']&1 and card['data']['type']&0x400000:out=True
- elif key in CORE_PATTERNS:out=bool(CORE_PATTERNS[key].search(name) or CORE_QUOTED[key].search(card.get('desc') or ''))
+ elif key in CORE_PATTERNS:out=bool(CORE_PATTERNS[key].search(name) or CORE_QUOTED[key].search(card.get('desc') or '') or _in_core_set(card,key))
  else:out=False
  _core_cache[memo]=out
  return out
@@ -306,7 +319,7 @@ def is_core(card,key):
 SUPPORT_WEIGHT=1.5
 def supports(card,key):
  if key not in MONSTER_TYPES and key not in ATTRIBUTES:return False
- name=card['name']
+ name='' if is_randomized(card) else card['name']
  return key in supported(card.get('desc')) or name in RACE_SUPPORT.get(key,()) or name in ATTR_SUPPORT.get(key,()) or (key=='DIVINE' and name in DIVINE_SUPPORT)
 # Weak Normal Monsters (user, 2026-11-26): the Normal Monsters in the Stinkers pack weigh x0.5 on every featured shelf but
 # Normal Monsters'.
@@ -339,8 +352,89 @@ def deck_weighted_slots(key,count=5):
  if key in PARTLY_DECK_WEIGHTED:return min(count,round(PARTLY_DECK_WEIGHTED[key]*count/5))
  return count if key in DECK_WEIGHTED else 0
 
+# Randomized cards in shop categories (itch, Xer7; user 2026-12-10: "put cards that are generated into fitting categories so
+# that when the player chooses one they can show up there"). A randomized card (random_cards.py) borrows its name and art
+# from real cards, so nothing here looks at its name: the name lists above describe what the real card does. It fits a
+# category by its generated card type, Type, Attribute, Level and effect text instead. It has no archetype (no set codes),
+# so the archetype and staple categories hold no randomized cards; Harpie still takes Winged Beast monsters.
+def is_randomized(card):return card.get('randomized') is not None
+_R_KINDS=r"(?:Monster Cards?|monsters?|Spell/Trap Cards?|Spell and Trap Cards?|Spell(?: Card)?s? (?:or|and) Trap Cards?|Spells?/Traps?|Spells?|Traps?|cards?)\b"
+# "all cards in your GY" or "monsters in your Main Monster Zones" are not the opponent's field.
+_R_AWAY=r"(?! (?:in|from) (?:both|your|each|the)[^.;:]{0,30}(?:GY|Deck|hand|Graveyard|Zones?|field))(?! you control)"
+_R_OPP=(r"(?:"+_R_KINDS+r"[^.;:]{0,25}?(?:your opponent controls|on the field|in your opponent's (?:Spell & Trap Zone|Monster Zone))"
+ r"|(?:your |the |that )?opponent's (?:face-up |face-down |Set )?(?:Attack Position |Defense Position )?"+_R_KINDS+r"(?! by battle)"+_R_AWAY+
+ r"|all (?:face-up |face-down |Set |other )?(?:Attack Position |Defense Position )?"+_R_KINDS+_R_AWAY+")")
+_R_VERB=r"\b(?:destroy|banish|return|send)\b(?! this card| control| it to| them to)"
+_R_REMOVE=(re.compile(_R_VERB+r"[^.;:]{0,60}?("+_R_OPP+")",re.I),
+ re.compile(r"\btarget [^.;:]{0,60}?("+_R_OPP+r")[^.:]{0,40}?; [^.:]{0,60}?"+_R_VERB+r" (?:it|them|that|those|the target)",re.I))
+@functools.lru_cache(maxsize=4096)
+def random_removal(text):
+ """(removes monsters, removes Spells/Traps) for a randomized card's text: it destroys, banishes, returns or sends cards
+ on the opponent's side of the field (or anywhere on the field). A plain "card" counts as both."""
+ hit=[m.group(1).lower() for s in re.split(r'(?<=\.)\s+',text or '') for rx in _R_REMOVE for m in rx.finditer(s)]
+ if not hit:return (False,False)
+ objs=' '.join(hit);plain='card' in objs.replace('monster card','').replace('spell/trap card','').replace('trap card','')
+ return ('monster' in objs or plain,'spell' in objs or 'trap' in objs or plain)
+# Categories that are a list of real cards' effects read the generated text instead.
+_R_TEXT={k:re.compile(v,re.I) for k,v in {
+ 'draw':r'\bdraw (?:\d+|one|two|three|a|the same number of) cards?',
+ 'burn':r'inflict[^.;]{0,40}damage to your opponent|inflict \d+ damage\b(?! to you\b)',
+ 'heal':r'\bgain\b[^.;]{0,30}\b(?:LP|Life Points)\b|increase your Life Points',
+ 'stall':r'(?<!this card )(?<!This card )cannot (?:declare an )?attack|negate (?:the |that |an |its |1 )?attack|end the Battle Phase|skip[^.;]{0,20}Battle Phase|neither player can conduct (?:a|their) Battle Phase',
+ 'summon':r'(?<!cannot be )(?<!Cannot be )(?<!must be )(?<!Must be )\bSpecial Summon\b(?! this card from (?:your )?hand by)',
+ 'negation':r'\bnegate\b[^.;]{0,40}(?:effect|activation|Summon|Spell|Trap)',
+ 'direct':r'piercing|attack (?:your opponent )?directly|difference between[^.;]{0,40}DEF',
+ 'fusion':r'Fusion Summon|Fusion Material',
+}.items()}
+# Archetypes and staples are lists of real cards and names: no randomized card is in them.
+_R_NAMED=frozenset({'staple_trap','staple_spell','staple_monster','lv','ninja','blueeyes','chaos','ojama','amazoness','archfiend',
+ 'gravekeeper','guardian','goblin','magician','darkmagician','darkscorpion','sword','book','shield','cyber'})
+def random_matches(card,key):
+ """matches() for a randomized card: its generated card type, Type, Attribute, Level and effect text only."""
+ key=RETIRED_THEMES.get(key,key);t=card['data']['type'];d=card.get('desc') or '';low=d.lower();monster=bool(t&1)
+ if key in _R_NAMED:return False
+ if key in ATTRIBUTES:return (monster and card.get('attribute')==key) or key in supported(d)
+ if key=='normal':return bool(monster and t&16)
+ if key=='effect':return bool(monster and t&32)
+ if key=='flip':return bool(monster and t&0x200000)
+ if key=='spell':return bool(t&2) and not bool(t&0x80)
+ if key=='trap':return bool(t&4)
+ if key=='quick_counter':return bool((t&2 and t&0x10000) or (t&4 and t&0x100000))
+ if key=='continuous':return bool(t&6 and t&0x20000)
+ if key=='ritual':return bool(t&0x80 and t&3)
+ if key=='toon':return bool(monster and t&0x400000)
+ if key=='spirit':return bool(monster and t&0x200)
+ if key=='union':return bool(monster and t&0x400)
+ if key=='equip':return bool(t&0x40000)
+ if key=='field':return bool(t&2 and t&0x80000)
+ if key=='fusion':return bool(t&0x40) or bool(_R_TEXT['fusion'].search(d))
+ if key=='lowlevel':return monster and (card.get('level') or 0)<=2
+ if key=='midlevel':return monster and 3<=(card.get('level') or 0)<=4
+ if key=='highlevel':return monster and 5<=(card.get('level') or 0)<=6
+ if key=='toplevel':return monster and (card.get('level') or 0)>=7
+ if key=='harpie':return monster and card.get('race')=='Winged Beast'
+ if key=='monster_removal':return random_removal(d)[0]
+ if key=='spelltrap_removal':return random_removal(d)[1]
+ if key=='negation':return bool(t&4 and t&0x100000) or bool(_R_TEXT['negation'].search(d))
+ # Exodia and Jars stand for drawing here: the pieces and the Pots are names.
+ if key in ('draw','exodia','jar'):return bool(_R_TEXT['draw'].search(d))
+ if key in _R_TEXT:return bool(_R_TEXT[key].search(d))
+ if key=='tribute':return 'Tribute Summon' in d and not _NO_TRIBUTE.search(d)
+ if key=='spell_counter':return 'Spell Counter' in d
+ if key=='token':return bool(_TOKEN.search(d))
+ if key=='search':return bool(_SEARCH.search(d))
+ if key=='destruction':return 'destroy' in low
+ if key=='graveyard':return 'graveyard' in low or 'GY' in d
+ if key=='bounce':return 'return' in low and 'hand' in low
+ if key=='banish':return 'banish' in low or 'remove from play' in low or 'removed from play' in low
+ if key=='discard':return 'discard' in low
+ if key=='control':return any(w in low for w in ('take control','takes control','gain control','switch control','switches control','change control'))
+ if key=='gambling':return any(w in low for w in ('six-sided die','toss a coin','coin toss','roll a die','die roll','heads or tails','toss','roll a six'))
+ return (monster and (card.get('race') or '').casefold()==key.casefold()) or key in supported(d)
+
 def matches(card,key):
  if card.get('id')==190000050:return False
+ if is_randomized(card):return random_matches(card,key)
  key=RETIRED_THEMES.get(key,key)
  t=card['data']['type']
  if key in CORE_KEYS and is_core(card,key):return True
@@ -425,56 +519,112 @@ def matches(card,key):
   return 'six-sided die' in d or 'toss a coin' in d or 'coin toss' in d or 'roll a die' in d or 'die roll' in d or 'heads or tails' in d
  return (bool(t&1) and card.get('race','').casefold()==key.casefold()) or key in supported(card.get('desc'))
 
-# Relics that suit each reward category. After a duel the chosen category makes
-# these 5 times as likely in that shop's relic slots; rerolls use normal weights.
+# Relics that suit each reward category. After a duel the chosen category makes them more likely in that shop's weighted
+# relic slots and its guaranteed encounter-screen relic; rerolls use normal weights. SECRET: never in patch notes or in-game.
 CATEGORY_RELIC_BOOST=5
+# Category tiers (user, 2026-12-07: "more categories that affect the same relics in different severities"): a relic can sit in
+# many categories, strong where it is about exactly that category, medium where it fits closely from another angle (an
+# archetype relic in its Type, an Attribute relic in a Type mostly of it), light where it fits loosely. Strong relics take
+# CATEGORY_RELIC_BOOST (x5), medium and light take that share of its gain (x3, x2); see archetype_relics.tier_boost.
+CATEGORY_TIERS_SHARE={'strong':1.0,'medium':.5,'light':.25}
 # Shop relics (archetype_relics.SHOP_RELICS: Dice Jar, Morphing Jar #2...) are in no category: nothing about the Deck may
-# change their weight (user, 2026-11-29).
+# change their weight (user, 2026-11-29). Fused relics are never offered, so no category lists them.
+# Every relic below is strong in its category; CATEGORY_TIERS (strong, medium, light) covers the Type, Attribute, archetype and
+# subtype categories. tools/test_relic_category_tiers.py checks every Type/Attribute/archetype/subtype relic has a category.
+# The user's relic picks of 2026-12-09 (relics_dec9.py) sit in their Type/Attribute plus bounce, Spell/Trap removal and Equip.
+# The second batch (relics_dec9b.py) follows the sheet's notes: Ninja, the 3 Beast Types, Knights, Fusion, Ritual, Agents.
 CATEGORY_RELICS={
- 'Aqua':('shell','ocean_relic','tide'),'Beast':('fang','kindred_bond'),'Beast-Warrior':('blade','fang'),
- 'Dinosaur':('fossil','earth'),'Dragon':('dragon','dragon_triumph','dragon_lords_decree','twin_eyes','dragon_blood_fusion','blue_eyes_radiance'),'Fairy':('halo','light','sanctuary_hymn'),
- 'Fiend':('horn','dark'),'Fish':('shell','ocean_relic','tide'),'Insect':('hive','chitin_carapace','moth_brood','parasite_infestation'),
- 'Machine':('gear','union_dock','union_hangar'),'Plant':('hive','earth','photosynthesis','spring_growth','pollinator'),'Pyro':('storm_core','ember'),
- 'Reptile':('fossil','kindred_bond'),'Rock':('stone','restless_stone'),'Sea Serpent':('shell','ocean_relic','tide'),
- 'Spellcaster':('mage','counterweight'),'Thunder':('storm_core','overcharge'),'Warrior':('blade','armory_crest'),
- 'Winged Beast':('wing','gale'),'Zombie':('bone','restless_dead'),
- 'DARK':('dark','attribute_dark','eclipse'),'LIGHT':('light','attribute_light','eclipse'),
- 'EARTH':('earth','attribute_earth'),'FIRE':('ember','attribute_fire'),'WATER':('tide','attribute_water','ocean_relic'),
- 'WIND':('gale','attribute_wind'),'DIVINE':('divine_might','tribute_free','boss_monster','sun_judgment','desert_sunlight','seal_of_the_sun'),
- 'amazoness':('amazoness_standard','amazoness_hunters'),'archfiend':('archfiend_contract','demonic_pact','all_for_one_terrorking'),
- 'darkmagician':('mage','counterweight','magicians_bond','master_and_apprentice','black_chaos_rite'),'darkscorpion':('scorpion_emblem','dark_scorpion_squad'),
- 'exodia':('legendary_shackles','deep_pockets','eye'),'gravekeeper':('necrovalley_tablet','gravekeepers_union'),
- 'guardian':('guardian_arsenal','armory_crest','guardians_call'),'harpie':('harpie_feather','harpies_of_a_feather','harpies_call','wing'),
- 'toon':('toon_world','toon_premiere','this_life_mine'),'union':('union_dock','union_hangar'),
- 'fusion':('fusion_chamber','fusion_insignia','fusion_time','machine_foundry','soul_fusion','dragon_blood_fusion'),
- 'ritual':('ritual_dagger','ritual_vestment','ritual_incense','ten_thousand_hands','corpse_ritual'),
- 'spirit':('good_spirits','deep_pockets','spiritual_retribution'),'flip':('jar_of_echoes','buckler','disturbed_sleep'),
- 'normal':('normal','epitaph','normal_barrier','tenacity_of_the_weak'),'effect':('menagerie','kindred_bond'),
+ 'effect':('menagerie','kindred_bond'),
  'lowlevel':('small','underdog_clause','tenacity_of_the_weak','protect_the_weak'),'midlevel':('village_banner','echo_glass','stars_aligned'),
- 'highlevel':('tribute','tribute_dividend','gate_calling','jin_trio'),'toplevel':('tribute_free','boss_monster','tribute','dark_lotus','gate_calling','solo','titans_charge','dragon_lords_decree'),
  'burn':('flame','burn_proficiency','static_coil'),'heal':('healing_echo','spring','quiet_library','ring_of_defense'),
- 'stall':('patient_guardian','quiet_library','buckler','straw_doll','sword_and_shield'),
- 'direct':('pierce','battle_proficiency','seal'),'draw':('eye','second_wind','deep_pockets'),
+ 'stall':('patient_guardian','quiet_library','buckler','straw_doll','sword_and_shield','territory'),
+ 'direct':('pierce','battle_proficiency','seal','feral_instinct'),'draw':('eye','second_wind','deep_pockets'),
  'discard':('last_word','second_wind','inkwell'),'gambling':('lets_go_gambling','weighted_coins','weighted_dice'),
  'jar':('cyber_jar','jar_of_echoes'),'negation':('solemn_relic','boss_monster'),
- 'quick_counter':('solemn_relic','this_life_mine'),'continuous':('arcane_resonance','trap_weaver'),
- 'trap':('returning_tide','trap_weaver'),'staple_trap':('returning_tide','patient_guardian','trap_weaver'),
- 'spell':('final_hour','level_up_relic','eye'),'field':('terraforming_relic','field_amplifier','ocean_relic'),
+ 'quick_counter':('solemn_relic','this_life_mine'),'staple_trap':('returning_tide','patient_guardian','trap_weaver'),
+ 'spell':('final_hour','level_up_relic','eye'),
  'staple_spell':('final_hour','eye','second_wind'),'staple_monster':('menagerie','last_word','second_wind'),
- 'lv':('swordsman_oath','evolution_tablet','level_one','level_up_relic','level_up_chain'),
  'tribute':('tribute','tribute_dividend','tribute_free','illusionary_tribute'),
- 'spell_counter':('counterweight','spell_provider','spell_counter_engine','mage'),
- 'token':('token_regiment','token_resonance','token_martyrs','token_defender'),'search':('eye','deep_pockets','second_wind'),
- 'blueeyes':('blue_eyes_radiance','twin_eyes','dragon_blood_fusion','dragon'),'ninja':('ninja_scroll','blade'),
- 'chaos':('chaos_orb','eclipse','exile_standard','third_gate'),'ojama':('ojama_gang','normal','tenacity_of_the_weak','underdog_clause'),
- 'equip':('armory_crest','guardian_arsenal','armory_aid','ultimate_armory'),'banish':('third_gate','exile_standard'),
+ 'spell_counter':('counterweight','spell_provider','mage'),
+ 'search':('eye','deep_pockets','second_wind','divine_knowledge'),
+ 'banish':('third_gate','exile_standard'),
  'graveyard':('grave_lantern','the_creator','epitaph'),'destruction':('grave_lantern','the_creator'),
  'summon':('the_creator','tribute_free','dark_lotus','soul_fusion','guardians_call','twin_eyes','black_chaos_rite'),'control':('loyalty','tribute_dividend'),
- 'bounce':('returning_tide','jar_of_echoes'),
- 'monster_removal':('grave_lantern','exile_standard','returning_tide'),'spelltrap_removal':('typhoon','returning_tide'),
+ 'bounce':('returning_tide','jar_of_echoes','riptide','crump_card'),
+ 'monster_removal':('grave_lantern','exile_standard','returning_tide'),'spelltrap_removal':('typhoon','returning_tide','tailwind'),
 }
+CATEGORY_TIERS={
+ 'Aqua':(('shell','ocean_relic'),('tide','attribute_water','riptide'),('kindred_bond','terraforming_relic','field_amplifier')),
+ 'Fish':(('shell','ocean_relic'),('tide','attribute_water','riptide'),('kindred_bond','terraforming_relic','field_amplifier')),
+ 'Sea Serpent':(('shell','ocean_relic'),('tide','attribute_water','riptide'),('kindred_bond','terraforming_relic','field_amplifier')),
+ 'Beast':(('fang','feral_instinct','territory'),('kindred_bond','bond_of_egypt','shadow_of_anubis','pyramid_of_lightning','token_defender'),('earth','attribute_earth')),
+ 'Beast-Warrior':(('blade','fang','feral_instinct'),('kindred_bond',),('earth','attribute_earth','territory')),
+ 'Dinosaur':(('fossil','stampede'),('kindred_bond','earth'),('attribute_earth','tribute','titans_charge')),
+ 'Dragon':(('dragon','dragon_triumph','dragon_lords_decree'),('twin_eyes','blue_eyes_radiance','dragon_blood_fusion'),('tribute','boss_monster','tribute_free','titans_charge')),
+ 'Fairy':(('halo','sanctuary_hymn','herald_of_heaven'),('light','attribute_light','divine_knowledge','blessing_of_mars'),('healing_echo','spring')),
+ 'Fiend':(('horn','infernal_tithe','infernal_recruiter'),('archfiend_contract','demonic_pact','all_for_one_terrorking','dark','attribute_dark'),('this_life_mine',)),
+ 'Insect':(('hive','chitin_carapace','moth_brood','parasite_infestation'),(),('token_regiment','token_resonance','earth','gale')),
+ 'Machine':(('gear','machine_duplication','gadget_call','gadget_stronghold'),('union_dock','union_hangar','unionize','metal_coating'),('token_regiment','token_resonance')),
+ 'Plant':(('hive','photosynthesis','spring_growth','pollinator'),('earth','attribute_earth'),('token_regiment','token_resonance','healing_echo')),
+ 'Pyro':(('storm_core',),('ember','attribute_fire','funeral_pyre'),('burn_proficiency','static_coil','flame')),
+ 'Reptile':(('fossil','mimicry','cold_blood'),('kindred_bond',),('tide','earth')),
+ 'Rock':(('stone','restless_stone'),('field_of_attraction','bond_of_egypt','shadow_of_anubis','pyramid_of_lightning','earth','attribute_earth'),('buckler','sword_and_shield','patient_guardian','bedrock')),
+ 'Spellcaster':(('mage',),('magicians_bond','master_and_apprentice','black_chaos_rite','counterweight','spell_provider'),('dark','light')),
+ 'Thunder':(('storm_core','overcharge'),('gate_calling','jin_trio'),('light','attribute_light')),
+ 'Warrior':(('blade','vanguard_call'),('armory_crest','amazoness_standard','amazoness_hunters','scorpion_emblem','dark_scorpion_squad','ninja_scroll','inherited_blade','court_audience'),('armory_aid','ultimate_armory','earth','bedrock')),
+ 'Winged Beast':(('wing','feral_instinct'),('gale','attribute_wind','harpie_feather','harpies_of_a_feather','harpies_call'),('gate_calling','jin_trio','tailwind')),
+ 'Zombie':(('bone','restless_dead'),('grave_lantern','the_creator','dark'),('attribute_dark','epitaph')),
+ 'DARK':(('dark','attribute_dark'),('eclipse',),('horn','bone','infernal_tithe','infernal_recruiter')),
+ 'LIGHT':(('light','attribute_light'),('eclipse',),('halo','court_audience')),
+ 'EARTH':(('earth','attribute_earth','bedrock'),(),('hive','stone','fossil')),
+ 'FIRE':(('ember','attribute_fire','funeral_pyre'),(),('storm_core','flame')),
+ 'WATER':(('tide','attribute_water','ocean_relic','riptide'),(),('shell',)),
+ 'WIND':(('gale','attribute_wind','tailwind'),(),('wing',)),
+ 'DIVINE':(('divine_might','desert_sunlight','seal_of_the_sun'),('tribute_free','boss_monster'),('sun_judgment','titans_charge')),
+ 'amazoness':(('amazoness_standard','amazoness_hunters'),(),('blade',)),
+ 'archfiend':(('archfiend_contract','demonic_pact','all_for_one_terrorking'),('horn','infernal_tithe'),('this_life_mine','sun_judgment','no_pain_no_gain')),
+ 'blueeyes':(('blue_eyes_radiance','twin_eyes','dragon_blood_fusion'),('dragon','dragon_lords_decree'),('light','attribute_light')),
+ 'chaos':(('eclipse','exile_standard','third_gate'),('light','dark'),()),
+ 'darkmagician':(('mage','magicians_bond','master_and_apprentice','black_chaos_rite'),('counterweight',),('dark',)),
+ 'darkscorpion':(('scorpion_emblem','dark_scorpion_squad'),(),('blade','dark')),
+ 'exodia':(('legendary_shackles',),('deep_pockets','eye'),('second_wind','normal','epitaph')),
+ 'gravekeeper':(('necrovalley_tablet','gravekeepers_union'),('field_amplifier','terraforming_relic'),('dark',)),
+ 'guardian':(('guardian_arsenal','guardians_call'),('armory_crest','armory_aid','ultimate_armory'),('inherited_blade',)),
+ 'harpie':(('harpie_feather','harpies_of_a_feather','harpies_call'),('wing',),('gale','attribute_wind','tailwind')),
+ 'ninja':(('ninja_scroll','substitution_jutsu'),('blade',),()),
+ 'ojama':(('ojama_gang',),('normal','tenacity_of_the_weak','underdog_clause'),('small','normal_barrier')),
+ 'lv':(('swordsman_oath','evolution_tablet','level_one','level_up_relic'),(),()),
+ 'toon':(('toon_world','toon_premiere'),('this_life_mine',),()),
+ 'spirit':(('good_spirits','spiritual_retribution'),('deep_pockets',),()),
+ 'union':(('union_dock','union_hangar','unionize'),('gear',),('armory_crest',)),
+ 'fusion':(('fusion_chamber','fusion_time','machine_foundry','soul_fusion','tainted_goddess_blessing'),('dragon_blood_fusion','dark_lotus'),()),
+ 'ritual':(('ritual_dagger','ritual_vestment','ritual_incense','ten_thousand_hands','corpse_ritual','silent_rite','ritual_archive'),(),()),
+ 'flip':(('jar_of_echoes','disturbed_sleep'),('buckler',),('substitution_jutsu',)),
+ 'normal':(('normal','epitaph','normal_barrier','tenacity_of_the_weak'),('ojama_gang',),()),
+ 'token':(('token_regiment','token_resonance','token_martyrs','token_defender'),('moth_brood','pollinator','machine_duplication'),()),
+ 'equip':(('armory_crest','armory_aid','ultimate_armory','inherited_blade'),('guardian_arsenal','metal_coating','unionize','guardians_call'),()),
+ 'field':(('terraforming_relic','field_amplifier'),('ocean_relic',),('necrovalley_tablet','cold_blood','divine_knowledge','blessing_of_mars')),
+ 'continuous':(('arcane_resonance','trap_weaver'),('destiny_hourglass','sealed_fate'),()),
+ 'trap':(('returning_tide','trap_weaver'),('destiny_hourglass','sealed_fate','metal_coating'),()),
+ 'highlevel':(('tribute','tribute_dividend'),('gate_calling','jin_trio'),()),
+ 'toplevel':(('tribute_free','boss_monster','tribute','dark_lotus','solo','titans_charge'),('gate_calling','dragon_lords_decree'),()),
+}
+# {category: {relic: tier}}; CATEGORY_RELICS keeps every relic of a category (mods, the Mod Maker and tools read it).
+CATEGORY_RELIC_TIERS={key:{r:'strong' for r in relics} for key,relics in CATEGORY_RELICS.items()}
+for _key,_tiers in CATEGORY_TIERS.items():
+ CATEGORY_RELICS[_key]=tuple(dict.fromkeys(r for tier in _tiers for r in tier))
+ CATEGORY_RELIC_TIERS[_key]={r:name for name,tier in zip(('light','medium','strong'),_tiers[::-1]) for r in tier}
 
 def category_relics(key):return frozenset(CATEGORY_RELICS.get(RETIRED_THEMES.get(key,key),()))
+def category_tiers(*keys):
+ """{relic: tier} for one or more categories (Tag's two shop categories); a relic in several takes its strongest tier."""
+ out={}
+ for key in keys:
+  key=RETIRED_THEMES.get(key,key);tiers=CATEGORY_RELIC_TIERS.get(key,{})
+  for r in CATEGORY_RELICS.get(key,()):
+   tier=tiers.get(r,'strong')
+   if r not in out or CATEGORY_TIERS_SHARE[tier]>CATEGORY_TIERS_SHARE[out[r]]:out[r]=tier
+ return out
 
 def description(index,reward=None):
  reward=reward or reward_for(index)
@@ -533,7 +683,8 @@ def random_reward(rng,profile=None):
  from content import PACKS
  import unlocks
  keys=reward_keys();key=rng.choices(keys,weights=reward_weights(keys),k=1)[0]
- packs=[p['id'] for p in PACKS if not p.get('draft_only') and pack_offered(p,rng) and unlocks.available('pack',p['id'],profile)]
+ # Character-only mod packs (mod_shop.py) need a run to know the duelist, so they are left out here.
+ packs=[p['id'] for p in PACKS if not p.get('draft_only') and pack_offered(p,rng) and unlocks.available('pack',p['id'],profile) and __import__('mod_shop').pack_for(None,p)]
  return dict(key=key,label=LABELS.get(key,key+' monsters'),pack=rng.choice(packs or ['EN-LOB']))
 
 
@@ -569,7 +720,8 @@ def route_rewards(routes,rng,profile=None,runs=None):
  pairs=list(zip(chosen_keys,relics))
  # The deck-weighted picks land on random opponents; each keeps the relic rolled for its category.
  if deck:rng.shuffle(pairs)
- packs=[p['id'] for p in PACKS if not p.get('draft_only') and pack_offered(p,rng) and unlocks.available('pack',p['id'],profile)]
+ # Character-only mod packs (mod_shop.py "characters") go only to their duelists.
+ packs=[p['id'] for p in PACKS if not p.get('draft_only') and pack_offered(p,rng) and unlocks.available('pack',p['id'],profile) and __import__('mod_shop').pack_for(runs,p)]
  if len(packs)>=count:chosen_packs=rng.sample(packs,count)
  else:
   chosen_packs=rng.sample(packs,len(packs));chosen_packs+=[rng.choice(packs or ['EN-LOB']) for _ in range(count-len(chosen_packs))]
@@ -587,6 +739,10 @@ def route_rewards(routes,rng,profile=None,runs=None):
 def route_relics(keys,weighted,runs,rng):
  runs=[r for r in ([runs] if isinstance(runs,dict) else runs or []) if r]
  if not runs or 'artifacts' not in runs[0] or 'character' not in runs[0]:return [None]*len(keys)
+ # Tag: the teammate's run weighs in, as in the shared shop (user, 2026-12-07: these rolled from the host's alone).
+ import relic_affinity
+ with relic_affinity.partnered(runs[1] if len(runs)>1 else None):return _route_relics(keys,weighted,runs,rng)
+def _route_relics(keys,weighted,runs,rng):
  import campaign as g,archetype_relics
  if not hasattr(g,'shop_relic_pool'):return [None]*len(keys)
  run=runs[0];locked={k for x in runs for k in (x.get('relic_locks') or [])}
@@ -599,7 +755,7 @@ def route_relics(keys,weighted,runs,rng):
   left=[a for a in pool if a not in out]
   if not left:out.append(None);continue
   if deck_weighted:
-   pick=archetype_relics.shop_sample(left,1,run,rng,category_relics(key),CATEGORY_RELIC_BOOST)
+   pick=archetype_relics.shop_sample(left,1,run,rng,category_tiers(key),CATEGORY_RELIC_BOOST)
    out.append(pick[0] if pick else None)
   else:
    w=[base.get(a,1.0) for a in left]
@@ -644,3 +800,118 @@ def guarantee_exodia(offers,pool,rng,slots=None):
  pick=rng.choice(available)
  if slots:offers[slots[0]]=pick
  return offers
+
+# Discord Dec 12 (Dragunfire): a "Spirit monsters" shelf showed Witch of the Black Forest, Sangan, Book of Taiyou, Giant Rat
+# and Ceasefire, all Spirit support (SPIRIT_SUPPORT) and not one Spirit monster. A Spirit or Union shelf now always holds at
+# least one monster of that kind, like the Exodia shelf holds a Forbidden One piece.
+SHELF_MONSTER_TYPE={'spirit':0x200,'union':0x400}
+def guarantee_type(offers,pool,key,rng,slots=None):
+ """Put one monster of a Spirit or Union shelf's kind in place of its last other card when the shelf has none."""
+ bit=SHELF_MONSTER_TYPE.get(RETIRED_THEMES.get(key,key))
+ kind=lambda c:bool(bit) and bool(c['data']['type']&1) and bool(c['data']['type']&bit)
+ slots=list(range(len(offers))) if slots is None else [i for i in slots if i<len(offers)]
+ if not bit or not slots or any(kind(offers[i]) for i in slots):return offers
+ taken={offer['id'] for offer in offers}
+ candidates=[c for c in pool if kind(c) and c['id'] not in taken]
+ if not candidates:return offers
+ offers[slots[-1]]=rng.choice(candidates)
+ return offers
+
+# Shop categories from mods (weights.json "shop_categories", user 2026-12-07): a mod may rename a category, add or remove
+# cards, replace or extend its relics (the ones CATEGORY_RELIC_BOOST favours after a Duel) and make new categories
+# ("only_cards": its cards are exactly the ones listed). "shop_category_boost" replaces CATEGORY_RELIC_BOOST.
+_MOD_ADD,_MOD_REMOVE,_MOD_ONLY={},{},set()
+_base_matches=matches
+def matches(card,key):
+ if key in _MOD_ADD or key in _MOD_REMOVE or key in _MOD_ONLY:
+  cid=card.get('id')
+  if cid in _MOD_REMOVE.get(key,()):return False
+  if cid in _MOD_ADD.get(key,()):return True
+  if key in _MOD_ONLY:return False
+ return _base_matches(card,key)
+def apply_mod_categories(spec,boost=None):
+ global CATEGORY_RELIC_BOOST
+ for key,cat in (spec or {}).items():
+  if str(key).startswith('_') or not isinstance(cat,dict):continue
+  key=RETIRED_THEMES.get(key,key)
+  if cat.get('name'):LABELS[key]=str(cat['name'])[:60]
+  elif key not in LABELS:LABELS[key]=key
+  _MOD_ADD.setdefault(key,set()).update(int(c) for c in cat.get('add_cards',[]))
+  _MOD_REMOVE.setdefault(key,set()).update(int(c) for c in cat.get('remove_cards',[]))
+  if cat.get('only_cards'):_MOD_ONLY.add(key)
+  relics=list(cat['relics']) if 'relics' in cat else list(CATEGORY_RELICS.get(key,()))
+  relics+=[r for r in cat.get('add_relics',[]) if r not in relics]
+  CATEGORY_RELICS[key]=tuple(r for r in relics if r not in set(cat.get('remove_relics',[])))
+  # A relic new to the category is strong; one already in it keeps its tier (the Mod Maker writes the whole "relics" list
+  # whenever one relic changes). "relic_tiers" ({relic: strong, medium or light}) sets tiers outright.
+  tiers=CATEGORY_RELIC_TIERS.setdefault(key,{})
+  for r in CATEGORY_RELICS[key]:tiers.setdefault(r,'strong')
+  for r,tier in (cat.get('relic_tiers') or {}).items():
+   if tier in CATEGORY_TIERS_SHARE:tiers[r]=tier
+ if boost is not None:CATEGORY_RELIC_BOOST=max(0.0,float(boost))
+import mod_hooks as _mod_hooks
+_mod_hooks.shop_categories(apply_mod_categories)
+# Shop weighting numbers from mods (weights.json tuning, mod_weights.py).
+import mod_weights as _mod_weights
+_mod_weights.install_shop(__import__(__name__))
+
+def category_cards(key,profile=None):
+ """The cards a shop category can feature, for the category's card list (dev's #Glossary idea, user 2026-12-09): the
+ same pool restock() draws the category's shelf from, one entry per printing. Card ids only: the list never says which
+ relics a category favours or how anything is weighted (SECRET, see CATEGORY_RELICS)."""
+ import campaign as g,unlocks
+ key=str(key or '')
+ if not key:return []
+ seen=set();out=[]
+ for c in g.CARDS:
+  if not unlocks.card_allowed(c,profile) or not matches(c,key):continue
+  identity=c['name'].casefold()
+  if identity in seen:continue
+  seen.add(identity);out.append(c['id'])
+ return out
+
+# 50K survey, Dec 10 (user: "yes unless you have limiter removal"): the shop stops offering a single the player already owns
+# at its copy limit (3, a shared-name limit such as Harpie Lady, a mod's banlist or Singleton Pact's 1). Broken Limiter (or a
+# mod with no limit) makes ar.card_limit None, so those cards stay. In Tag a card leaves only when every player has it maxed.
+def limit_key(cid):
+ """The copy-limit name of a card id (campaign.limit_identity), or the id itself for cards outside the card list."""
+ import campaign as g
+ return g.limit_identity(cid) if cid in g.BY_ID else cid
+def maxed_identities(run):
+ """Copy-limit names (limit_key) the run's card pool already holds at their limit; set() under Broken Limiter."""
+ import approved_relics as ar,relic_affinity
+ from collections import Counter
+ out=None
+ for member in relic_affinity.team(run):
+  pool=member.get('pool') or [];counts=Counter(limit_key(cid) for cid in pool);mine=set()
+  for cid in set(pool):
+   key=limit_key(cid)
+   if key in mine:continue
+   most=ar.card_limit(member,cid)
+   if most is not None and counts[key]>=most:mine.add(key)
+  out=mine if out is None else out&mine
+ return out or set()
+
+# 50K survey, Dec 10 (user: "boost its likelihood to appear in the shop as well when you play with enough fusion monsters and
+# support"): shop singles weigh Polymerization x3 when the Deck (Main + Extra) holds at least 2 Fusion Monsters and at least
+# 5 fusion cards in all (Fusion Monsters plus cards whose name or text names Polymerization, Fusion or a Fusion Deck, such
+# as Fusion Sage, De-Fusion, King of the Swamp; Polymerization itself does not count). In Tag either player's Deck counts.
+POLYMERIZATION=24094653
+POLY_BOOST=3.0;POLY_MIN_FUSIONS=2;POLY_MIN_CARDS=5
+def fusion_support(c):
+ """A non-Fusion card that names Polymerization or Fusion in its name or text (fusion support for POLY_BOOST)."""
+ return c['id']!=POLYMERIZATION and ('fusion' in c['name'].lower() or 'polymerization' in c['name'].lower() or 'fusion' in str(c.get('desc','')).lower() or 'polymerization' in str(c.get('desc','')).lower())
+def fusion_deck(run):
+ """Whether the run's Deck (relic_affinity.deck_cards) is fusion-heavy enough for POLY_BOOST."""
+ import campaign as g,relic_affinity
+ for member in relic_affinity.team(run):
+  fusions=cards=0
+  for cid,n in relic_affinity.deck_cards(member).items():
+   c=g.BY_ID[cid]
+   if c['data']['type']&0x40:fusions+=n;cards+=n
+   elif fusion_support(c):cards+=n
+  if fusions>=POLY_MIN_FUSIONS and cards>=POLY_MIN_CARDS:return True
+ return False
+def polymerization_boost(run):
+ """{Polymerization id: POLY_BOOST} for a fusion-heavy Deck, else {} (multiplied into shop single weights)."""
+ return {POLYMERIZATION:POLY_BOOST} if fusion_deck(run) else {}

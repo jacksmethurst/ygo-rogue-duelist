@@ -63,7 +63,11 @@ function portraitHit(player,tier){
  const el=portraitOf(player),{reduced}=prefs();if(!el||reduced)return;const s=[2,3,5,7,9][tier-1];
  el.animate([{translate:'0 0',rotate:'0deg'},{translate:`${-s}px ${s/3}px`,rotate:`${-s/3}deg`,offset:.2},{translate:`${s*.8}px ${-s/4}px`,rotate:`${s/4}deg`,offset:.45},{translate:`${-s/3}px 0`,rotate:`${-s/8}deg`,offset:.7},{translate:'0 0',rotate:'0deg'}],{duration:wall(260+tier*40),easing:'ease-out',composite:'add'});
 }
-function portraitKO(player){const el=portraitOf(player);if(!el)return;el.animate(prefs().reduced?[{opacity:1},{opacity:.5}]:[{rotate:'0deg',translate:'0 0',opacity:1},{rotate:'-4deg',translate:'0 -6px',opacity:1,offset:.25},{rotate:'14deg',translate:'4px 10px',opacity:.55}],{duration:wall(700),delay:wall(240),easing:'cubic-bezier(.5,0,.75,1)',fill:'forwards'})}
+// The KO pose holds (fill forwards) until the duel screen goes. A player back above 0 LP (Phoenix Feather, flag Dec 10
+// 783c080d) gets up again: portraitRevive drops it, so the portrait no longer sits tilted and faded as if frozen.
+const koPoses=[null,null];
+function portraitRevive(player){koPoses[player]?.cancel();koPoses[player]=null}
+function portraitKO(player){const el=portraitOf(player);if(!el)return;koPoses[player]?.cancel();koPoses[player]=el.animate(prefs().reduced?[{opacity:1},{opacity:.5}]:[{rotate:'0deg',translate:'0 0',opacity:1},{rotate:'-4deg',translate:'0 -6px',opacity:1,offset:.25},{rotate:'14deg',translate:'4px 10px',opacity:.55}],{duration:wall(700),delay:wall(240),easing:'cubic-bezier(.5,0,.75,1)',fill:'forwards'})}
 
 // Flames behind strong monsters: from 2000 ATK a flame burns behind the card and grows with ATK up to
 // 8000; from 5000 it burns blue. All flames live in one layer behind every card on the mat, so they never
@@ -135,11 +139,12 @@ export function scaleNumber(el,amount,heal=false){
  const tier=damageTier(amount);el.classList.add('fx-dmg','t'+(heal?1:tier));
  el.style.scale=String(heal?clamp(.75+.25*Math.log2(amount/250),.75,1.8):clamp(.75+.32*Math.log2(amount/250),.75,2.3));
 }
-export function hit(player,amount,before){
+// survived: the blow took that player to 0 LP but the duel goes on (duel.js zeroBlows): no KO pose and no finisher.
+export function hit(player,amount,before,survived=false){
  const {reduced,lite,compat}=prefs(),tier=damageTier(amount),life=document.querySelector(player?'.lpbar .life.enemy':'.lpbar .life:not(.enemy)');
  // Your own LP loss always buzzes, harder for bigger hits; the opponent's only on big ones (2026-11-03 trial).
  if(player===0)buzz(tier>=4?70:tier>=3?45:20);else if(tier>=3)buzz(30);if(!compat&&effectOn('portrait'))portraitHit(player,tier);
- const killed=Number.isFinite(before)&&before-amount<=0;
+ const killed=!survived&&Number.isFinite(before)&&before-amount<=0;
  if(killed&&effectOn('portrait'))portraitKO(player);
  if(!reduced&&!lite&&effectOn('impact')){
   const {x,y}=life?center(life):{x:pageWidth()/2,y:pageHeight()/2};
@@ -164,7 +169,11 @@ const VOICE_DELAY=200;
 // tools/build_android.py), never the same one twice in a row. They are levelled to the original, so all share its gain.
 let defeatLines=['assets/sfx/you-lose.wav'],lastDefeat=-1;
 export function setDefeatVoices(files=[]){defeatLines=['assets/sfx/you-lose.wav',...files.map(f=>'assets/sfx/lose/'+f)];lastDefeat=-1}
-export function defeatVoice(){let i=Math.floor(Math.random()*defeatLines.length);if(i===lastDefeat)i=(i+1)%defeatLines.length;lastDefeat=i;const path=defeatLines[i];later(VOICE_DELAY).then(()=>player(path,{gain:1.4,voice:true}))}
+// A mod opponent's own line when they win (lines.json, mod-cosmetics-ui.js) plays instead of the next defeat voice.
+let defeatOverride=null;
+export function overrideDefeatVoice(path){defeatOverride=path||null}
+export function voiceLine(path,delay=0){return later(delay).then(()=>player(path,{gain:1.4,voice:true}))}
+export function defeatVoice(){if(!effectOn('defeatTaunts')){defeatOverride=null;return}if(defeatOverride){const path=defeatOverride;defeatOverride=null;later(VOICE_DELAY).then(()=>player(path,{gain:1.4,voice:true}));return}let i=Math.floor(Math.random()*defeatLines.length);if(i===lastDefeat)i=(i+1)%defeatLines.length;lastDefeat=i;const path=defeatLines[i];later(VOICE_DELAY).then(()=>player(path,{gain:1.4,voice:true}))}
 // Boss monsters announce themselves during their summon animation (legendary-summon.js).
 export function summonVoice(code){return player(`assets/sfx/summon-${code}.mp3`,{gain:1.4,voice:true})}
 export function bossNameVoice(file){return player(`assets/sfx/boss/${file}`,{gain:1.4,voice:true})}
@@ -199,6 +208,7 @@ function perfect(reduced,lite){
 
 // Heal: green sparkles rise from the LP bar (more for bigger heals), a green edge, and the portrait bobs.
 export function heal(player,amount){
+ portraitRevive(player);
  const {reduced,lite,compat}=prefs(),life=document.querySelector(player?'.lpbar .life.enemy':'.lpbar .life:not(.enemy)');
  const portrait=portraitOf(player);if(portrait&&!reduced&&!compat&&effectOn('portrait'))portrait.animate([{translate:'0 0'},{translate:'0 -6px',offset:.35},{translate:'0 0'}],{duration:wall(420),easing:'ease-out',composite:'add'});
  if(reduced||lite||!life||!effectOn('impact'))return;
@@ -315,9 +325,12 @@ function coinsInside(box,from,n,cascade){
 // and then fades into the shop's own sold look. Called after the shop re-renders.
 export function buy(products,balance,prices){
  const {reduced}=prefs(),lite=prefs().lite||!effectOn('coins'),to=balance?center(balance):null,coin=assetURL('assets/ui/coins.png');
- products.forEach((product,k)=>{
-  const art=product?.querySelector('.product-art');if(!art)return;
-  const {x,y}=center(art),price=prices[k]||10,delay=k*180;
+ // Measured before any coin is added: a coin appended to the page and then the next item measured forced a layout
+ // per bought item (shop stutter, 2026-12-09).
+ const arts=products.map(product=>product?.querySelector('.product-art')||null),centers=arts.map(art=>art&&center(art));
+ arts.forEach((art,k)=>{
+  if(!art)return;
+  const {x,y}=centers[k],price=prices[k]||10,delay=k*180;
   if(to&&!reduced&&!lite)for(let i=0,n=clamp(Math.round(price/12),3,10);i<n;i++){const c=temp('img','fx-coin');c.src=coin;c.alt='';Object.assign(c.style,{left:to.x-13+'px',top:to.y-13+'px'});
    const mx=(x-to.x)/2+(Math.random()-.5)*60,my=Math.min(0,(y-to.y)/2)-60-Math.random()*40;
    play(c,[{opacity:0,translate:'0 0',scale:.7},{opacity:1,translate:`${mx}px ${my}px`,scale:1,offset:.45},{opacity:1,translate:`${x-to.x}px ${y-to.y}px`,scale:.6,offset:.92},{opacity:0,translate:`${x-to.x}px ${y-to.y}px`,scale:.3}],{duration:wall(520),delay:wall(delay+i*35),easing:'ease-in-out',fill:'backwards'})}
@@ -344,16 +357,23 @@ export function reroll(root,previous){
  if(reduced||!effectOn('coins'))return;
  const pools={};for(const src of [...previous,...shopArt(root)])if(src)(pools[kindOf(src)]??=new Set()).add(src);
  let spinning=0;
- arts.forEach((art,i)=>{
-  const img=art.querySelector(':scope>img'),final=img?.getAttribute('src');if(!final)return;
+ // Every image is measured before any reel goes in (shop stutter, 2026-12-09): inserting a reel and then measuring the
+ // next image forced a layout of the whole shop per item, about 0.7 s at 6x CPU for 16 items.
+ const items=arts.map((art,i)=>{
+  const img=art.querySelector(':scope>img'),final=img?.getAttribute('src');if(!final)return null;
+  if(lite)return {art,img,final};
+  return {art,img,final,box:pageRect(img),left:img.offsetLeft,top:img.offsetTop,z:getComputedStyle(img).zIndex};
+ });
+ items.forEach((item,i)=>{
+  if(!item)return;const {art,img,final}=item;
   if(lite){img.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],{duration:wall(220),delay:wall(i*25),fill:'backwards'});return}
-  const box=pageRect(img),height=box.height;if(!height)return;
+  const box=item.box,height=box.height;if(!height)return;
   const pool=[...(pools[kindOf(final)]||[])].filter(s=>s!==final),spins=4+Math.floor(i/3);
   // A random order each spin (2026-11-05); the final art never passes by before it lands.
   const srcs=[previous[i]||final,...Array.from({length:spins-1},()=>pool.length?pool[Math.floor(Math.random()*pool.length)]:final),final];
   const reel=document.createElement('div'),strip=document.createElement('div');reel.className='fx-reel';reel.setAttribute('aria-hidden','true');
   // The reel takes the image's place in the stacking order, so slots that layer their art still show it.
-  img.after(reel);Object.assign(reel.style,{left:img.offsetLeft+'px',top:img.offsetTop+'px',width:box.width+'px',height:height+'px',zIndex:getComputedStyle(img).zIndex});reel.style.setProperty('--h',height+'px');
+  img.after(reel);Object.assign(reel.style,{left:item.left+'px',top:item.top+'px',width:box.width+'px',height:height+'px',zIndex:item.z});reel.style.setProperty('--h',height+'px');
   for(const src of srcs){const s=document.createElement('img');s.src=src;s.alt='';strip.append(s)}
   reel.append(strip);art.classList.add('fx-spinning');spinning++;
   const end=-(srcs.length-1)*height;

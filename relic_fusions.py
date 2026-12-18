@@ -15,8 +15,11 @@ FUSED=[
  ('harpie_nest',"Harpie Lady Sisters' Nest",'Add up to 3 random "Harpie Lady" from your Deck to your starting hand. At the start of the Duel: Special Summon 1 "Harpie\'s Pet Dragon" from your Deck in Attack Position. Your Harpie monsters gain 800 ATK. The first time each turn that one or more of your Harpie monsters would be destroyed by battle or card effect, they are not destroyed.','Harpie Girl',('harpie_feather','harpies_of_a_feather','harpies_call')),
  ('zaloog_hideout',"Don Zaloog's Hideout",'Your Dark Scorpion monsters and Don Zaloog gain 800 ATK and can attack your opponent directly.','Don Zaloog',('scorpion_emblem','dark_scorpion_squad')),
  ('amazoness_village','Amazoness Village','Your Amazoness monsters gain 800 ATK and inflict piercing battle damage.','Amazoness Village',('amazoness_standard','amazoness_hunters')),
- ('necrovalley_throne','Necrovalley Throne',"Your Gravekeeper's monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.",'Necrovalley',('necrovalley_tablet','gravekeepers_union')),
- ('fusion_gate','Fusion Gate','During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.','Fusion Gate',('fusion_chamber','fusion_insignia','fusion_time','machine_foundry')),
+ # Necrovalley Throne adds Necrovalley to the starting hand (user, 2026-12-13), as Machine King's Coating's Metalmorph.
+ ('necrovalley_throne','Necrovalley Throne','Add 1 "Necrovalley" to your starting hand. Your Gravekeeper\'s monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.','Necrovalley',('necrovalley_tablet','gravekeepers_union')),
+ # Fusion Gate (user, 2026-12-13): +500 ATK and any monster as any Fusion Material; Fusion Weapon (fusion_insignia) left the
+ # game and its recipe the same day.
+ ('fusion_gate','Fusion Gate','Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.','Fusion Gate',('fusion_chamber','fusion_time','machine_foundry')),
  ('jar_of_greed','Jar of Greed','Gain 1 free reroll in each shop and 1 additional reroll for each shadow relic choice. Gain 1 free opponent reveal per encounter and 1 free boss reroll per boss encounter. Shop rerolls restock your character booster pack. Draw 1 additional card during your first turn. 1 relic in each shop costs 0 coins.','Jar Robber',('dice_jar','cyber_jar','morphing_jar_2')),
  ('second_coin_toss','Divine Gambler','You choose the results of all your coin tosses and dice rolls.','Lucky Chance',('lets_go_gambling','weighted_coins','weighted_dice','cursed_jesters_coin')),
  # Divine Gambler: Jester's Coin added as a 4th piece (Thronior, Discord 2026-11-21: built by Duel 2 too easily).
@@ -52,15 +55,15 @@ FUSED=[
  ('gadget_gadget','Gadget Gadget','Add 1 "Stronghold the Moving Fortress" to your starting hand. "Gadget" monsters you control gain 500 ATK. Each time you Normal Summon a "Gadget" monster, Special Summon 2 "Gadget" monsters with different names from your Deck, then add 1 "Stronghold the Moving Fortress" from your Deck to your hand.','Gadget Soldier',('gadget_call','gadget_stronghold')),
  ('spell_counter_engine','Spell Counter Engine','During your Standby Phase, place up to 2 Spell Counters on cards you control that can hold them. Monsters you control gain 200 ATK for each Spell Counter on your field.','Tower of Babel',('spell_provider','counterweight','arcane_resonance')),
  ('level_up_chain','Level Up Chain','Start each Duel with a random Level 1–4 LV monster from your Deck and a copy of "Level Up!" in your hand. Your LV monsters gain 500 ATK and are unaffected by your opponent\'s monster effects.','Horus the Black Flame Dragon LV8',('level_one','level_up_relic','swordsman_oath')),
- ('terrorking_magnus','Terrorking Magnus','Whenever you pay LP for an Archfiend card, recover twice the amount paid. Each Archfiend monster you control gains 400 ATK for each Archfiend monster you control, including itself.','Archfiend Soldier',('archfiend_contract','demonic_pact','all_for_one_terrorking')),
+ ('terrorking_magnus','Terrorking Magnus','Whenever you pay LP for an Archfiend card, recover twice the amount paid. If "Pandemonium" prevents an Archfiend monster’s Standby Phase cost, recover twice the prevented amount. Each Archfiend monster you control gains 400 ATK for each Archfiend monster you control, including itself.','Archfiend Soldier',('archfiend_contract','demonic_pact','all_for_one_terrorking')),
  ('spirit_sanctuary','Spirit Sanctuary','Spirit monsters you control gain 500 ATK and may stay on the field during the End Phase. You can Tribute Summon Spirit monsters by banishing monsters from your GY in place of Tributes. Whenever a monster returns from the field to your hand, gain 500 LP.','Spring of Rebirth',('good_spirits','spiritual_retribution')),
  ('living_traps','Living Traps',"At the start of the Duel, add 1 random Trap Monster card from your Deck to your hand. Trap Monsters you control gain 600 ATK/DEF and cannot be destroyed by your opponent's Spell/Trap effects. The first time each Duel you Special Summon a Trap Monster, you may Set a different Trap Monster directly from your Deck.",'Zoma the Spirit',('cursed_trapbound_idol','trap_weaver')),
  ('scorched_hourglass','Scorched Hourglass','At the start of your Standby Phase, inflict 500 damage to your opponent. Whenever you inflict effect damage to your opponent from another source, inflict 500 additional damage. This bonus applies once per originating damage event. Damage caused by this relic cannot trigger the bonus.','Dark Room of Nightmare',('cursed_scorched_clock','flame','static_coil')),
  ('guardians_armory',"Guardian’s Armory","Start each Duel with a random Guardian monster and its corresponding Equip Spell in your hand. Equipped monsters you control gain 500 ATK. A Guardian monster you control cannot be targeted or destroyed by your opponent's card effects while its corresponding Equip Spell is face-up on the field.",'Gravity Axe - Grarl',('guardian_arsenal','armory_aid','armory_crest')),
  # The user's design, 2026-11-18: Jin Trio and Gate Calling. The text spells the effects out because no relic text names its pieces.
- ('ultimate_gate_combination','Ultimate Gate Combination','At the start of each Duel, add "Sanga of the Thunder", "Kazejin" and "Suijin" to your hand. Your "Gate Guardian", "Sanga of the Thunder", "Kazejin" and "Suijin" gain these effects, whatever else you control: When it attacks an opponent\'s monster, that monster\'s ATK becomes 0 in the Damage Step, until the End Phase. Once per turn each, during your opponent\'s turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand. Once per turn, you can Special Summon "Gate Guardian" from your Deck, ignoring its Summoning conditions.','Sanga of the Thunder',('jin_trio','gate_calling')),
+ ('ultimate_gate_combination','Ultimate Gate Combination','At the start of each Duel, add 1 "Sanga of the Thunder", 1 "Kazejin" and 1 "Suijin" from your Deck to your hand, except any already in your hand. Your "Gate Guardian", "Sanga of the Thunder", "Kazejin" and "Suijin" gain these effects, whatever else you control.\n● When this card attacks an opponent\'s monster, that monster\'s ATK becomes 0 in the Damage Step, until the End Phase.\n● Once per turn, during your opponent\'s turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand.\n● Once per turn, you can Special Summon "Gate Guardian" from your Deck, ignoring its Summoning conditions.','Sanga of the Thunder',('jin_trio','gate_calling')),
  # The user's design, 2026-11-19 (TRUANT's Discord list): the four Dark Magician relics. Dark Magic Attack art is mine.
- ('immortal_dark_magic','Immortal Dark Magic','Spellcaster monsters you control gain 600 ATK. When you Normal Summon a Spellcaster monster: You can Special Summon 1 "Dark Magician" monster from your Deck, and add 1 card that mentions "Dark Magician" from your Deck to your hand. When a "Dark Magician" monster you control is destroyed and sent to the GY: Special Summon 1 monster that mentions "Dark Magician" from your Deck or Extra Deck, ignoring its Summoning conditions.','Dark Magic Attack',('mage','magicians_bond','master_and_apprentice','black_chaos_rite')),
+ ('immortal_dark_magic','Immortal Dark Magic','Spellcaster and "Dark Magician" monsters you control gain 600 ATK. When you Normal Summon a Spellcaster monster: You can Special Summon 1 "Dark Magician" monster from your Deck, and add 1 card that mentions "Dark Magician" from your Deck to your hand. When a "Dark Magician" monster you control is destroyed and sent to the GY: Special Summon 1 monster that mentions "Dark Magician" from your Deck or Extra Deck, ignoring its Summoning conditions.','Dark Magic Attack',('mage','magicians_bond','master_and_apprentice','black_chaos_rite')),
  # The user's design, 2026-11-21: the four Blue-Eyes relics (Dragon Crest, Blue-Eyes Radiance, Twin Eyes, Dragon's Claws).
  # Burst Stream of Destruction art is mine (Blue-Eyes White Dragon, Ultimate and Shining are the pieces' and Dragon Blood Fusion's).
  ('my_pride_and_soul','My Pride and Soul','Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. At the start of the Duel: Special Summon 1 "Blue-Eyes" monster from your Deck in Attack Position, then add 1 card that mentions "Blue-Eyes White Dragon" from your Deck to your hand. Once per turn, when a "Blue-Eyes" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck or Extra Deck, ignoring its Summoning conditions.','Burst Stream of Destruction',('dragon','blue_eyes_radiance','twin_eyes','dragon_triumph')),
@@ -68,8 +71,10 @@ FUSED=[
  ('toon_kingdom','Toon Kingdom','At the start of each Duel, place 1 "Toon World" from your Deck face-up in your Spell & Trap Zone. "Toon World" you control cannot be destroyed by card effects. Toon monsters you control gain 500 ATK and can attack the turn they are Summoned.','Toon Dark Magician',('toon_world','toon_premiere')),
  # The user's design (2026-11-23): all three Sphinx relics. Its Summon replaces Bond of Egypt's search.
  ('chimera_sphinx','Chimera Sphinx','At the start of each Duel, place 1 "Pyramid of Light" face-up in your Spell & Trap Zone. "Pyramid of Light" you control cannot be destroyed by card effects. If you Normal or Tribute Summon a "Sphinx" monster: Special Summon 1 "Sphinx" monster, or 1 monster that mentions "Sphinx" in its text, from your Deck, ignoring its Summoning conditions. "Sphinx" monsters in your hand become Level 4.','Theinen the Great Sphinx',('pyramid_of_lightning','bond_of_egypt','shadow_of_anubis')),
- # The user's design (2026-11-24, after CITYDRIVER on Discord): both Destiny Board relics.
- ('final_message','Final Message','At the start of each Duel, add 1 "Destiny Board" from your Deck to your hand. "Destiny Board" and "Spirit Message" cards you control cannot be targeted by card effects.','Spirit Message "L"',('destiny_hourglass','sealed_fate')),
+ # The user's design (2026-11-24, after CITYDRIVER on Discord): both Destiny Board relics. When made, it adds the
+ # missing Destiny Board pieces at once (dev on Discord, Dec 13: "I'll make it give you the full set on fusion
+ # instead"), campaign_expansion.fusion_cards.
+ ('final_message','Final Message','When acquired, add each "Destiny Board" and "Spirit Message" card your card pool is missing to your card pool. At the start of each Duel, add 1 "Destiny Board" from your Deck to your hand. "Destiny Board" and "Spirit Message" cards you control cannot be targeted by card effects.','Spirit Message "L"',('destiny_hourglass','sealed_fate')),
  # The user's design (2026-11-23): the three Insect relics. Perfectly Ultimate Great Moth art is mine.
  ('insect_swarm','Insect Swarm','Insect monsters you control gain 800 ATK/DEF. Once per turn, during your Standby Phase, if you control a face-up Insect monster: Special Summon 1 "Moth Token" whose ATK/DEF are equal to the combined ATK/DEF of all face-up Insect monsters you control.','Perfectly Ultimate Great Moth',('hive','chitin_carapace','moth_brood')),
  # The user's design (2026-11-24, Discord thread "Plant support"): the three Plant relics. Tytannial art is mine.
@@ -83,8 +88,9 @@ FUSED=[
  # The user's picks from the Nov 29 fused relic ideas (exports/fused-relic-ideas-nov29), with the user's own effects.
  # Grimoire of Greed is DeathzTheAwesome's Discord idea, rewritten by the user; Saryuja Skull Dread art (user's pick).
  ('grimoire_of_greed','Grimoire of Greed','At the start of each Duel, draw 6 cards, then discard 5 cards.','Saryuja Skull Dread',('eye','cursed_mulligans_offer')),
- ('machine_kings_coating',"Machine King's Coating",'Machine monsters you control gain 600 ATK. Once per turn, during your End Phase: You can target 1 face-up Machine monster you control; Special Summon 1 "Clone Token" with the same original ATK/DEF as that monster. Each time a Machine monster you control destroys an opponent\'s monster by battle: Special Summon 1 monster that mentions "Metalmorph" from your hand or Deck, ignoring its Summoning conditions.','Perfect Machine King',('gear','machine_duplication','metal_coating')),
- ('living_monolith','Living Monolith','Rock monsters you control gain 600 ATK/DEF and can change their battle positions the turn they are Summoned or Set. Twice per turn, during your Main Phase: You can change 1 face-up monster you control to face-down Defense Position.','Megarock Dragon',('stone','restless_stone','jar_of_echoes')),
+ # Metal Coating's starting-hand Metalmorph kept (user, 2026-12-12), as Gadget Gadget keeps Gadget Stronghold's.
+ ('machine_kings_coating',"Machine King's Coating",'Add 1 "Metalmorph" to your starting hand. Machine monsters you control gain 600 ATK. Once per turn, during your End Phase: You can target 1 face-up Machine monster you control; Special Summon 1 "Clone Token" with the same original ATK/DEF as that monster. Each time a Machine monster you control destroys an opponent\'s monster by battle: Special Summon 1 monster that mentions "Metalmorph" from your hand or Deck, ignoring its Summoning conditions.','Perfect Machine King',('gear','machine_duplication','metal_coating')),
+ ('living_monolith','Living Monolith','Rock monsters you control gain 600 ATK/DEF and can change their battle positions the turn they are Summoned or Set. Monsters you control gain this effect.\n● Twice per turn, during your Main Phase: You can change this card to face-down Defense Position.','Megarock Dragon',('stone','restless_stone','jar_of_echoes')),
  ('storm_conduit','Storm Conduit','Thunder monsters you control gain 600 ATK, plus 300 ATK for each other face-up Thunder monster on the field. Once per turn, when a Thunder monster you control leaves the field: Special Summon 1 Thunder monster from your Deck.','Twin-Headed Thunder Dragon',('storm_core','overcharge')),
  ('eye_of_the_typhoon','Eye of the Typhoon',"Once per turn, during your opponent's End Phase: You can target 1 Spell/Trap your opponent controls; destroy it, then look at all face-down monsters your opponent controls. They stay face-down, and their FLIP effects do not activate.",'Heavy Storm',('mind_reader','typhoon')),
  ('rallying_banner','Rallying Banner',"Level 4 monsters you control gain 500 ATK/DEF. While your LP are lower than your opponent's, monsters you control gain 700 ATK.",'Banner of Courage',('village_banner','desperate','twin_banner')),
@@ -99,7 +105,22 @@ FUSED=[
  ('grand_laboratory','Grand Laboratory','Fusion Monsters you control gain 300 ATK. Add 1 random "Polymerization" from your Deck to your starting hand. Once per Duel, during your Standby Phase, if you control no Fusion Monster: add 1 "Polymerization" from your Deck or Graveyard to your hand.','Future Fusion',('fusion_lab','fusion_chamber')),
  ('overclocked_core','Overclocked Core','Machine and Warrior monsters you control gain 200 ATK for each Machine or Warrior monster in your Graveyard (max. 1,000). Once per Duel, when a Machine or Warrior monster you control is destroyed by battle: draw 1 card.','Power Bond',('scrap_yard_engine','comeback_spirit')),
  ('peoples_champion',"People's Champion","Normal Monsters you control gain 1,000 ATK/DEF and cannot be destroyed by your opponent's card effects. Level 2 or lower Normal Monsters you control cannot be destroyed by battle.",'Ojama King',('stubborn_trio','commoners_crown')),
+ # Rex Raptor's rework (user, 2026-12-08): one fused relic for Dinosaurs and one for Reptiles. Recipes are secret.
+ ('pack_of_tyrants','Pack of Tyrants',"Dinosaur monsters you control gain 600 ATK. If a Dinosaur monster you control destroys an opponent's monster by battle: You can Special Summon 1 Level 4 or lower Dinosaur monster from your hand. Once per turn, if a Dinosaur monster you control destroys an opponent's monster by battle: It can make a second attack in a row.",'Dark Driceratops',('fossil','stampede')),
+ ('perfect_adaptation','Perfect Adaptation',"Reptile monsters you control gain 600 ATK, are also treated as every Type and Attribute, and gain this effect.\n● Once per turn: You can target 1 monster in either GY; the names, Levels, and original ATK/DEF of all Reptile monsters you control become the same as that monster's.",'Gogiga Gagagigo',('mimicry','cold_blood')),
 ]
+# The user's picks of 2026-12-09 (Fiend, Warrior, Fairy, banish, FIRE, WATER, WIND, EARTH, Pyro): relics_dec9.py.
+from relics_dec9 import FUSED as _DEC9_FUSED,FUSED_KEYS as DEC9_KEYS
+FUSED+=_DEC9_FUSED
+# The user's second batch of 2026-12-09 picks (Beasts, Fusion, Ritual, Level 7+, Lucky Loot, Agents): relics_dec9b.py.
+from relics_dec9b import FUSED as _DEC9B_FUSED,FUSED_KEYS as DEC9B_KEYS
+FUSED+=_DEC9B_FUSED
+# The user's picks from the Dec 10 fused relic idea sheet (Doomsday Clock): relics_dec10.py.
+from relics_dec10 import FUSED as _DEC10_FUSED,FUSED_KEYS as DEC10_KEYS
+FUSED+=_DEC10_FUSED
+# The user's Dec 13 fused relic (Grandmaster's Scroll): relics_dec13.py.
+from relics_dec13 import FUSED as _DEC13_FUSED,FUSED_KEYS as DEC13_KEYS
+FUSED+=_DEC13_FUSED
 RECIPES={key:pieces for key,_,_,_,pieces in FUSED}
 KEYS=frozenset(RECIPES)
 # Sets that fuse once this many of their pieces are owned (2026-11-04: any 3 of the 6 Surgery relics), instead of all of them.
@@ -122,9 +143,22 @@ NEW_KEYS=frozenset({'spell_counter_engine','level_up_chain','terrorking_magnus',
                     'sun_gods_ascension','solar_covenant',
                     'grimoire_of_greed','machine_kings_coating','living_monolith','storm_conduit','eye_of_the_typhoon',
                     'grand_laboratory','overclocked_core','peoples_champion',
-                    'rallying_banner','overkill_streak','duelist_kingdom_rules','ocean_dominion','labyrinth_bastion','vampires_feast'})
-CLONE_TOKEN=86871615  # Machine Duplication's token (approved_relic_effects.py)
+                    'rallying_banner','overkill_streak','duelist_kingdom_rules','ocean_dominion','labyrinth_bastion','vampires_feast',
+                    'pack_of_tyrants','perfect_adaptation'})|DEC9_KEYS|DEC9B_KEYS|DEC10_KEYS|DEC13_KEYS
+from approved_relic_effects import CLONE_TOKEN  # Machine Duplication's Machine Clone Token (data/custom-tokens.json, user Dec 12)
 UMI,LEGENDARY_OCEAN=22702055,295517
+NECROVALLEY=47355498  # Necrovalley Throne's starting card (campaign_expansion adds one to the Deck when it has none)
+# Fusion Gate (user, 2026-12-13): "any monster can be used as fusion material for any fusion summon". Every Fusion procedure
+# (proc_fusion.lua: Mix and MixRep, which Polymerization, Contact Fusions and the old aux.AddFusionProc* calls all use)
+# hands its material tests to these shared helpers at call time, so wrapping them reaches every Fusion Monster already in
+# the Duel. A wrapped test passes any monster when the Fusion Monster is the relic owner's; the number of materials, "can
+# be used as Fusion Material" rules and Summoning conditions are untouched. Wrappers are cached, so the deep material
+# searches do not build new functions.
+ANY_FUSION_MATERIAL='''do local wrapped,made=setmetatable({},{__mode='k'}),setmetatable({},{__mode='k'})
+local function any(f) if type(f)~='function' or made[f] then return f end local g=wrapped[f]
+ if not g then g=function(c,fc,...) if fc and fc:GetOwner()==0 and c:IsMonster() then return true end return f(c,fc,...) end wrapped[f]=g made[g]=true end return g end
+for name,first in pairs({ConditionFilterMix=9,CheckMixGoal=9,SelectMix=12,CheckMixRepGoal=10,SelectMixRep=12}) do local old=Fusion[name]
+ if old then Fusion[name]=function(...) local a=table.pack(...) for i=first,a.n do a[i]=any(a[i]) end return old(table.unpack(a,1,a.n)) end end end end'''
 
 def have(artifacts,key):
  """Owned, or used up in a fused relic the run owns (Genetic Override holds Attribute Mutation and Unstable DNA)."""
@@ -184,7 +218,7 @@ def fuse(run):
  if made:run['fusion_events']=list(run.get('fusion_events') or [])+made;run['sleeve_relic_fusions']=int(run.get('sleeve_relic_fusions',0) or 0)+len(made)
  # The relic window shows a fused relic's pieces only once the profile knows it; that used to wait for the end of the
  # next Duel (update_profile), so a new fusion read "???" until then (Discord, 2026-11-16). Solo runs record it now.
- if made and run.get('history_mode')!='tag' and not run.get('easy'):  # Easy runs discover nothing (easy_mode, 2026-11-24)
+ if made and run.get('history_mode')!='tag' and not __import__('mod_modes').no_progress(run):  # Easy runs discover nothing (easy_mode, 2026-11-24), nor mod modes without unlocks
   try:
    import storage
    prof=storage.profile();known=set(prof.get('fused_relics',[]));new={m['relic'] for m in made}-known
@@ -243,14 +277,19 @@ e:SetOperation(function(e,tp,eg) local tc=eg:GetFirst() if not tc:IsLocation(LOC
 Duel.RegisterEffect(e,0) end'''
  if key=='zaloog_hideout':return stat('EFFECT_UPDATE_ATTACK',800,'c:IsSetCard(0x1a) or c:IsCode(76922029)')+'\n'+stat('EFFECT_DIRECT_ATTACK',1,'c:IsSetCard(0x1a) or c:IsCode(76922029)')
  if key=='amazoness_village':return stat('EFFECT_UPDATE_ATTACK',800,'c:IsSetCard(0x4)')+'\n'+stat('EFFECT_PIERCE',1,'c:IsSetCard(0x4)')
- if key=='necrovalley_throne':return both(800,'c:IsSetCard(0x2e)')+'''
+ if key=='necrovalley_throne':return both(800,'c:IsSetCard(0x2e)')+f'''
+do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
+e:SetOperation(function(e) e:Reset() if Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_HAND,0,1,nil,{NECROVALLEY}) then return end local g=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,{NECROVALLEY}) if #g>0 then Duel.SendtoHand(g:GetFirst(),0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end
 do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e:SetTargetRange(LOCATION_SZONE,0)
 e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:SetValue(1) Duel.RegisterEffect(e,0) end'''
  if key=='fusion_gate':
-  # A proper Fusion Summon that ignores summoning conditions, so the monster can be revived later.
-  can='function(c,e) return c:IsType(TYPE_FUSION) and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,0,true,false) end'
-  return phase('STANDBY',f'--[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local c=Duel.SelectMatchingCard(0,{can},0,LOCATION_EXTRA,0,1,1,nil,e):GetFirst() if c and Duel.SpecialSummon(c,SUMMON_TYPE_FUSION,0,0,true,false,POS_FACEUP)>0 then c:CompleteProcedure() end',
+  # A proper Fusion Summon, so the monster can be revived later. It keeps summoning conditions (Discord 2026-12-06, Syn;
+  # the user: "fair point will fix", not "ignoring its summoning conditions"): XYZ-Dragon Cannon and other monsters
+  # that can only be Special Summoned from the Fusion Deck by their own procedure are not offered.
+  can='function(c,e) return c:IsType(TYPE_FUSION) and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,0,false,false) end'
+  gate=phase('STANDBY',f'--[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local c=Duel.SelectMatchingCard(0,{can},0,LOCATION_EXTRA,0,1,1,nil,e):GetFirst() if c and Duel.SpecialSummon(c,SUMMON_TYPE_FUSION,0,0,false,false,POS_FACEUP)>0 then c:CompleteProcedure() end',
    f'Duel.GetFieldGroupCount(0,LOCATION_MZONE,0)==0 and Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard({can},0,LOCATION_EXTRA,0,1,nil,e)')
+  return '\n'.join((stat('EFFECT_UPDATE_ATTACK',500,'c:IsType(TYPE_FUSION)'),ANY_FUSION_MATERIAL,gate))
  if key=='jar_of_greed':return 'do local used=false '+phase('STANDBY','used=true Duel.Draw(0,1,REASON_EFFECT)','not used')+' end'
  if key=='second_coin_toss':
   # Registered before rogue-rng.lua installs its own choose effects, so the core asks this one first.
@@ -306,7 +345,9 @@ Duel.RegisterEffect(dice,0) end'''
  e:SetCondition(function() return not asked end)
  e:SetOperation(function(e) asked=true e:Reset()
   --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_RACE) local race=Duel.AnnounceRace(0,1,{unstable_races()})
-  --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_ATTRIBUTE) local attr=Duel.AnnounceAttribute(0,1,ATTRIBUTE_ALL&~ATTRIBUTE_DIVINE)
+  -- DIVINE is offered too (Discord Dec 11, Qetali; user: "will add to the list of options"): a pick that makes the
+  -- opponent's monsters a target for no Attribute card.
+  --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_ATTRIBUTE) local attr=Duel.AnnounceAttribute(0,1,ATTRIBUTE_ALL)
   for _,row in ipairs({{{{EFFECT_CHANGE_RACE,race}},{{EFFECT_CHANGE_ATTRIBUTE,attr}}}}) do
    local x=Effect.GlobalEffect() x:SetType(EFFECT_TYPE_FIELD) x:SetCode(row[1]) x:SetTargetRange(0,LOCATION_ALL)
    x:SetTarget(function(e,c) return c:IsMonster() end) x:SetValue(row[2]) Duel.RegisterEffect(x,0) end end)
@@ -315,6 +356,19 @@ Duel.RegisterEffect(dice,0) end'''
  if key=='attribute_mutation':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_ADD_ATTRIBUTE)
 e:SetTargetRange(LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_MZONE,0) e:SetTarget(function(e,c) return c:IsMonster() end) e:SetValue(ATTRIBUTE_ALL) Duel.RegisterEffect(e,0) end'''
  if key in ('bottomless_purse','grand_bazaar','overkill_streak'):return '' # shop and coin rules only (campaign_expansion, approved_relics.price/rewards)
+ if key in ('pack_of_tyrants','perfect_adaptation'):return dec8(key)
+ if key in DEC9_KEYS:
+  from relics_dec9 import fused
+  return fused(key)
+ if key in DEC9B_KEYS:
+  from relics_dec9b import fused
+  return fused(key)
+ if key in DEC13_KEYS:
+  from relics_dec13 import fused
+  return fused(key)
+ if key in DEC10_KEYS:
+  from relics_dec10 import fused
+  return fused(key)
  fused=nov29(key)
  if fused is not None:return fused
  fused=gx(key)
@@ -452,8 +506,25 @@ Duel.RegisterEffect(e,0) end'''
  if key=='terrorking_magnus':
   archfiend='function(c) return c:IsFaceup() and c:IsSetCard(SET_ARCHFIEND) end'
   return stat('EFFECT_UPDATE_ATTACK',f'function() return 400*Duel.GetMatchingGroupCount({archfiend},0,LOCATION_MZONE,0,nil) end',
-    'c:IsSetCard(SET_ARCHFIEND)')+'\n'+event('EVENT_PAY_LPCOST','Duel.Recover(0,ev*2,REASON_EFFECT)',
-    'ep==0 and ev>0 and re and re:GetHandler() and re:GetHandler():IsSetCard(SET_ARCHFIEND)')
+    'c:IsSetCard(SET_ARCHFIEND)')+'\n'+'''do
+ -- Every LP payment for an Archfiend card is refunded twice. Pandemonium waives an Archfiend monster's Standby Phase LP
+ -- and raises EVENT_CUSTOM+94585853 (its ID + 1) with the waived amount, as Demonic Pact reads it (user, 2026-12-07,
+ -- after an itch.io report: Magnus gave nothing under Pandemonium). That is refunded twice too, once per monster per
+ -- Standby Phase (either player's: Pandemonium waives both), and never for a monster whose LP was already paid and
+ -- refunded in that Standby Phase.
+ local refunded={}
+ local function upkeep(c) return Duel.IsPhase(PHASE_STANDBY) and c:IsMonster() end
+ local paid=Effect.GlobalEffect() paid:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) paid:SetCode(EVENT_PAY_LPCOST)
+ paid:SetCondition(function(e,tp,eg,ep,ev,re) return ep==0 and ev>0 and re and re:GetHandler() and re:GetHandler():IsSetCard(SET_ARCHFIEND) end)
+ paid:SetOperation(function(e,tp,eg,ep,ev,re) local c=re:GetHandler() if upkeep(c) then refunded[c]=true end Duel.Recover(0,ev*2,REASON_EFFECT) end)
+ Duel.RegisterEffect(paid,0)
+ local waived=Effect.GlobalEffect() waived:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) waived:SetCode(EVENT_CUSTOM+94585853)
+ waived:SetCondition(function(e,tp,eg,ep,ev,re) local c=re and re:GetHandler() return ep==0 and (tonumber(ev) or 0)>0 and c and c:IsControler(0) and c:IsSetCard(SET_ARCHFIEND) and upkeep(c) and not refunded[c] end)
+ waived:SetOperation(function(e,tp,eg,ep,ev,re) refunded[re:GetHandler()]=true Duel.Recover(0,ev*2,REASON_EFFECT) end)
+ Duel.RegisterEffect(waived,0)
+ local reset=Effect.GlobalEffect() reset:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) reset:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
+ reset:SetOperation(function() refunded={} end) Duel.RegisterEffect(reset,0)
+end'''
  if key=='spirit_sanctuary':
   from artifact_effects import effect as base
   from approved_relic_effects import spirit_tribute
@@ -489,7 +560,9 @@ if c then Duel.SSet(c:GetControler(),c) end''',f'not used and eg:IsExists({summo
   marker="e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)"
   return 'do local busy=false '+(standby+'\n'+bonus).replace(marker,marker+' e:SetLabel(937202)')+' end'
  if key=='ultimate_gate_combination':
-  # Like Gadget Stronghold: the Duel adds a missing trio card to the Deck (campaign_expansion), and this moves one of each to the hand.
+  # One of each from the Deck only, never one already in the hand (user, 2026-12-07: "cap at 1 copy per piece but from the deck.
+  # If the cards are not in the deck it shouldn't be able to add them to the hand"; nayeemhi: the trio clogged the hand).
+  # The Duel no longer adds a missing trio card to the Deck (campaign_expansion).
   from approved_relic_effects import jin_trio,GATE_TRIO
   trio=','.join(map(str,GATE_TRIO))
   return jin_trio(True)+f'''
@@ -594,7 +667,10 @@ give(EFFECT_SET_BASE_ATTACK,math.max(0,c:GetBaseAttack())) give(EFFECT_SET_BASE_
    f'Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard({machine},0,LOCATION_MZONE,0,1,nil)')
   summon=event('EVENT_BATTLE_DESTROYING',f'--[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local g=Duel.SelectMatchingCard(0,{can},0,LOCATION_HAND|LOCATION_DECK,0,1,1,nil,e) if #g>0 then --[[relic-hint]] Duel.SpecialSummon(g,0,0,0,true,false,POS_FACEUP) end',
    f'eg:IsExists(function(c) return c:IsControler(0) and c:IsRace(RACE_MACHINE) and c:IsStatus(STATUS_OPPO_BATTLE) end,1,nil) and Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard({can},0,LOCATION_HAND|LOCATION_DECK,0,1,nil,e)')
-  return '\n'.join((stat('EFFECT_UPDATE_ATTACK',600,'c:IsRace(RACE_MACHINE)'),clone,summon))
+  # Metal Coating's own startup effect (user, 2026-12-12): the Deck's Metalmorph (campaign_expansion adds one when the Deck
+  # has none) goes to the starting hand, unless one is already there, so a Mirror copy of the piece never adds a second.
+  from variant_relics import effect as variant
+  return '\n'.join((variant('variant_metal_coating'),stat('EFFECT_UPDATE_ATTACK',600,'c:IsRace(RACE_MACHINE)'),clone,summon))
  if key=='living_monolith':
   # Restless Stone's status clearing for every Rock you Summon or Set, with no once-per-turn spend; Jar of Echoes becomes
   # an action on each of your monsters, shared twice per turn (an Ignition Effect, so your Main Phase only).
@@ -665,7 +741,6 @@ e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:Se
   return feast+'\n'+echo
  return None
 
-
 def gx(key):
  """The GX era fused relics (2026-12-18); None for every other key."""
  from approved_relic_effects import stat,phase,event,fusion_lab_start,battle_shield,POLYMERIZATION
@@ -684,4 +759,23 @@ def gx(key):
  if key=='peoples_champion':
   return '\n'.join([both(1000,'c:IsType(TYPE_NORMAL)'),stat('EFFECT_INDESTRUCTABLE_EFFECT','function(e,re,rp) return rp==1 end','c:IsType(TYPE_NORMAL)'),
    battle_shield('c:IsType(TYPE_NORMAL) and c:IsLevelBelow(2)',False)])
+ return None
+
+def dec8(key):
+ """Rex Raptor's fused relics (user, 2026-12-08). The second attack and the GY copy are Stampede's and Mimicry's own code
+ (variant_relics.py); Perfect Adaptation copies onto every Reptile you control and keeps it while they stay face-up."""
+ from approved_relic_effects import stat,event
+ from variant_relics import second_attack,gy_copy_ignition
+ if key=='pack_of_tyrants':
+  # Optional, once for each Dinosaur that destroys a monster (no once per turn in the user's text). Scales and Claws's +300
+  # covered Reptiles too; this one is Dinosaurs only (user).
+  dino='function(c,e) return c:IsMonster() and c:IsRace(RACE_DINOSAUR) and c:IsLevelBelow(4) and c:IsCanBeSpecialSummoned(e,0,0,false,false) end'
+  summon=event('EVENT_BATTLE_DESTROYING',f'--[[relic-ask]] if not Duel.SelectYesNo(0,94) then return end Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local g=Duel.SelectMatchingCard(0,{dino},0,LOCATION_HAND,0,1,1,nil,e) if #g>0 then --[[relic-hint]] Duel.SpecialSummon(g,0,0,0,false,false,POS_FACEUP) end',
+   f'eg:IsExists(function(c) return c:IsControler(0) and c:IsRace(RACE_DINOSAUR) and c:IsStatus(STATUS_OPPO_BATTLE) end,1,nil) and Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard({dino},0,LOCATION_HAND,0,1,nil,e)')
+  return '\n'.join((stat('EFFECT_UPDATE_ATTACK',600,'c:IsRace(RACE_DINOSAUR)'),summon,second_attack()))
+ if key=='perfect_adaptation':
+  reptile='c:IsRace(RACE_REPTILE)'
+  every=''.join(f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode({code}) e:SetTargetRange(LOCATION_MZONE,0) e:SetTarget(function(e,c) return c:IsFaceup() and {reptile} end) e:SetValue({value}) Duel.RegisterEffect(e,0) end\n'
+   for code,value in (('EFFECT_ADD_RACE','RACE_ALL'),('EFFECT_ADD_ATTRIBUTE','ATTRIBUTE_ALL')))
+  return '\n'.join((every+stat('EFFECT_UPDATE_ATTACK',600,reptile),gy_copy_ignition(True)))
  return None

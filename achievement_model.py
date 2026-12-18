@@ -14,7 +14,10 @@ def opening_duel_loss(run,won):
 
 def entries(profile=None):
  p=profile or storage.profile();rows=[]
+ import content
  for i in PLAYABLE_IDS[2:]:
+  # A mod duelist that unlocks with another achievement (mod_unlocks.py) has no row of its own: that one lists it.
+  if content.PROGRESSION['unlocks'].get(str(i),{}).get('achievement'):continue
   metric,target=game.unlock_rule(i)
   value=int(int(metric.split(':')[1]) in p['won_as']) if metric.startswith('won_as:') else p.get(metric,0)
   if 'character:'+str(i) in p.get('synced_achievements',[]):value=max(value,target)
@@ -29,4 +32,6 @@ def entries(profile=None):
   kind,key=row['id'].split(':',1)
   if kind in ('sleeve','feature'):continue
   row['image']=CHARACTERS[int(key)]['sprite'] if kind=='character' else 'packs/'+key+'.jpg' if kind=='pack' else 'cards/'+str(game.BY_NAME[key]['id'] if key in game.BY_NAME else key)+'.jpg'
+ import mod_hooks
+ rows+=mod_hooks.achievements(p)
  return rows

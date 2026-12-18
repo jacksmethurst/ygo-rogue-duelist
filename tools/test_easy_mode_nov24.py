@@ -23,7 +23,11 @@ def fresh(easy, character=0, seed=7, level=0):
 def ready(run):
     """A legal deck that keeps the easy cards."""
     g.auto_deck(run)
-    run['selected'] = sorted(set(run['selected']) | {i for i, c in enumerate(run['pool']) if c in REMOVAL})
+    # One copy of each easy card: a second copy breaks Singleton Pact when the run took it.
+    sel = set(run['selected']); have = {run['pool'][i] for i in sel}
+    for i, c in enumerate(run['pool']):
+        if c in REMOVAL and c not in have: sel.add(i); have.add(c)
+    run['selected'] = sorted(sel)
     assert g.validate(run) is None, g.validate(run)
 
 
@@ -81,7 +85,8 @@ for easy in (True, False):
         except ValueError:
             pass
 mobile = (ROOT / 'android/web/mobile.js').read_text(encoding='utf8')
-assert "state.run.easy?btn('Skip shadow relic','cursed-skip')" in mobile, 'the choice screen shows the Skip button'
+# Easy (or a mod mode with skip_shadow, mod-modes-ui.js canSkipShadow, 2026-12-09) shows the Skip button.
+assert "canSkipShadow(state.run,content)?btn('Skip shadow relic','cursed-skip')" in mobile, 'the choice screen shows the Skip button'
 
 # 6. No achievements or unlocks: a full easy run leaves the profile as it was, and run history marks it Easy.
 def full_run(easy):

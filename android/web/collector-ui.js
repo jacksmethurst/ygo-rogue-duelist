@@ -14,10 +14,11 @@ import {decode} from './tag-session.js';
 import {showAdminText} from './room-admin.js';
 import {TagDuel} from './tag-duel.js';
 import {replayVersion} from './replay-version.js';
+import {roomVersion} from './mod-loader.js';
 import {HubSocket} from './hub-socket.js';
 import {partnerSleeve} from './sleeves.js';
 import {syncOnlineChat,setChatPlace,chatSlot,receiveChatFrame} from './online-chat.js';
-import {CHAT_FRAME_MAX,CHAT_HISTORY} from './chat-core.js';
+import {CHAT_FRAME_MAX,CHAT_HISTORY,hubChatSender} from './chat-core.js';
 import {parseRemote} from './safe-json.js';
 import {deckOrder,deckToolbar,deckCardsArea,deckCardButton,wireDeckToolbar,resetDeckFilters,updateDeckSplit} from './deck-editor-view.js';
 import {savedDeckSort,savedDeckStatus} from './deck-sort-preference.js';
@@ -25,7 +26,12 @@ import {saveDeckScroll,restoreDeckScroll} from './card-search.js';
 import {tapIntent,applyTaps,steadyTap} from './deck-stacks.js';
 import {zonesFor,deckFromZones,sectionView,toggleZone,nameCounts} from './collector-deck.js';
 import {clockText,isLow,pauseInfo,awayCharged,pauseBar,pauseBarMarkup,ownDeckMarkup} from './collector-clock.js';
+import {cardMark,nextMark,markTile,paintMarks} from './card-marks.js';
+import {searchMarks} from './card-search.js';
+import {isExtraDeckCard} from './extra-deck.js';
 import {listingFields,listingBody,RoomBrowser,LIST_REFRESH} from './room-list.js';
+import {noteRoomResults} from './online-record.js';
+import {QuickMatch} from './quick-match.js';
 // With the room hub open, polls only guard against a missed nudge.
 // Same sorts as Draft Duels; the saved Sort and Deck status are shared with solo and Tag (deck-sort-preference.js).
 const COLLECTOR_DECK_SORTS=['Newest','Default','Name','Type','Attribute','ATK','DEF','Level','Oldest'],COLLECTOR_SEARCH='collector-deck';
@@ -34,12 +40,16 @@ const wire=value=>JSON.parse(JSON.stringify(value,(_,v)=>typeof v==='bigint'?{__
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(text,action,extra='')=>`<button data-collector="${action}" ${extra}>${text}</button>`;
 // Same sentence as collector.py BETWEEN_DUELS (Discord, 2026-11-25: importing a run mid-duel showed a traceback).
+// Discord Dec 9: an answer held while the hub still names the other player as the actor (request, duel-response).
+const HUB_HANDOVER_WAIT='Waiting for your opponent’s game to catch up. Try again in a moment.';
 const BETWEEN_DUELS='You can only import a run between duels, not during a duel. Finish the duel first, then import the run.';
 // Monster / Spell / Trap counts of the Main Deck, as in the Free Duels deck editor (CITYDRIVER, 2026-11-26).
 const typeBreakdown=(ids,lookup)=>{const n=bit=>ids.filter(id=>(lookup(id)?.data?.type??0)&bit).length;return `<p class="cde-breakdown collector-breakdown">${[['m',1,'Monsters'],['s',2,'Spells'],['t',4,'Traps']].map(([k,bit,label])=>`<span class="cde-type cde-${k}"><span>${label}</span><b>${n(bit)}</b></span>`).join('')}</p>`};
 const collectorLimitIcon=limit=>limit<3?`<i class="collector-limit-icon limit-${limit}" title="${limit===1?'Limited':'Semi-limited'}: maximum ${limit} across all decks" aria-label="${limit===1?'Limited':'Semi-limited'}, maximum ${limit} copies">${limit}</i>`:'';
 export class CollectorUI {
  constructor(options){Object.assign(this,{validateDeck},options);this.mode='roster';this.isCollector=true;this.alive=true;this.queue=Promise.resolve();const ui=this;this.session={connected:false,code:'',request:(a,v)=>this.enqueue(()=>this.request(a,v)),get duelReady(){return !!ui.game}};this.click=e=>{const el=e.target.closest('[data-collector],[data-collector-slot]');if(!el||e.target.closest('[data-card-mark]'))return;e.stopImmediatePropagation();if(this.held){this.held=false;return;}this.enqueue(()=>this.action(el.dataset.collector||(el.dataset.do==='collector-select'?'select':'import'),el));};document.addEventListener('click',this.click,true);this.down=e=>{const card=e.target.closest('[data-collector=toggle][data-id],[data-collector=prize]');if(!card||e.button!==0)return;this.origin=[e.clientX,e.clientY];this.held=false;this.hold=setTimeout(()=>{this.held=true;this.inspect(+card.dataset.id)},450);};this.cancelHold=()=>clearTimeout(this.hold);this.move=e=>{if(this.origin&&Math.hypot(e.clientX-this.origin[0],e.clientY-this.origin[1])>10)this.cancelHold();};document.addEventListener('pointerdown',this.down);document.addEventListener('pointermove',this.move);document.addEventListener('pointerup',this.cancelHold);document.addEventListener('pointercancel',this.cancelHold);}
+ // Runs fn in this screen's action queue and hands back its result or error (Quick Match drivers, quick-match.js).
+ queued(fn){return new Promise((resolve,reject)=>{this.enqueue(async()=>{try{resolve(await fn())}catch(error){reject(error)}}).then(()=>reject(Error('Left the screen.')))})}
  enqueue(fn){const next=this.queue.then(()=>this.alive?fn():undefined);this.queue=next.catch(async e=>{if(!this.alive)return;const text=campaignMessage(e)??await explainOnlineError(e);if(!this.alive)return;this.status=text;this.dialog(this.isDraft?'Draft Duels':'Ultimate Collector',`<p>${esc(text)}</p>`)});return this.queue;}
  init(){const pending=this.queue.then(()=>this.initialize());this.queue=pending.catch(()=>{});return pending;}
  async initialize(){
@@ -64,14 +74,17 @@ export class CollectorUI {
  }
 
  // text/plain keeps this a CORS simple request (no OPTIONS preflight); the service parses the raw body.
- async api(op,body={},d=this.duelist){const response=await fetch(`${this.endpoint}/v2/collector/${op}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:d.id,token:d.token,version:replayVersion,net:3,...(this.sleeve?{sleeve:this.sleeve()}:{}),...body},(_,v)=>typeof v==='bigint'?{__bigint:String(v)}:v),signal:AbortSignal.timeout(15000)});const result=await response.json();if(!response.ok){const error=Error(result.error||'Collector service unavailable.');error.status=response.status;throw error;}return result;}
+ async api(op,body={},d=this.duelist){const response=await fetch(`${this.endpoint}/v2/collector/${op}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:d.id,token:d.token,version:roomVersion(replayVersion),net:3,...(this.sleeve?{sleeve:this.sleeve()}:{}),...body},(_,v)=>typeof v==='bigint'?{__bigint:String(v)}:v),signal:AbortSignal.timeout(15000)});const result=await response.json();if(!response.ok){const error=Error(result.error||'Collector service unavailable.');error.status=response.status;throw error;}return result;}
  // The opponent's card sleeve from the room (rooms Worker, collector.mjs sleeveOf), checked like a Tag partner's.
  opponentSleeve(){if(this.room?.size===4)return null;const other=this.room?.players?.[1-this.seat]?.sleeve;return other?partnerSleeve(this.content,{sleeve:other.key,profile:other.proof}):null}
  // Open listed rooms for the Join screen (room-list.js); only the list is redrawn, so a half-typed code stays.
  redrawRooms(){const list=this.root.querySelector('.room-list');if(list&&this.roomBrowser)list.outerHTML=this.roomBrowser.markup(this.content,'data-collector');}
+ // Spectating (user, 2026-12-07): a full or running room answers a join with a watch ticket, and the room list's Watch asks
+ // for one; mobile.js then replaces this screen with a read-only SpectateUI (spectate-ui.js).
+ spectate(ticket,joined){if(!ticket?.code||!this.onSpectate)return false;const spec={kind:this.isDraft?'draft':'collector',code:ticket.code,endpoint:this.endpoint,ticket:ticket.key?ticket:null,notice:joined?'This room is full. Watching it instead.':''};setTimeout(()=>this.onSpectate(spec),0);return true;}
  async loadRooms(){
   if(this.roomsLoading)return;this.roomsLoading=true;clearTimeout(this.roomsTimer);
-  try{const data=await this.api('rooms');(this.roomBrowser??=new RoomBrowser()).update(Array.isArray(data.rooms)?data.rooms:[]);}
+  try{const data=await this.api('rooms',{watch:true});(this.roomBrowser??=new RoomBrowser()).update(Array.isArray(data.rooms)?data.rooms:[]);}
   catch(error){(this.roomBrowser??=new RoomBrowser()).update(error instanceof Error?error:Error(String(error)));}
   finally{this.roomsLoading=false;}
   if(!this.alive||this.mode!=='join')return;
@@ -84,6 +97,9 @@ export class CollectorUI {
  pollDelay(){return this.hub?.isOpen?SAFETY_POLL:OFFLINE_POLL;}
  // Hub state outranks a poll reply, which can be older and never carries the duel log.
  hydrate(result){
+ // Online stats (Discord Dec 9): every accept() of a player's room reply, Draft and Ultimate Collector alike. Spectators
+ // get a spectate ticket instead and never come here.
+ noteRoomResults(!!this.isDraft,result);
  const r=result.room;if(!r?.hub)return;
  if(r.phase==='duel'){
   const log=this.duelLog;
@@ -123,8 +139,9 @@ export class CollectorUI {
  if(!this.alive||!m||typeof m!=='object')return;
  // The sender's seat is the hub's record of that socket. Hubs from before chat never send chat:1 with their sync,
  // so the chat window says chat is not available there instead of sending into the void.
- if(m.t==='chat'){receiveChatFrame({via:'hub',room:this.room?.code,seat:m.seat,frame:m,at:m.at});return;}
- if(m.t==='sync'){this.hubChat=m.chat===1;syncOnlineChat(this);if(this.hubChat&&Array.isArray(m.chatLog))for(const x of m.chatLog.slice(-CHAT_HISTORY))receiveChatFrame({via:'hub',room:this.room?.code,seat:x?.seat,frame:x,at:x?.at,history:true});}
+ // A spectator's line carries the hub's spectator number instead of a seat; team: a 2v2 team line (user, 2026-12-08).
+ if(m.t==='chat'){receiveChatFrame({via:'hub',room:this.room?.code,seat:hubChatSender(m),frame:m,at:m.at,team:m.team===true});return;}
+ if(m.t==='sync'){this.hubChat=m.chat===1;this.hubTeamChat=m.teamChat===1;syncOnlineChat(this);if(this.hubChat&&Array.isArray(m.chatLog))for(const x of m.chatLog.slice(-CHAT_HISTORY))receiveChatFrame({via:'hub',room:this.room?.code,seat:hubChatSender(x),frame:x,at:x?.at,history:true,team:x?.team===true});}
  this.session.connected=true;
  if(m.t==='presence'){
   const before=this.paired?.();this.hubClock(m);
@@ -156,7 +173,8 @@ export class CollectorUI {
   log.confirmed=Math.max(log.confirmed,m.n+1);log.outbox.delete(m.n);
   this.enqueue(()=>this.updateDuel(this.room));return;
  }
- if(m.t==='reject'){if(log&&m.game===log.game)this.rebuild();else this.nudge();}
+ // A refused answer also votes the actor again after the rebuild (Discord Dec 9: the first vote was already spent).
+ if(m.t==='reject'){this.clockSent=null;if(log&&m.game===log.game)this.rebuild();else this.nudge();}
  }
  // Replays the confirmed log into a fresh engine. Anything the hub refused is dropped and its prompt returns.
  // Quick answers in a row (Chain Sometimes passes, forced picks) reach the hub as one bundle, which it stores in one
@@ -238,6 +256,11 @@ export class CollectorUI {
  async request(action,value){if(action==='emote'){if(this.room?.phase!=='duel'||!validEmote(value))return;if(Date.now()-(this.lastEmote||0)<1500)return;this.lastEmote=Date.now();this.hubSend({t:'emote',emoji:value,game:this.room.game});}else if(action==='duel-response'){
  // A repeated tap lands here after the prompt was answered, so it is ignored rather than reported.
  const r=this.room,log=this.duelLog,number=this.applied,map=duelMap(r),slot=map.slot(this.seat);if(!this.game||this.game.respondingSeat!==slot||value.number!==number)return;
+ // Discord Dec 9 (Dare Destroyer, Draft): a start-of-Duel relic prompt (Pyramid of Lightning's zone) can belong to the
+ // player going second while the hub still holds the first player as the actor. Sending it then was refused, the duel
+ // was rebuilt and the same prompt came back, again and again. While the hub has every answer and names someone else,
+ // the answer waits here (the prompt stays) and the timer vote that hands the turn over is sent again.
+ const hub=this.hubInfo;if(hub&&hub.game===r.game&&log.confirmed===number&&Number.isInteger(hub.actor)&&hub.actor!==this.seat){this.clockSent=null;this.shown=-1;await this.updateDuel(r);throw Error(HUB_HANDOVER_WAIT);}
  const response=wire(value.response);
  // The prompt was cleared on the tap, so a refused answer has to put it back.
  try{this.game.respondFor(slot,number,decode(structuredClone(response)));}catch(error){this.shown=-1;await this.updateDuel(r);throw error;}
@@ -255,7 +278,7 @@ export class CollectorUI {
  else if(this.mode==='import'){body='<h2>Choose a saved run</h2><p>This permanently moves the selected save out of single player.</p><div class="save-slot-grid">'+this.getSlots().map(s=>{const r=s.run,c=r?this.content.characters[r.character]:null,inDuel=r?.stage==='duel',eligible=r&&c&&!c.copycat&&!inDuel&&!r.cheated;return `<button class="save-slot" data-collector="select-import" data-source="${s.slot}" ${eligible?'':'disabled'}><span class="slot-number">Slot ${s.slot}${c?' · '+esc(c.name):''}</span><span class="slot-portrait">${c?`<img src="assets/${esc(c.sprite)}" alt="${esc(c.name)}">`:''}</span><span class="slot-detail">${r?`Loop ${(r.loop||0)+1} · Duel ${Math.min(9,(r.round||0)+1)}/9<br>${Number(r.lp||0).toLocaleString()} LP<br><small>Last played: ${esc(lastPlayed(r.last_played_at))}</small>`:'Empty'}</span><b class="slot-action">${inDuel?'In a duel: import it between duels':eligible?'Select this run':r?.cheated?'Changed with cheats: cannot be imported':r?'Copycat cannot be imported':'Empty'}</b></button>`}).join('')+'</div>';}
  else if(this.mode==='import-name'){const s=this.getSlots().find(s=>s.slot===this.importSource),c=this.content.characters[s.run.character];body=`<section class="tag-join-screen"><h2>Name your duelist</h2><p>Slot ${s.slot} · ${esc(c.name)}</p><label for="collector-name">Duelist name</label><input id="collector-name" maxlength="32" autocomplete="off"><p>This permanently moves this save out of single player.</p>${(s.run.pool||[]).some(isRandomCard)?'<p class="collector-random-note">Randomized cards are banned in Ultimate Collector: they stay behind.</p>':''}<div>${button('Back','import-back')}${button('Import','move',`data-source="${s.slot}"`)}</div></section>`;}
  else if(this.mode==='shadow'){body=this.resultMarkup(false);}
- else if(this.mode==='home'){const legal=this.validateDeck(d.draftDeck||d.deck,d.pool,this.content.cards).length===0;body=`<h2>${esc(d.name)} · ${rankFor(d.wins)}</h2><div class="collector-home">${button('Edit deck','edit')}${button('Duelist history','history',legal?'':'disabled')}${button('Host','host',legal?'':'disabled')}${button('Join','join',legal?'':'disabled')}</div>${legal?`<p class="collector-listing">${listingFields()}</p>`:''}`+(legal?'':'<p>Build a legal Main Deck to unlock the other options.</p>');}
+ else if(this.mode==='home'){const legal=this.validateDeck(d.draftDeck||d.deck,d.pool,this.content.cards).length===0;body=`<h2>${esc(d.name)} · ${rankFor(d.wins)}</h2><div class="collector-home">${button('Edit deck','edit')}${button('Duelist history','history',legal?'':'disabled')}${button('Host','host',legal?'':'disabled')}${button('Join','join',legal?'':'disabled')}${button('Quick Match','quick',`class="quick-match-button" ${legal?'':'disabled'}`)}</div>${legal?`<p class="collector-listing">${listingFields()}</p>`:''}`+(legal?'':'<p>Build a legal Main Deck to unlock the other options.</p>');}
  else if(this.mode==='join'){body='<section class="tag-join-screen"><h2>Join a room</h2>'+(this.roomBrowser??=new RoomBrowser()).markup(this.content,'data-collector')+'<label for="collector-code">Enter room code</label><input id="collector-code" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="ABCDE" aria-label="Room code"><div>'+button('Back','home')+button('Join','join-room')+'</div></section>';}
  else if(this.mode==='waiting'){body=`<section class="tag-room collector-room"><div class="tag-room-heading"><div><small>ROOM CODE</small><div class="room-code-chat-row">${roomCodeControl(r.code)}${chatSlot('portrait')}</div></div><h2>${r.players.length} / 2 players</h2></div><div class="tag-room-players">${[0,1].map(i=>{const p=r.players[i],c=p?this.content.characters[p.character]:null;return `<div class="tag-player-portrait ${p?'':'tag-empty'}">${c?`<img src="assets/${esc(c.sprite)}" alt="${esc(c.name)}">`:''}<strong>${p?esc(p.name):'Waiting for opponent'}</strong></div>`}).join('')}</div><p>${r.players.length===2?'Opponent joined. Preparing the duel…':'Waiting for an opponent…'}</p>${button('Cancel room','leave')}</section>`;}
  else if(this.mode==='history'){body=`<h2>${rankFor(d.wins)} · ${d.wins} match wins</h2>`+d.history.map(h=>`<section class="panel"><h3>${h.won?'Won':'Lost'} against ${esc(h.opponent||'opponent')}</h3><p>${esc(h.reason)}</p><p>${(h.games||[]).map(g=>`Game ${g.game}: ${esc(g.result)} · ${g.turns} turns`).join('<br>')}</p><div class="collector-cards">${(h.cards||[]).map(id=>this.cardTile(id,'inspect')).join('')}</div></section>`).join('');}
@@ -277,11 +300,12 @@ export class CollectorUI {
   this.section=!siding&&this.section==='side'?'side':'deck';this.deckFilter??='All';this.deckSort??=savedDeckSort(COLLECTOR_DECK_SORTS);this.deckStatus??=savedDeckStatus();if(this.isDraft&&this.deckStatus==='Marked')this.deckStatus='First';
   this.draft=deckFromZones(pool,this.zones);
   // Card marks (★/✕) come from the run the duelist was imported from (collector.py, user 2026-11-24).
-  const view=sectionView(this.zones,this.section,siding),ids=view.visible.map(i=>pool[i]),run={pool:ids,artifacts:[],curses:[],challenge_level:0,new_cards_from:ids.length};
+  const marks=this.isDraft?null:this.duelist.card_marks||{};
+  const view=sectionView(this.zones,this.section,siding),ids=view.visible.map(i=>pool[i]),run={pool:ids,artifacts:[],curses:[],challenge_level:0,new_cards_from:ids.length,...(marks?{card_marks:marks}:{})};
   this.editorView={...view,run,pool};
   const used=nameCounts(pool,this.zones,id=>lookup(id)?.name),limit=id=>this.nameLimit(lookup(id)?.name);
   const order=deckOrder(this,{pool:ids,selected:view.selected,lookup,run,info,searchKey:COLLECTOR_SEARCH}),inDeck=new Set(view.selected);
-  const tile=k=>deckCardButton({id:ids[k],index:k,card:lookup(ids[k]),run,info,image:this.image,selected:inDeck.has(k),attrs:'data-collector="toggle"',extra:collectorLimitIcon(limit(ids[k]))}),cardMarkup=tile;
+  const tile=k=>deckCardButton({id:ids[k],index:k,card:lookup(ids[k]),run,info,image:this.image,selected:inDeck.has(k),attrs:'data-collector="toggle"',extra:collectorLimitIcon(limit(ids[k]))}),cardMarkup=marks?k=>markTile(tile(k),run,ids[k]):tile;
   // A name at its limit counts as full, so a stack's next tap takes its copies out; siding keeps every card.
   const stack={run,attr:'data-index',extra:'data-collector="toggle"',limit:siding?null:id=>(used.get(lookup(id)?.name)||0)>=limit(id)};
   const d=this.draft,errors=this.validateDeck(d,pool,this.content.cards,siding?r.startDecks[this.seat]:null),target=siding?r.startDecks[this.seat].main.length:40;
@@ -299,15 +323,23 @@ export class CollectorUI {
   const overlay=this.mode==='siding'&&r.ready.every(Boolean)&&r.nextFirst==null?`<div class="collector-first-overlay"><section role="dialog" aria-modal="true" aria-label="Choose who starts"><h2>${r.chooser===this.seat?'Choose who starts':'Waiting for opponent'}</h2><p>${r.chooser===this.seat?'Siding is complete. You lost the previous duel, so you choose who starts.':'Siding is complete. Your opponent is choosing who starts.'}</p>${r.chooser===this.seat?button('I go first','first','data-first="'+this.seat+'"')+button('Opponent goes first','first','data-first="'+(1-this.seat)+'"'):''}</section></div>`:'';
   this.root.innerHTML=this.editorPage()+overlay;
   restoreDeckScroll(this.root.querySelector('.collector-deck-scroll'),keep);
+  if(!this.isDraft)searchMarks(COLLECTOR_SEARCH,()=>this.editorView?.run?.card_marks?this.editorView.run:null);
   const v=this.editorView;wireDeckToolbar(this.root,this,{searchKey:COLLECTOR_SEARCH,cards:()=>v.visible.map(i=>this.cardById(v.pool[i])).filter(Boolean),idPrefix:'collector',render:()=>this.render()});
   if(this.mode==='editor')deckReadyFeedback(this.root,this.draft.main.length,40,this);
   if(!this.onEditorResize&&typeof window!=='undefined'){let timer=0;this.onEditorResize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(this.alive&&['editor','siding'].includes(this.mode)&&this.editorView)this.checkCollectorSplit()},200)};window.addEventListener('resize',this.onEditorResize,{passive:true});}
   this.checkCollectorSplit();
  }
+ // A tile's ★/✕ (card-marks.js; mobile.js routes the tap here). Shown at once, then kept in collector.json.
+ cycleMark(el){
+  const v=this.editorView;if(this.isDraft||!this.duelist||!v?.run?.card_marks||!['editor','siding'].includes(this.mode))return;
+  const id=Number(el.dataset.cardMark),next=nextMark(cardMark(v.run,id)),marks={...v.run.card_marks};if(next)marks[id]=next;else delete marks[id];
+  v.run.card_marks=marks;this.duelist.card_marks=marks;paintMarks(this.root,v.run,id);playUISound('deck-select');
+  const duelist=this.duelist;return this.enqueue(async()=>{this.data=await this.backend('collector-mark',{id:duelist.id,card:id,mark:next});const fresh=this.data.duelists.find(d=>d.id===duelist.id);if(fresh&&this.duelist?.id===duelist.id){fresh.card_marks=this.duelist.card_marks||fresh.card_marks;this.duelist=fresh;}});
+ }
  checkCollectorSplit(){if(updateDeckSplit(this,this.root.querySelector('.collector-deck-scroll')))this.renderDeckEditor();}
  // A tap keeps what it meant when it was drawn (deck-stacks.js tapIntent), like solo and Tag.
  tapCard(el){const v=this.editorView,siding=this.mode==='siding',{toggles}=applyTaps(v.run,v.selected,[steadyTap(v.run,tapIntent(el,'index'))]);
-  for(const k of toggles){const i=v.visible[k];if(i!==undefined)toggleZone(this.zones,i,this.section,siding,!!(this.cardById(v.pool[i])?.data.type&64));}
+  for(const k of toggles){const i=v.visible[k];if(i!==undefined)toggleZone(this.zones,i,this.section,siding,isExtraDeckCard(this.cardById(v.pool[i])));}
   this.draft=deckFromZones(v.pool,this.zones);}
  async action(action,el={dataset:{}}){const x=el.dataset;
  if(action==='delete-collector'){if(this.mode!=='home')return;this.dialog('Delete Collector?',`<p>Permanently delete <b>${esc(this.duelist.name)}</b> and their collection? This frees their slot and cannot be undone in the game.</p>${button('Cancel','cancel-delete')}${button('Delete Collector','confirm-delete')}`);return;}
@@ -340,18 +372,34 @@ export class CollectorUI {
  if(action==='toggle'&&(this.mode==='editor'||this.mode==='siding')&&this.editorView){this.tapCard(el);playUISound('deck-select');}
  if(this.mode==='editor'&&['toggle','deselect-all-confirm'].includes(action)){this.data=await this.backend('collector-draft',{id:this.duelist.id,deck:this.draft});this.duelist=this.data.duelists.find(d=>d.id===this.duelist.id);}
  if(action==='history')this.mode='history';
- if(action==='host'||action==='join-room'){await this.sync(await this.api('deck',{deck:this.duelist.draftDeck||this.duelist.deck}));await this.accept(await this.api(action==='host'?'host':'join',action==='host'?listingBody(this.duelist.name):{code:document.getElementById('collector-code')?.value}));this.schedule();return;}
+ if(action==='host'||action==='join-room'){await this.sync(await this.api('deck',{deck:this.duelist.draftDeck||this.duelist.deck}));const result=await this.api(action==='host'?'host':'join',action==='host'?listingBody(this.duelist.name):{code:document.getElementById('collector-code')?.value,watch:true});if(this.spectate(result.spectate,true))return;await this.accept(result);this.schedule();return;}
  if(action==='join'){this.mode='join';(this.roomBrowser??=new RoomBrowser()).reset();queueMicrotask(()=>this.loadRooms());}
  // Room list (room-list.js): a listed room joins like a typed code; Draft Duels shares this.
  if(action==='room-refresh'){this.loadRooms();return;}
  if(action==='room-page'){this.roomBrowser?.setPage(x.page);this.redrawRooms();return;}
+ if(action==='watch-listed'){const code=el.dataset.code||'';if(/^[A-Z2-9]{5}$/.test(code))this.spectate({code},false);return;}
  if(action==='join-listed'){const input=document.getElementById('collector-code'),code=el.dataset.code||'';if(!input||!/^[A-Z2-9]{5}$/.test(code))return;input.value=code;return this.action('join-room',el);}
  if(action==='leave'){await this.accept(await this.api('leave'));return;}
+ // Quick Match (user, 2026-12-10; quick-match.js): anyone on the same build meets; the first queued hosts a private room.
+ if(action==='quick'){if(this.mode!=='home'||this.room&&this.room.phase!=='complete')return;this.startQuickMatch();return;}
+ if(action==='quick-cancel'){this.quick?.cancel();return;}
  if(action==='ready'){this.status='';await this.accept(await this.api('side',{deck:this.draft}));this.schedule();return;}
  if(action==='unready'){this.status='';await this.accept(await this.api('unready'));this.schedule();return;}
  if(action==='first'){await this.accept(await this.api('first',{first:+x.first}));this.schedule();return;}
  if(action==='prize'){this.prizeSet??=new Set();const i=+x.index;if(this.prizeSet.has(i))this.prizeSet.delete(i);else if(this.prizeSet.size<5)this.prizeSet.add(i);}
  if(action==='claim'){await this.accept(await this.api('prizes',{indices:[...this.prizeSet]}));this.prizeSet.clear();return;}
  this.render();}
- destroy(){this.alive=false;setChatPlace(null);if(this.onEditorResize)window.removeEventListener('resize',this.onEditorResize);this.closeHub();clearInterval(this.countdown);document.getElementById('collector-reconnect-timer')?.remove();document.getElementById('collector-pause')?.remove();document.getElementById('collector-turn-timer')?.remove();document.querySelectorAll('.duel-portrait-timer').forEach(el=>el.remove());clearDuelEmotes();clearTimeout(this.timer);this.game?.destroy();document.removeEventListener('click',this.click,true);clearTimeout(this.hold);document.removeEventListener('pointerdown',this.down);document.removeEventListener('pointermove',this.move);document.removeEventListener('pointerup',this.cancelHold);document.removeEventListener('pointercancel',this.cancelHold);}
+ // Quick Match driver for an Ultimate Collector duelist: host and join are the Host and Join buttons' calls, unlisted.
+ startQuickMatch(){
+  this.quick?.cancel();const d=this.duelist;
+  this.quick=new QuickMatch({mode:'collector',attr:'data-collector',dialog:(t,h)=>this.dialog(t,h),endpoint:async()=>this.endpoint,
+   ticket:()=>({id:d.id,name:d.name,character:d.character,version:roomVersion(replayVersion)}),
+   nameOf:p=>p.name||this.content.characters[p.character]?.name||'',portrait:p=>{const c=this.content.characters[p.character];return c?`<img src="assets/${esc(c.sprite)}" alt="">`:''},
+   host:()=>this.queued(async()=>{await this.sync(await this.api('deck',{deck:this.duelist.draftDeck||this.duelist.deck}));await this.accept(await this.api('host'));this.schedule();return this.room?.code}),
+   join:code=>this.queued(async()=>{await this.sync(await this.api('deck',{deck:this.duelist.draftDeck||this.duelist.deck}));await this.accept(await this.api('join',{code}));this.schedule()}),
+   arrived:()=>!!this.room&&this.room.players?.length>=roomSize(this.room),
+   abandon:()=>this.queued(async()=>{if(this.room?.phase==='waiting')await this.accept(await this.api('leave'))})});
+  this.quick.start();
+ }
+ destroy(){this.quick?.cancel();this.alive=false;setChatPlace(null);if(this.onEditorResize)window.removeEventListener('resize',this.onEditorResize);this.closeHub();clearInterval(this.countdown);document.getElementById('collector-reconnect-timer')?.remove();document.getElementById('collector-pause')?.remove();document.getElementById('collector-turn-timer')?.remove();document.querySelectorAll('.duel-portrait-timer').forEach(el=>el.remove());clearDuelEmotes();clearTimeout(this.timer);this.game?.destroy();document.removeEventListener('click',this.click,true);clearTimeout(this.hold);document.removeEventListener('pointerdown',this.down);document.removeEventListener('pointermove',this.move);document.removeEventListener('pointerup',this.cancelHold);document.removeEventListener('pointercancel',this.cancelHold);}
 }

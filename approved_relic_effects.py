@@ -113,6 +113,23 @@ def effect(kind):
  elif key=='quiet_library':
   out.append('do local attacked=-1 '+event('EVENT_ATTACK_ANNOUNCE','attacked=Duel.GetTurnCount()','Duel.GetAttacker() and Duel.GetAttacker():IsControler(0)')+' '+phase('END','Duel.Recover(0,250,REASON_EFFECT)','attacked~=Duel.GetTurnCount()')+' end')
  elif key=='blood_crown':atk(500);out.append(phase('END','Duel.Damage(0,300,REASON_EFFECT)'))
+ # GX shadow relics, one per Shadow Rider (user, 2026-12-19).
+ elif key=='nightshrouds_darkness':atk(500,'c:IsAttribute(ATTRIBUTE_DARK)');atk(-300,'not c:IsAttribute(ATTRIBUTE_DARK)')
+ elif key=='tanias_challenge':atk(500,'Duel.GetTurnPlayer()==0');defense(-500,'Duel.GetTurnPlayer()==1')
+ elif key=='zaloogs_plunder':
+  # ep is the player who took the damage; both sides lose a random card from their own hand.
+  out.append(event('EVENT_BATTLE_DAMAGE','local g=Duel.GetFieldGroup(ep,LOCATION_HAND,0) if #g>0 then --[[relic-hint]] Duel.SendtoGrave(g:RandomSelect(ep,1),REASON_EFFECT|REASON_DISCARD) end'))
+ elif key=='camulas_kiss':
+  both(500,'c:IsRace(RACE_ZOMBIE)')
+  zombie='function(c) return c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousPosition(POS_FACEUP) and (c:GetPreviousRaceOnField()&RACE_ZOMBIE)~=0 end'
+  out.append(event('EVENT_DESTROYED',f'Duel.Damage(0,500*eg:FilterCount({zombie},nil),REASON_EFFECT)',f'eg:IsExists({zombie},1,nil)'))
+ elif key=='abidos_escort':out.append(battle_shield('true',True));atk(-300)
+ elif key=='titans_shadow_game':
+  atk(500,'c:IsRace(RACE_FIEND)')
+  out.append(event('EVENT_PHASE_START|PHASE_STANDBY','Duel.Damage(Duel.GetTurnPlayer(),300,REASON_EFFECT)','true',True))
+ elif key=='amnaels_transmutation':
+  mine='function(c) return c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) end'
+  out.append(once_per_turn('EVENT_DESTROYED','Duel.Draw(0,1,REASON_EFFECT) Duel.Damage(0,500,REASON_EFFECT)',f'Duel.GetFieldGroupCount(0,LOCATION_DECK,0)>0 and eg:IsExists({mine},1,nil)'))
  elif key=='hollow_chalice':
   out.append(phase('STANDBY','Duel.Recover(0,600,REASON_EFFECT)'))
   out.append(player_rule('EFFECT_CHANGE_DAMAGE','function(e,re,val,r,rp) return math.floor(val*1.5) end'))

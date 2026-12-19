@@ -186,6 +186,17 @@ CURSED=[
 # The user's second batch of 2026-12-09 picks: Sands of Time, Barbarian's Rage, Heartstrings, Set It Up, Speed Duelist.
 from relics_dec9b import CURSED as _DEC9B_CURSED,CURSED_PARTS as _DEC9B_PARTS
 CURSED+=_DEC9B_CURSED
+# GX shadow relics, one per Shadow Rider (user, 2026-12-19): offered to everyone, card-art crops, the usual balance.
+# Each splits after its first sentence on the shadow relic screen (upside, then drawback).
+CURSED+=[
+ (77,'nightshrouds_darkness',"Nightshroud's Darkness",'DARK monsters you control gain 500 ATK. Monsters you control that are not DARK lose 300 ATK.','Red-Eyes Darkness Dragon'),
+ (78,'tanias_challenge',"Tania's Challenge",'During your turn, monsters you control gain 500 ATK. During your opponent\'s turn, monsters you control lose 500 DEF.','Amazoness Tiger'),
+ (79,'zaloogs_plunder',"Zaloog's Plunder",'Each time your opponent takes battle damage, they discard 1 random card. Each time you take battle damage, discard 1 random card.','Don Zaloog'),
+ (80,'camulas_kiss',"Camula's Kiss",'Zombie monsters you control gain 500 ATK/DEF. Each time a Zombie monster you control is destroyed, take 500 damage.','Vampire Genesis'),
+ (81,'abidos_escort',"Abidos's Escort",'Once per turn, a monster you control cannot be destroyed by battle. Monsters you control lose 300 ATK.','Pharaonic Protector'),
+ (82,'titans_shadow_game',"Titan's Shadow Game",'Fiend monsters you control gain 500 ATK. At the start of each Standby Phase, the turn player takes 300 damage.','Infernalqueen Archfiend'),
+ (83,'amnaels_transmutation',"Amnael's Transmutation",'Once per turn, when a monster you control is destroyed, draw 1 card. Each time you draw this way, take 500 damage.','Sacred Phoenix of Nephthys'),
+]
 CURSED_IDS=tuple('cursed_'+r[1] for r in CURSED)
 # How the shadow relic screen splits a relic into its upside and drawback, where the rules text alone does not
 # split cleanly. Other relics split at ", but" or after their first sentence (experience-ui.js cursedParts).

@@ -121,6 +121,9 @@ FUSED+=_DEC10_FUSED
 # The user's Dec 13 fused relic (Grandmaster's Scroll): relics_dec13.py.
 from relics_dec13 import FUSED as _DEC13_FUSED,FUSED_KEYS as DEC13_KEYS
 FUSED+=_DEC13_FUSED
+# GX shadow relic fusions (user, 2026-12-19): relics_gx_dec19.py.
+from relics_gx_dec19 import FUSED as _GX_FUSED,FUSED_KEYS as GX_KEYS
+FUSED+=_GX_FUSED
 RECIPES={key:pieces for key,_,_,_,pieces in FUSED}
 KEYS=frozenset(RECIPES)
 # Sets that fuse once this many of their pieces are owned (2026-11-04: any 3 of the 6 Surgery relics), instead of all of them.
@@ -144,7 +147,7 @@ NEW_KEYS=frozenset({'spell_counter_engine','level_up_chain','terrorking_magnus',
                     'grimoire_of_greed','machine_kings_coating','living_monolith','storm_conduit','eye_of_the_typhoon',
                     'grand_laboratory','overclocked_core','peoples_champion',
                     'rallying_banner','overkill_streak','duelist_kingdom_rules','ocean_dominion','labyrinth_bastion','vampires_feast',
-                    'pack_of_tyrants','perfect_adaptation'})|DEC9_KEYS|DEC9B_KEYS|DEC10_KEYS|DEC13_KEYS
+                    'pack_of_tyrants','perfect_adaptation'})|DEC9_KEYS|DEC9B_KEYS|DEC10_KEYS|DEC13_KEYS|GX_KEYS
 from approved_relic_effects import CLONE_TOKEN  # Machine Duplication's Machine Clone Token (data/custom-tokens.json, user Dec 12)
 UMI,LEGENDARY_OCEAN=22702055,295517
 NECROVALLEY=47355498  # Necrovalley Throne's starting card (campaign_expansion adds one to the Deck when it has none)
@@ -365,6 +368,9 @@ e:SetTargetRange(LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCAT
   return fused(key)
  if key in DEC13_KEYS:
   from relics_dec13 import fused
+  return fused(key)
+ if key in GX_KEYS:
+  from relics_gx_dec19 import fused
   return fused(key)
  if key in DEC10_KEYS:
   from relics_dec10 import fused
